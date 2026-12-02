@@ -23,6 +23,7 @@ Finnisch-Lern-App von **Matthias**; Claude ist hier sein Finnischlehrer. Live: h
 - **Nur hinten anhängen:** Karten-IDs = `<themenId>-<Index>` (Finnisch → Deutsch) und `<themenId>-<Index>-r`; Fehler hängen am Übungsindex. In bestehenden Themen Vokabeln und Übungen nie umsortieren oder löschen (ausblenden mit `aus: true`), Themen-IDs nie umbenennen. Grundthemen t01–t08 stehen im Code (`BASE_TOPICS`), alle weiteren in `lektionen/lektionen.json`.
 - **Quellen bei jeder Änderung (E-1009-26):** jede finnische bzw. deutsche Form, Urteile in `ki-pruefung.json`, `GLOSS_EXTRA`, Sprachregeln im Engine-Code mit Quelle prüfen (`node tools/quellen.mjs`); in der Meldung steht, was womit geprüft wurde, Unbelegtes heißt „ohne Quelle“.
 - **Prüflisten (E-1009-16):** jede Meldung von Matthias und jede gefundene Fehlerart = neue Zeile in der zuständigen Liste (Engine `docs/pruefliste-engine.md`, Inhalte `lektionen/pruefliste.md`, Deutsch-Trainer: dessen Liste); vor jedem Push durchgehen, wo möglich automatisch in `tools/pruefen.mjs`.
+- **Funktionsverzeichnis (E-1202-8):** Vor jeder Änderung an einer Funktion der App in `docs/funktionen.md` nachsehen, was sie berührt (Knotenpunkte, offene Konflikte). Jede neue oder geänderte Funktion ändert **im selben Commit** ihren Eintrag in `docs/funktionen/<bereich>.md`, neue Knotenpunkte oder Konflikte auch den Index; `pruefen.mjs` prüft, dass die genannten Namen im Code existieren.
 - `node tools/pruefen.mjs` muss „Alles in Ordnung“ melden. Commit-Nachrichten auf Deutsch, kurz; danach 3–4 Zeilen in `docs/entscheidungen.md` (nur anhängen: `cat >> … <<'EOF'`, Überschrift `## <Datum> – <Thema> (<Code>)`).
 
 ## Gemeinsame Engine (Opi suomea + Deutsch-Trainer)
@@ -31,7 +32,7 @@ Finnisch-Lern-App von **Matthias**; Claude ist hier sein Finnischlehrer. Live: h
 - **Ein Chat für alles** (seit 19.10.2026, gestartet im Repo `deutsch-trainer`): Engine, Inhalte beider Apps, Simulationen, Prüfungen; Push mit Matthias' OK auf `main` beider Repos. Vor der Arbeit `git pull origin main`. Nach jedem Engine-Push im Deutsch-Trainer „Engine übernehmen“ auslösen und prüfen; geänderte Workflows dort selbst eintragen.
 
 ## Nachschlagen (nur bei Bedarf)
-- Technik: `docs/architektur.md` (Aufbau, Datenformat, Sync, KI), `docs/uebungsformate.md`, `docs/chats/funktionen.md` (Prettier, Sicherungs-Branch, Sync-Regeln)
+- Technik: `docs/funktionen.md` (alle Funktionen: wo im Code, Daten, Schalter, Wechselwirkungen, Konflikte), `docs/architektur.md` (Aufbau, Datenformat, Sync, KI), `docs/uebungsformate.md`, `docs/chats/funktionen.md` (Prettier, Sicherungs-Branch, Sync-Regeln)
 - Inhalte: `lektionen/README.md`, `docs/lehrplan.md`, `docs/chats/inhalte.md` (Ablauf Bericht → Analyse → Lektionen, T-1012-17); KI-Qualität: `docs/ki-qualitaet.md`; Ideen: `docs/ideen.md` (im Sparmodus nur sammeln)
 - Bericht auswerten: Auswertung als `opi-suomea/<Datum>.md` bzw. `deutsch-trainer/<Datum>.md` plus eine Zeile in `<app>/verlauf.md` im privaten Repo (Regeln dort in `README.md`); Abschnitt VERLAUF des Berichts mit der letzten Zeile vergleichen. Nie Ergebnisse in die öffentlichen Repos.
 - Chatlänge, Umsiedeln, Archivieren: `docs/chats/regeln.md`

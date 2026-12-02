@@ -73,7 +73,7 @@ const STRICT_KINDS = ["pruefung", "schreibaufgabe", "dialog", "uebungen", "schre
 async function aiCall(system, user, opt = {}) {
   if (opt.meta && STRICT_KINDS.includes(opt.meta.k)) {
     opt.noLite = true;
-    /* Prüfungen: höchstens ca. 40 s insgesamt (2 Modelle × 20 s), dann gilt der Vergleich mit der Musterlösung */
+    /* Prüfungen: 20 s je Versuch (2 Modelle, bei leerer Antwort je 2 Versuche – keine Gesamtfrist, K-KI-6), dann gilt der Vergleich mit der Musterlösung */
     if (!opt.timeout) opt.timeout = 20000;
   }
   const a = CFG.ai || {};
@@ -651,87 +651,6 @@ function kindReport() {
   const s = kindSummary(true);
   return s
     ? `\n\nWIEDERKEHRENDE FEHLERARTEN (30 Tage, S-1014-4; Trend ↑/↓ = letzte 15 Tage mehr/weniger als davor; „neu“ = bitte in APP.errorKinds aufnehmen, bei Häufung Thema vorziehen oder neues Thema planen):\n${s}`
-    : "";
-}
-/* Schwächen wirken auf den Plan (E-1008-22, Idee E-1007-8): Nennt die KI ein gelerntes Thema seit dessen letzter
-   Runde mindestens WEAK_PLAN_N-mal (Treffer der letzten WEAK_PLAN_DAYS Tage), kommt es spätestens WEAK_PLAN_GAP Tage
-   nach dem entscheidenden Treffer dran – höchstens WEAK_PLAN_MAX Themen zugleich (wer zuerst kommt; S-1008-16).
-   Nur vorziehen, nie nach hinten schieben. Gespeichert wird nichts: Der Termin ergibt sich aus S.weak und dem Verlauf
-   (beides wird synchronisiert) und ist daher auf allen Geräten gleich. Nach der nächsten Runde des Themas zählen die
-   alten Treffer nicht mehr – es gilt wieder der normale Plan. Abschalten: Einstellungen → „Schwächen vorziehen“. */
-const WEAK_PLAN_N = 2,
-  WEAK_PLAN_DAYS = 14,
-  WEAK_PLAN_GAP = 2,
-  WEAK_PLAN_MAX = 3;
-const weakPlanOn = () => WEAK_TAGS && !!S && S.settings.weakPlan !== false;
-function weakPlan() {
-  const out = {};
-  if (!weakPlanOn()) return out;
-  /* Treffer und Runden der letzten WEAK_PLAN_DAYS Tage in zeitlicher Reihenfolge nachspielen (S-1008-16): Ein Thema
-     bekommt beim WEAK_PLAN_N-ten Treffer seit seiner letzten Runde einen Platz, wenn einer frei ist, sonst wartet es.
-     Den Platz behält es bis zu seiner nächsten Runde – später stärkere Themen verdrängen es nicht. Wird ein Platz frei,
-     rückt das am längsten wartende Thema nach; sein Termin zählt dann ab diesem Zeitpunkt. */
-  const since = Date.now() - WEAK_PLAN_DAYS * DAY,
-    ev = [];
-  (S.weak || []).forEach(x => {
-    if (!x || !(x.d >= since) || !Array.isArray(x.g) || !weakCounts(x)) return;
-    new Set(x.g).forEach(id => {
-      const s = S.topics[id];
-      if (s && s.status === "learning") ev.push({ d: x.d, id, hit: true });
-    });
-  });
-  new Set(ev.map(e => e.id)).forEach(id =>
-    (S.topics[id].hist || []).forEach(h => h && h.d >= since && ev.push({ d: h.d, id, hit: false }))
-  );
-  ev.sort((a, b) => a.d - b.d || a.hit - b.hit);
-  const n = {},
-    last = {},
-    wait = [],
-    admit = (id, t) => {
-      const d = new Date(t);
-      d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() + WEAK_PLAN_GAP);
-      out[id] = { due: d.getTime() };
-    };
-  ev.forEach(e => {
-    if (!e.hit) {
-      n[e.id] = 0;
-      const w = wait.indexOf(e.id);
-      if (w >= 0) wait.splice(w, 1);
-      if (out[e.id]) {
-        delete out[e.id];
-        if (wait.length) admit(wait.shift(), e.d);
-      }
-      return;
-    }
-    n[e.id] = (n[e.id] || 0) + 1;
-    last[e.id] = e.d;
-    if (out[e.id] || wait.includes(e.id) || n[e.id] < WEAK_PLAN_N) return;
-    if (Object.keys(out).length < WEAK_PLAN_MAX) admit(e.id, e.d);
-    else wait.push(e.id);
-  });
-  for (const id in out) {
-    const s = S.topics[id];
-    Object.assign(out[id], { n: n[id], last: last[id], moved: !s.due || out[id].due < s.due });
-  }
-  return out;
-}
-/* Schwächen-Treffer eines Themas in den letzten days Tagen (S-1014-7: begrenzt den Abstand des Plans) */
-function weakHits(id, days) {
-  const since = Date.now() - days * DAY;
-  return (S.weak || []).filter(x => x && x.d >= since && Array.isArray(x.g) && x.g.includes(id) && weakCounts(x))
-    .length;
-}
-/* Termin eines Themas mit Schwächen-Vorzug; wp = weakPlan() (bei vielen Themen einmal berechnen und mitgeben) */
-function topicDue(id, wp) {
-  const w = (wp || weakPlan())[id];
-  return w && w.moved ? w.due : (S.topics[id] || {}).due;
-}
-/* Grund für die Anzeige – nur wenn der Vorzug den Termin tatsächlich verändert hat */
-function weakPlanText(id, wp) {
-  const w = (wp || weakPlan())[id];
-  return w && w.moved
-    ? `Vorgezogen: In freien Antworten (Schreiben, Dialog, Rollenspiel) hast du seit der letzten Runde ${w.n}× Fehler zu diesem Thema gemacht.`
     : "";
 }
 function flagLink(aid, label) {

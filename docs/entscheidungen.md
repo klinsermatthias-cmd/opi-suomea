@@ -80,3 +80,8 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 ## 26.10.2026 – Kleine Sync- und Code-Fixes (D-1025-21 B5/B6, D-1025-22 F2/F6/F7)
 - F2: beim Zurückkehren in die App sofort hochladen, wenn beim Verlassen nicht fertig (großer Stand passt nicht in keepalive). F6: erste Verbindung nutzt pgMs. F7: Rückfrage vor dem Einspielen einer deutlich älteren Sicherung.
 - B5: „Letzte Bewertung ändern“ zählt den Tag nicht doppelt. B6: Fehlerzweig der Rundenauswertung zeigt das gespeicherte Datum. Offen bleiben F3 (NO_CAS-Ersatzpfad, nur Analyse), F4 (Zähler bei parallelem Offline-Lernen), F5 (zwei Tabs) – selten, ohne Datenverlust.
+
+## 2.12.2026 – Funktionsverzeichnis und Thementermine (E-1202-8, -9, -1, -2)
+- E-1202-8: `docs/funktionen.md` (Index: 233 Funktionen, Knotenpunkte, Konflikte, App-Unterschiede) + `docs/funktionen/a–f`; Regel in CLAUDE.md beider Repos, `pruefen` prüft die Namen und mahnt bei Code ohne Verzeichnis. `architektur.md` ohne „Lernlogik“, Doku-Abweichungen korrigiert.
+- E-1202-9: alle Termin-Regeln der Themen in `js/termine.js` (feste Reihenfolge im Dateikopf). E-1202-1: unter 80 % halber Abstand (2–7 Tage), KI darf dann und bei vorgezogenen Runden nur verkürzen, Wiederlernen nach Rückfall mit 20 % des alten Abstands, erste Lernrunde < 60 % kein Rückfall, 30-Tage-Deckel nur mit „Schwächen vorziehen“.
+- E-1202-2: Tagesbudget „Themen-Wiederholungen pro Tag“ (Standard 2, dringendste zuerst, Rest unter „Mehr üben“), Wiederholung 15 statt 20 Übungen bei ≥ 2 fälligen Themen. Sicherungs-Branch `sicherung/vor-termine`.

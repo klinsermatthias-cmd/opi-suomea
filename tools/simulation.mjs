@@ -876,7 +876,7 @@ const LEARNER = () => {
     const b = document.querySelector('#app .next [data-act="unlock"]'), bl = blockingReq();
     const pt = typeof ptOn === "function" && ptOn() && (!S.placement.done || !TOPICS.length);
     const gf = !!(APP.features && APP.features.grammarFirst); /* D-1014-43: mit grammarFirst kommt die Freischalt-Runde vor Vokabeln und Fehler-Training */
-    const expect = !S.active && !pt && !dueTopics().length && (gf || (dueToday().length + newCardsAvail().length === 0 && !openErrors().length)) && !nextNewTopic() && bl;
+    const expect = !S.active && !pt && !dueTopicsToday().length && (gf || (dueToday().length + newCardsAvail().length === 0 && !openErrors().length)) && !nextNewTopic() && bl;
     if (expect && !b) simErr.push(`Heute bietet die Freischalt-Runde nicht an (E-1008-4): ${bl.r.id} für ${bl.t.id}`);
     if (b && (!bl || b.dataset.id !== bl.r.id || S.topics[b.dataset.id].status !== "learning")) simErr.push(`Heute bietet eine unpassende Freischalt-Runde an: ${b.dataset.id}`);
     return b;
@@ -1262,7 +1262,7 @@ const TOUR = [
     clk("toggleauto"); clk("toggleauto"); clk("toggleslow"); clk("toggleslow"); clk("toggleai"); clk("toggleai");
     clk("toggleweak"); if (S.settings.weakPlan !== false) return "„Schwächen vorziehen“ lässt sich nicht ausschalten";
     clk("toggleweak"); if (S.settings.weakPlan === false) return "„Schwächen vorziehen“ lässt sich nicht wieder einschalten";
-    for (const id of ["newper", "extranum", "maxrev", "newtop"]) { const el = document.getElementById(id); if (!el) { simErr.push("Einstellung fehlt: " + id); continue; } const v = el.value; setSel(id, el.options[0].value); setSel(id, v); }
+    for (const id of ["newper", "extranum", "maxrev", "newtop", "revtop"]) { const el = document.getElementById(id); if (!el) { simErr.push("Einstellung fehlt: " + id); continue; } const v = el.value; setSel(id, el.options[0].value); setSel(id, v); }
     if (norm0() !== keep) return "Einstellungen nicht wiederhergestellt";
     clk("aidiag"); await simWait(() => !/prüft|Prüfe/.test((document.querySelector("#aidiagbox") || {}).textContent || ""), 20000);
     return "ok";
@@ -1550,7 +1550,7 @@ async function dayA(page, day, tourSteps, flags = {}, SC = {}) {
       // 1. fällige Themen (über den Tagesplan bzw. die Themenseite); vorgezogene Schwächen-Themen (W13) immer
       // D-1014-37: FOKUS=grammatik (Lernmodell) → Wortschatz-Pakete erst nach der Grammatik (unten, 3c)
       const GF = !!(window.__AUR && window.__AURcfg && __AURcfg.fokus === "grammatik"), WPM = (window.__AURcfg && __AURcfg.wp) || "immer";
-      const follow = (SIM.weakFollow || []).filter(f => !f.done).map(f => f.id), dT0 = dueTopics(), dT = GF ? dT0.filter(x => !x.wort) : dT0, wpDue = GF ? dT0.filter(x => x.wort) : [];
+      const follow = (SIM.weakFollow || []).filter(f => !f.done).map(f => f.id), dT0 = dueTopicsToday() /* E-1202-2: Tagesbudget */, dT = GF ? dT0.filter(x => !x.wort) : dT0, wpDue = GF ? dT0.filter(x => x.wort) : [];
       const revOne = async t => {
         if (window.__AUR && __AUR.left() <= 0) { __AUR.skip("Wdh " + t.id); return; }
         A.tab("topics"); clk("topic", t.id);

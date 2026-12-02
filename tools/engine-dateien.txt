@@ -7,6 +7,7 @@ sw.js
 .prettierrc.json
 js/daten.js
 js/lernen.js
+js/termine.js
 js/ki.js
 js/ki-auswertung.js
 js/verlauf.js
@@ -51,3 +52,10 @@ tools/engine-dateien.txt
 docs/engine.md
 docs/architektur.md
 docs/uebungsformate.md
+docs/funktionen.md
+docs/funktionen/a-lernpfad.md
+docs/funktionen/b-termine.md
+docs/funktionen/c-runden.md
+docs/funktionen/d-ki.md
+docs/funktionen/e-vokabeln.md
+docs/funktionen/f-daten.md

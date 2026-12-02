@@ -269,5 +269,36 @@ const themaSumme = t => crypto.createHash("sha1").update(JSON.stringify(t)).dige
     if (neu.length) warn(`Möglicher Vorgriff in neuen/geänderten Themen (${neu.length}): ${neu.slice(0, 3).map(x => `${x.id} ex${x.ei} [${x.mk}] „${x.m}“`).join(" · ")}${neu.length > 3 ? " …" : ""} – node tools/vorgriff.mjs ${[...new Set(neu.map(x => x.id))].join(" ")}`);
     else ok(`Vorgriff-Prüfung: nichts in neuen/geänderten Themen (${h.length} Treffer insgesamt)`); } }
 
+/* ---------- Funktionsverzeichnis (E-1202-8): docs/funktionen.md + docs/funktionen/*.md ----------
+   Jeder Bezeichner in einer **Wo:**-Zeile muss im Code vorkommen (sonst ist das Verzeichnis veraltet). Hinweis, wenn
+   Engine-Code gegenüber dem Vergleichsstand geändert wurde, das Verzeichnis aber nicht (Regel: im selben Commit). */
+{ const dir = path.join(ROOT, "docs/funktionen");
+  if (!fs.existsSync(dir)) warn("Funktionsverzeichnis docs/funktionen/ fehlt (E-1202-8)");
+  else {
+    const codeFiles = [...jsFiles, "sw.js", ...fs.readdirSync(path.join(ROOT, "tools")).filter(f => f.endsWith(".mjs")).map(f => "tools/" + f), ...fs.readdirSync(path.join(ROOT, "tools/pruefen")).map(f => "tools/pruefen/" + f)];
+    const words = new Set();
+    for (const f of codeFiles) { const fp = path.join(ROOT, f); if (fs.existsSync(fp)) for (const m of fs.readFileSync(fp, "utf8").matchAll(/[A-Za-z_$][\w$]*/g)) words.add(m[0]); }
+    const miss = [];
+    let n = 0;
+    for (const f of fs.readdirSync(dir).filter(f => f.endsWith(".md"))) {
+      for (const line of fs.readFileSync(path.join(dir, f), "utf8").split("\n")) {
+        if (!/\*\*Wo:\*\*/.test(line)) continue;
+        for (const m of line.matchAll(/`([^`]+)`/g)) {
+          const w = m[1].trim();
+          if (!/^[A-Za-z_$][\w$]*$/.test(w)) continue;
+          n++;
+          if (!words.has(w)) miss.push(f + ": " + w);
+        }
+      }
+    }
+    if (miss.length) fail(`Funktionsverzeichnis nennt Namen, die es im Code nicht gibt (${miss.length}): ${miss.slice(0, 8).join(", ")}${miss.length > 8 ? " …" : ""}`);
+    else ok(`Funktionsverzeichnis: ${n} Namen im Code gefunden`);
+    if (basis && !/^0+$/.test(basis)) try {
+      const ch = (git(`git diff --name-only ${basis}`) + "\n" + git("git ls-files --others --exclude-standard")).split("\n").filter(Boolean);
+      const code = ch.filter(f => /^(js\/(?!app\.js|inhalte\.js)[\w-]+\.js|sw\.js|index\.html)$/.test(f));
+      if (code.length && !ch.some(f => f.startsWith("docs/funktionen"))) warn(`Engine-Code geändert (${code.join(", ")}), Funktionsverzeichnis nicht – Eintrag in docs/funktionen/ anpassen (E-1202-8)`);
+    } catch (e) {}
+  } }
+
 Object.assign(P, { html, jsFiles, inhalteSrc, REAL, baseTopics, lessons, all, ids, CHANGED, git, basis });
 }

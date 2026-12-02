@@ -281,13 +281,14 @@ function defaultState() {
     cards: {},
     errors: [],
     reports: [],
-    daily: { date: todayKey(), newCards: 0, newTopics: 0 },
+    daily: { date: todayKey(), newCards: 0, newTopics: 0, revTopics: 0 },
     stats: { streak: 0, last: null, reviews: 0, sessions: 0 },
     settings: {
       newCardsPerDay: 10,
       maxReviews: 150,
       extraCards: 10,
       newTopicsPerDay: 2,
+      topicReviewsPerDay: 2 /* E-1202-2: Themen-Wiederholungen pro Tag, 0 = alle */,
       ai: true,
       slow: false,
       autoplay: true,
@@ -373,20 +374,9 @@ function migrate() {
   capTopicIntervals();
   addOwnCards();
   seedDays();
-  if (S.daily.date !== todayKey()) S.daily = { date: todayKey(), newCards: 0, newTopics: 0 };
+  if (S.daily.date !== todayKey()) S.daily = { date: todayKey(), newCards: 0, newTopics: 0, revTopics: 0 };
   seedExLog();
   refreshUnlocks();
-}
-/* S-1014-17: Höchstabstand für Themen auch für bestehende Stände – Termin spätestens TOPIC_MAX_IV Tage nach der
-   letzten Runde (wiederholbar, auf allen Geräten gleich) */
-function capTopicIntervals() {
-  TOPICS.forEach(t => {
-    const s = S.topics[t.id];
-    if (!s || !(s.interval > TOPIC_MAX_IV)) return;
-    s.interval = TOPIC_MAX_IV;
-    const last = ((s.hist || []).slice(-1)[0] || {}).d;
-    if (last && s.due && s.due > last + TOPIC_MAX_IV * DAY) s.due = last + TOPIC_MAX_IV * DAY;
-  });
 }
 /* Einmalig: vor Einführung des Übungsprotokolls Geübtes als gesehen nachtragen (Tabelle in APP.exSeenBefore).
    Datum = letzte Themenrunde vor dem Stichtag; Übungen aus der Fehlerliste zählen als einmal falsch. Nie überschreiben. */
@@ -1028,7 +1018,9 @@ function mergeStates(L, R) {
       newCards: Math.max(L.daily.newCards, M.daily.newCards),
       newTopics: Math.max(L.daily.newTopics, M.daily.newTopics),
       newRev: Math.max(L.daily.newRev || 0, M.daily.newRev || 0),
-      rev: Math.max(L.daily.rev || 0, M.daily.rev || 0)
+      rev: Math.max(L.daily.rev || 0, M.daily.rev || 0),
+      revTopics: Math.max(L.daily.revTopics || 0, M.daily.revTopics || 0),
+      newPacks: Math.max(L.daily.newPacks || 0, M.daily.newPacks || 0)
     };
   /* Verschiedene Tage: der jüngere Tagesstand gilt (sonst setzte ein Gerät von gestern den heutigen Zähler auf 0) */ else if (
     L.daily &&

@@ -4,7 +4,7 @@ Ein Thema hat: `{id, title, fi, lvl, req:[Voraussetzungs-IDs], th:"Theorie als H
 
 Vokabeln: Bei Deutsch → Finnisch verdeckt die App bis zum Aufdecken jede Klammer (und einen Teil nach „:“), die ein Wort mit denselben ersten zwei Buchstaben wie die Lösung enthält: „Schuh (kengät = Schuhe)“ → „Schuh (…)“. Deutsche Hinweise wie „(höflich)“ bleiben sichtbar (E-1008-57).
 
-Verbformen (E-1013-4, vor allem Deutsch-Trainer): optionales 3. Element einer Vokabel `["vereinbaren","to agree",{"f":["er vereinbarte","er hat vereinbart","er wird vereinbaren"]}]`. Die Formen stehen klein untereinander unter dem Wort der Lernsprache (Karte Lernsprache → Ausgangssprache sofort, umgekehrt erst nach dem Aufdecken; Wortliste des Themas), zählen nie zur Antwort, werden nicht vorgelesen und kommen ins Antipp-Wörterbuch („hat vereinbart“ → „vereinbart“, „rief an“ → „rief“). Erstes Wort jeder Form = Pronomen.
+Wortkarten-Felder und Verbformen (E-1013-4, D-1020-29, vor allem Deutsch-Trainer): optionales 3. Element einer Vokabel `{wa, k, s, g, f}` – Wortart `wa` und Kennzeichen `k` als Chip (rot bei „unregelmäßig“), Stammformen `s`, Gebrauch `g`, Formzeilen `f`, z. B. `["fahren","to drive",{"f":["Präsens: ich fahre · du fährst · er/sie/es fährt · wir fahren · ihr fahrt · sie/Sie fahren", …]}]`. Mindestens zwei Formzeilen „Zeit: ich … · du …“ mit gleichen Personen werden eine Tabelle (`vocabFormsTable`), sonst Zeilen; den Wortart-Chip ohne `wa` und die Gliederung der Wortliste nach Wortarten gibt es nur mit `SP.wordClass`/`SP.wordGroups` (Deutsch). Die Formen stehen unter dem Wort der Lernsprache (Karte Lernsprache → Ausgangssprache sofort, umgekehrt erst nach dem Aufdecken; Wortliste des Themas), zählen nie zur Antwort, werden nicht vorgelesen und kommen ins Antipp-Wörterbuch („hat vereinbart“ → „vereinbart“, „rief an“ → „rief“). In jeder Form (nach „Zeit:“) steht zuerst das Pronomen.
 
 ## Übungstypen (`ex`)
 - `mc` – Multiple Choice: `{t:"mc", q, o:[Optionen], a:IndexRichtig, x?:Erklärung}`
@@ -27,13 +27,13 @@ Ausblenden (S-1013-33): Jede Übung kann `"aus": true` bekommen. Sie bleibt an i
   - Gedacht für kurze Alltagsdialoge (Café, Einkaufen, Weg fragen …) mit dem Wortschatz des Themas und seiner Voraussetzungen.
 - `sch` – Schreibaufgabe (freier Text in der Lernsprache): `{t:"sch", q:"Bestelle einen Kaffee und eine Zimtschnecke.", w?:["kahvi","pulla"], a:["Yksi kahvi ja yksi pulla, kiitos."], h?, s?:1}`
   - `q` = Aufgabe in der Basissprache, `w` = Wörter, die vorkommen sollen (antippbar), `a` = Musterlösung(en). `w` steht erst nach „💡 Wörter zeigen“ da (E-1008-57).
-  - Passt der Text genau zu einer Musterlösung → lokal richtig. Sonst prüft die KI: Aufgabe erfüllt **und** sprachlich korrekt; sie zeigt eine korrigierte Fassung des eigenen Texts und die Musterlösung. Ohne KI zählt nur die Musterlösung.
+  - Passt der Text genau zu einer Musterlösung → lokal richtig. Sonst prüft die KI: Aufgabe erfüllt **und** sprachlich korrekt; sie zeigt eine korrigierte Fassung des eigenen Texts und die Musterlösung. Ohne KI entscheidet die/der Lernende selbst (S-1012-123).
   - Kurz halten (1–3 Sätze), damit die Aufgabe eindeutig bewertbar bleibt.
 - `dlg` – Dialog zum Mitschreiben: `{t:"dlg", q:"Im Café bestellen", h?, r:[["Myyjä","Hei! Mitä saisi olla?"], ["Sinä","[Yksi kahvi, kiitos.|Kahvi, kiitos.]","Bestelle einen Kaffee."]], s?:1}`
   - Zeilen ohne Klammern sagt die andere Person (vorlesbar, antippbar). Zeilen mit `[eckigen Klammern]` schreibt man selbst, Alternativen mit `|`; die dritte Spalte sagt in der Basissprache, was man sagen soll.
   - Lokal Zeile für Zeile geprüft; passt eine Zeile nicht, prüft die KI alle offenen Zeilen in einer Anfrage im Zusammenhang. Richtig nur, wenn alle eigenen Zeilen stimmen.
 
-Lesetexte, Schreibaufgaben und Dialoge gehören direkt in die Themen (wie jede andere Übung, nur hinten anhängen). **Gern 2–3 Varianten je Art mit verschiedenen Situationen:** pro Themenrunde kommt nur eine Variante je Art (`les`, `sch`, `dlg`), der Reihe nach über die Runden; beim Extra-Üben zufällig. Auf der Themenseite gibt es zusätzlich „Aufgaben von Claude“ (diese festen Aufgaben aus dem Thema und seinen gelernten Voraussetzungen) und – ab 80 % im Thema – freies Schreiben und Rollenspiel, das sich die KI ausdenkt.
+Lesetexte, Schreibaufgaben und Dialoge gehören direkt in die Themen (wie jede andere Übung, nur hinten anhängen). **Gern 2–3 Varianten je Art mit verschiedenen Situationen:** pro Themenrunde kommt nur eine Variante je Art (`les`, `sch`, `dlg`): beim ersten Lernen und in der Freischalt-Runde der Reihe nach über die Runden, in Wiederholung und Extra-Üben über die Punkte-Auswahl (`pickRound`, je Art höchstens eine). Auf der Themenseite gibt es zusätzlich „Aufgaben von Claude“ (diese festen Aufgaben aus dem Thema und seinen gelernten Voraussetzungen) und – ab 80 % im Thema – freies Schreiben und Rollenspiel, das sich die KI ausdenkt.
 
 `h` (Hinweis) ist bei **allen** Typen möglich und wird unter der Aufgabe angezeigt. Pflicht, wo das Format sonst missverständlich wäre (siehe `lektionen/README.md`).
 
@@ -41,8 +41,9 @@ Lesetexte, Schreibaufgaben und Dialoge gehören direkt in die Themen (wie jede a
 Endungs-Lücken (E-1009-12): Tippt man das ganze Wort (`kirjastossa` bei `kirjasto___`), prüft die App nur die Endung (richtig mit Hinweis; falsche Endung ohne KI falsch). Die KI wertet bei Endungs-Lücken nur genau die Form der Musterlösung als richtig – alternative richtige Endungen deshalb in `a` aufnehmen. Für alle anderen Lücken gilt (E-1009-14): dieselbe grammatische Form wie die Musterlösung (Fall, Person, Zeit, Zahl), andere Wörter nur in genau dieser Form; der Hinweis `h` geht als „Gesucht ist: …“ an die KI.
 
 ## Prüfung
-- Zuerst lokal (Groß/Klein, Satzzeichen egal; Toleranz je Sprache aus `SP.loose` – Finnisch ä/ö, Deutsch nur ß/ss – außer bei strenger Prüfung).
-- Bei `gap`/`tr`/`sch`/`dlg` ohne Treffer prüft die KI (gleichwertige Alternativen = richtig). Ist die KI nicht erreichbar, entscheidet der/die Lernende selbst (E-1008-2).
+- Zuerst lokal (Groß/Klein, Satzzeichen egal; Toleranz je Sprache aus `SP.loose` – Finnisch ä/ö/ü/ß, Deutsch ß → ss und ä/ö/ü → ae/oe/ue (a statt ä bleibt falsch) – außer bei strenger Prüfung).
+- Bei `gap`/`tr`/`sch`/`dlg` ohne Treffer prüft die KI (gleichwertige Alternativen = richtig) – außer bei „Nur vertippt?“ (eine Nachbartaste oder zwei vertauschte Buchstaben: die App fragt ohne KI), bei nur falscher Groß-/Kleinschreibung, bei einer Lücken-Eingabe, die ganz anders ist (Ähnlichkeit < 0,25), und bei einem ganzen Wort in einer Endungs-Lücke (dann ohne KI falsch). Ist die KI aus oder nicht erreichbar, entscheidet der/die Lernende selbst (E-1008-2).
+- `tab`, `luk`, `zuo`, `les`, `dlg`: „richtig“ (und gelöst) nur, wenn alle Felder stimmen; im Rundenergebnis zählen aber Teilpunkte (Anteil richtiger Felder, D-1025-18).
 - `ord` vergleicht mit allen angegebenen Wortstellungen (ohne KI).
 - Deutsch als Lernsprache (E-1008-9): Groß-/Kleinschreibung zählt (Nomen, „Sie“), außer am Satzanfang; Lösungen in Lektionen also immer korrekt großschreiben.
 
@@ -50,7 +51,7 @@ Endungs-Lücken (E-1009-12): Tippt man das ganze Wort (`kirjastossa` bei `kirjas
 HTML: `<p>`, `<h3>`, `<table>` (erste Spalte finnisch, bekommt automatisch einen Vorlese-Knopf; `class="nosay"` verhindert das, `class="sayall"` gibt jedem Kästchen einen Vorlese-Knopf, wenn alle Spalten finnisch sind), `<p class="rule">` (Regel), `<p class="tip">` (Tipp), `<i>` (antippbar zum Vorlesen). Keine Scripts (werden entfernt).
 
 ## Übungssammlung wächst, Runden wählen aus
-Übungen werden nie gelöscht, nur angehängt. Eine Runde fragt nie alle ab: Wiederholung = 8, erstes Lernen = bis 15, ausgewählt nach „nie gesehen / lange nicht gesehen / oft falsch / Vielfalt / Zufall“ (siehe `docs/architektur.md`, Übungsauswahl). Neue Übungen können also jederzeit hinten angehängt werden und kommen bevorzugt dran.
+Übungen werden nie gelöscht, nur angehängt. Eine Runde fragt nie alle ab: Wiederholung und Extra-Üben = 20 (15, wenn heute mehrere Themen fällig sind), erstes Lernen = bis 15, Freischalt-Runde = bis 25, ausgewählt nach „nie gesehen / lange nicht gesehen / oft falsch / ruht / Vielfalt / Zufall“ (siehe `docs/funktionen/c-runden.md`, Punkte-Auswahl). Neue Übungen können also jederzeit hinten angehängt werden und kommen bevorzugt dran.
 Geprüfte KI-Übungen (✓ in `lektionen/ki-pruefung.json`) kommen automatisch in die Auswahl. Besonders gute kann Claude fest ins Thema übernehmen: den Übungseintrag mit seiner `gid` hinten an `ex` anhängen – dann kommt er nur noch aus der Lektion (geräteübergreifend und dauerhaft).
 
 ## Lernschritte in einem Thema (S-1014-1)

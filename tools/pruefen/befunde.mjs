@@ -337,6 +337,35 @@ export default async function befunde(P) {
         capTopicIntervals();
         if (S.topics[t0.id].interval !== 60 || S.topics[t0.id].due > now + 51 * DAY) E.push("S-1014-17: bestehender langer Themenabstand nicht begrenzt");
         S.topics[t0.id] = JSON.parse(k0); }
+      // E-1202-1/-2/-9 (js/termine.js): unter 80 % kürzer, Wiederlernen nach Rückfall, erste Runde kein Rückfall, KI-Grenzen, Schalter, Tagesbudget
+      { const now = Date.now(), keepW = S.weak, keepWP = S.settings.weakPlan, tbx = (s, sc, q) => topicBase({ status: "learning", ...s }, sc, q, "zz-test");
+        S.weak = [];
+        const low = tbx({ ease: 2.5, reps: 5, interval: 20, hist: [{ d: now - 20 * DAY }], due: now }, 0.7, 4).days, low2 = tbx({ ease: 2.5, reps: 5, interval: 6, hist: [{ d: now - 6 * DAY }], due: now }, 0.7, 4).days;
+        if (low !== 7 || low2 !== 3) E.push(`E-1202-1: unter 80 % nicht kürzer (${low}/${low2} statt 7/3)`);
+        const lap = tbx({ ease: 2.5, reps: 5, interval: 60, hist: [{ d: now - 60 * DAY }], due: now }, 0.5, 1);
+        if (lap.days !== 1 || lap.base.lapseIv !== 60 || lap.base.lapses !== 1) E.push("E-1202-1: Rückfall merkt den alten Abstand nicht");
+        const rel = tbx({ ease: 2.3, reps: 0, interval: 1, lapses: 1, lapseIv: 60, hist: [{ d: now - DAY }], due: now }, 0.9, 4);
+        if (rel.days !== 12 || rel.base.reps < 2 || rel.base.lapseIv) E.push(`E-1202-1: Wiederlernen springt nicht auf 20 % des alten Abstands (${rel.days})`);
+        const rel2 = tbx({ ease: 2.3, reps: 0, interval: 1, lapses: 1, lapseIv: 60, hist: [{ d: now - DAY }], due: now }, 0.75, 3);
+        if (rel2.days > 2 || rel2.base.lapseIv !== 60) E.push("E-1202-1: unsichere Runde nach Rückfall springt schon");
+        const fr = topicBase({ status: "new" }, 0.4, 1, "zz-test").base;
+        if (fr.lapses !== 0 || fr.ease !== 2.5) E.push("K-TE-9: erste Lernrunde unter 60 % zählt als Rückfall");
+        if (topicIvMax(0.7, 5, 5, "zz-test") !== 5 || topicIvMax(0.9, 10, 5, "zz-test", true) !== 10 || topicIvMax(0.9, 10, 5, "zz-test") !== 20) E.push("E-1202-1: KI darf unter 80 % bzw. vorgezogen verlängern");
+        S.weak = [{ d: now - DAY, k: "dialog", tid: "x", g: ["zz-test"], aid: "w1" }, { d: now - 2 * DAY, k: "dialog", tid: "x", g: ["zz-test"], aid: "w2" }];
+        S.settings.weakPlan = false;
+        if (topicCap("zz-test") !== 60) E.push("K-TE-6: 30-Tage-Deckel trotz „Schwächen vorziehen: aus“");
+        S.weak = keepW; if (keepWP === undefined) delete S.settings.weakPlan; else S.settings.weakPlan = keepWP;
+        const L3 = TOPICS.filter(t => !t.wort).slice(0, 3), keepT = L3.map(t => JSON.stringify(S.topics[t.id])), keepD = JSON.stringify(S.daily), keepB = S.settings.topicReviewsPerDay;
+        L3.forEach((t, i) => Object.assign(S.topics[t.id], { status: "learning", interval: 10, last: i === 2 ? 0.7 : 0.9, due: now - (i + 1) * DAY, hist: [{ d: now - 11 * DAY, sc: 90 }] }));
+        S.settings.topicReviewsPerDay = 2; S.daily.revTopics = 0;
+        const dt = dueTopicsToday(), ids = L3.map(t => t.id);
+        if (dt.filter(t => ids.includes(t.id)).length > 2 || dt[0].id !== ids[2]) E.push("E-1202-2: Tagesbudget oder Reihenfolge (unter 80 % zuerst) falsch");
+        S.daily.revTopics = 2;
+        if (dueTopicsToday().length) E.push("E-1202-2: Tagesbudget nach 2 Runden nicht ausgeschöpft");
+        if (!dueTopics().some(t => ids.includes(t.id))) E.push("E-1202-2: wartende Themen nicht mehr fällig");
+        S.settings.topicReviewsPerDay = 0;
+        if (dueTopicsToday().length !== dueTopics().length) E.push("E-1202-2: „alle“ begrenzt trotzdem");
+        L3.forEach((t, i) => (S.topics[t.id] = JSON.parse(keepT[i]))); S.daily = JSON.parse(keepD); S.settings.topicReviewsPerDay = keepB; }
       // S-1014-9/-11/-13: Themenzuordnung nur zu passenden Themen, Lückenhinweis in Wiederholungen auf Knopfdruck, KI-Protokoll als Stichprobe
       { if (!/genau diese Regel lehrt/.test(WEAK_FIELD)) E.push("S-1014-9: Regel zur Themenzuordnung fehlt");
         const keepSe = SESSION, gx = { t: "gap", q: "a ___ b", a: ["x"], h: "Hinweis" };

@@ -160,7 +160,7 @@ function render() {
 }
 function renderView() {
   if (S.daily.date !== todayKey()) {
-    S.daily = { date: todayKey(), newCards: 0, newTopics: 0 };
+    S.daily = { date: todayKey(), newCards: 0, newTopics: 0, revTopics: 0 };
   }
   if ((!CFG.setupDone && !SESSION) || CUR.tab === "setup") {
     CUR.tab = "setup";
@@ -187,7 +187,10 @@ function greeting() {
 }
 
 function renderToday() {
-  const dueT = dueTopics(),
+  /* Tagesbudget (E-1202-2, js/termine.js): Pflicht sind höchstens topicBudget() Wiederholungen, der Rest wartet */
+  const dueAll = dueTopics(),
+    dueT = dueTopicsToday(),
+    waitT = dueAll.filter(t => !dueT.includes(t)),
     newT = nextNewTopic(),
     wp = nextWordPack(),
     /* großer Rückstand (mehr fällig als das Tageslimit): erst abbauen, dann neue Themen (E-1007-59); mit
@@ -295,6 +298,10 @@ function renderToday() {
   {
     const hasCards = Object.keys(S.cards).length > 0,
       rows = [];
+    if (waitT.length)
+      rows.push(
+        `<div class="row"><div><b>Weitere Wiederholungen (${waitT.length})</b><small>Dein Tagesziel ist erreicht – diese Themen kommen an den nächsten Tagen dran. Freiwillig geht es auch jetzt.</small></div><button class="btn sm ghost" data-act="review" data-id="${esc(waitT[0].id)}">Wiederholen</button></div>`
+      );
     if (learningTopics().length >= 2)
       rows.push(
         `<div class="row"><div><b>Gemischte Wiederholung${S.mixDay === todayKey() ? " ✓" : ""}</b><small>${MIX_N} Übungen aus all deinen Themen durcheinander – schwächere Themen öfter.</small></div><button class="btn sm ghost" data-act="mix">Mischen</button></div>`
@@ -690,7 +697,7 @@ function renderTopic(id) {
   else if (due <= endOfDay())
     act = `${wtx ? `<p class="muted">${esc(wtx)}</p>` : ""}<button class="btn" data-act="review" data-id="${id}">Wiederholung starten</button>`;
   else
-    act = `<p class="muted">Nächste geplante Wiederholung: ${relDays(due)} (${fmtDate(due)}). ${wtx ? esc(wtx) + " " : ""}Extra-Übung ändert den Plan nicht.</p><button class="btn ghost" data-act="extra" data-id="${id}">Extra üben</button>`;
+    act = `<p class="muted">Nächste geplante Wiederholung: ${relDays(due)} (${fmtDate(due)}). ${wtx ? esc(wtx) + " " : ""}Extra-Übung ändert den Plan nicht (Fehler in freien Antworten können das Thema aber vorziehen).</p><button class="btn ghost" data-act="extra" data-id="${id}">Extra üben</button>`;
   if (s.status === "learning" && !t.wort && !(S.active && S.active.id === id) && (s.last ?? 0) < 0.8) {
     const blocks = TOPICS.filter(x => x.req.includes(id) && S.topics[x.id].status === "locked");
     act += `<button class="btn${due <= endOfDay() ? " ghost" : ""}" style="margin-top:8px" data-act="unlock" data-id="${id}">Zeigen, dass ich es kann</button><p class="muted" style="margin:6px 0 0">Eine längere Runde: ${t.ex.length > UNLOCK_MAX ? `${UNLOCK_MAX} Übungen aus ${t.ex.length}` : `alle ${t.ex.length} Übungen`}, zählt wie eine Wiederholung. Schaffst du 80 %, ${blocks.length ? "wird frei: " + blocks.map(x => esc(x.title)).join(", ") : "gilt das Thema als sicher"}.</p>`;

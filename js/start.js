@@ -491,6 +491,10 @@ document.addEventListener("change", e => {
     S.settings.maxReviews = +e.target.value;
     save();
   }
+  if (e.target.id === "revtop") {
+    S.settings.topicReviewsPerDay = +e.target.value;
+    save();
+  }
   if (e.target.id === "newtop") {
     S.settings.newTopicsPerDay = +e.target.value;
     save();

@@ -21,7 +21,7 @@ function bigramSim(a, b) {
 /* Streng prüfen (keine ä/a-Toleranz, E-1008-3): ausdrücklich markiert (s:1), Lücke mitten im Wort (Endung – dort ist
    der Vokal oft genau das Geprüfte, z. B. Vokalharmonie) oder Hinweis nennt die Vokalharmonie */
 /* ---------- Ausrutscher (E-1008-58): Sonderzeichen vergessen (SP.loose, z. B. ä/ö) und „nur vertippt“ ----------
-   S.slips = [{d, k: "loose" | "typo" | "self" (E-1009-10), w: richtiges Wort, u: Eingabe}] – max. 200, synchronisiert (per d|k|w vereinigt),
+   S.slips = [{d, k: "loose" | "typo" | "self" (E-1009-10) | "selfok" | "edit", w: richtiges Wort, u: Eingabe}] – max. 200, synchronisiert (per d|k|w vereinigt),
    nur für den Bericht; an der Wertung ändert das nichts. */
 const SLIP_MAX = 200;
 function slipWords(hit, user) {

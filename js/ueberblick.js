@@ -1,4 +1,4 @@
-/* Lern-Engine – ueberblick.js: Grammatik-Übersicht (Tab Themen) und Lernstatistik (Tab Einstellungen).
+/* Lern-Engine – ueberblick.js: Grammatik-Übersicht (Tab Themen) und Lernstatistik (Tab Fortschritt).
    Alle Dateien teilen sich den globalen Bereich und werden in der Reihenfolge aus index.html geladen. */
 
 /* ---------- Lerntage ----------
@@ -73,7 +73,9 @@ function myWeakCardHTML() {
   const byK = {},
     byT = {};
   W.forEach(x => {
-    (Array.isArray(x.f) ? x.f : []).forEach(k => (byK[String(k).replace(/^neu: /, "")] = byK[String(k).replace(/^neu: /, "")] || []).push(x));
+    (Array.isArray(x.f) ? x.f : []).forEach(k =>
+      (byK[String(k).replace(/^neu: /, "")] = byK[String(k).replace(/^neu: /, "")] || []).push(x)
+    );
     new Set(Array.isArray(x.g) ? x.g : []).forEach(id => T(id) && S.topics[id] && (byT[id] = byT[id] || []).push(x));
   });
   const ks = Object.keys(byK)

@@ -4,7 +4,7 @@
 /* ---------- Neues Thema: zuerst die Wörter (Wunsch von Matthias) ----------
    Beide Richtungen, falsche Karten kommen in der Runde wieder. Jede Karte, die einmal mit Schwer/Gut/Einfach
    bewertet wurde, bekommt c.tv = 1. Sind alle Karten des Themas so markiert, gilt S.topics[id].vocabDone und die
-   Übungen werden frei. Diese Wörter zählen nicht gegen „Neue Wörter pro Tag“. */
+   Übungen werden frei. Diese Wörter zählen gegen „Neue Wörter pro Tag“ (rateCard, E-1007-59). */
 function topicVocabIds(id) {
   const t = T(id);
   return t ? t.v.flatMap((w, i) => [id + "-" + i, id + "-" + i + "-r"]) : [];

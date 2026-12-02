@@ -1,0 +1,422 @@
+# F – Daten, Sync, Sicherungen, Bericht, Verwaltung, Oberfläche und Werkzeuge
+
+Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
+
+
+App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Einstufungs-Stand (`defaultState`, `hasProgress`, `mergePlacement`, `applyWipe`), Einstufungs-Import und Berichtsabschnitt frei; nur Opi hat `APP.ui` und `APP.exSeenBefore`.
+
+### Lernstand S (Aufbau und Migration)
+- **Was:** JSON je App unter `<APP.id>-v1`; `defaultState()` legt alle Felder an, `migrate()` ergänzt fehlende (Einstellungen/Statistik per Spread), legt Themenstände (`locked`) für neue Themen an, baut Karten gelernter Themen und eigener Wörter, setzt `daily` am neuen Tag zurück (`newCards/newTopics/revTopics` = 0), ruft `refreshUnlocks`.
+- **Wo:** `daten.js`: `defaultState`, `migrate`, `hasProgress`, `KEY`
+- **Daten:** alle `S.*` (Liste in `defaultState`), zusätzlich ohne Vorgabe: `settingsAt`, `resets`, `wiped`, `restoreWins`, `restored`, `wipeUndone`, `exToday`, `gloss`, `genUnlock`
+- **Schalter:** `APP.features.placement` (`S.placement` über `defaultPlacement`)
+- **Hängt zusammen mit:** läuft nach Laden, Abgleich, Import, Lektions-Update (`adoptState`, `replaceState`, `loadRepoLessons`, `importPack`)
+- **Test:** `tools/pruefen/sprachen.mjs` (alter DT-Stand), `tools/pruefen/befunde.mjs` (E-1008-7)
+- **Codes:** E-1007-66, E-1008-7
+
+### Reparaturen beim Laden
+- **Was:** Alte DT-Karten-IDs `-de`/`-en` → `<id>`/`<id>-r`; gesperrtes Thema mit Runden → `learning` (E-1008-1); Themenabstand höchstens `TOPIC_MAX_IV` Tage (`capTopicIntervals`); einmaliger exLog-Nachtrag aus `APP.exSeenBefore` (`seedExLog`, nur Opi).
+- **Wo:** `daten.js`: `migrate`, `seedExLog`; `termine.js`: `capTopicIntervals`
+- **Daten:** `S.cards`, `S.topics[].status/interval/due`, `S.exLog`, `S.exLogSeed`
+- **Schalter:** `APP.exSeenBefore` (nur Opi gesetzt), `TOPIC_MAX_IV`
+- **Hängt zusammen mit:** Lernstand S; überschreibt Thementermin (`due`) bei zu langem Abstand
+- **Test:** `tools/pruefen/sprachen.mjs`, `tools/pruefen/befunde.mjs` (S-1014-17), `tools/pruefen/durchlauf.mjs` (E-1007-78)
+- **Codes:** E-1008-1, S-1014-17, E-1007-78
+
+### Lokales Speichern
+- **Was:** `save()` setzt `S.updated`, merkt geänderte Einstellungen (`settingsAt`), schreibt sofort in localStorage, markiert `DIRTY`, stößt Sicherungsdatei und Cloud-Upload an (1,2 s, in einer Runde 30 s); `saveSoon` bündelt Tippen (400 ms), `flushSave` beim Verlassen; `navigator.storage.persist()` beim Laden.
+- **Wo:** `daten.js`: `save`, `writeLocal`, `saveSoon`, `flushSave`, `readLocal`, `load`
+- **Daten:** `<APP.id>-v1`, `S.updated`, `S.settingsAt`, `SETTINGS_SNAP`, `DIRTY`
+- **Schalter:** –
+- **Hängt zusammen mit:** Cloud-Upload (`pushCloud`), Sicherungsdatei am PC (`autoFileBackup`), Speicher voll
+- **Test:** `tools/pruefen/sync.mjs`, `tools/pruefen/durchlauf.mjs`
+- **Codes:** E-1007-67, E-1007-82
+
+### Speicher voll und Speicher-Warnung
+- **Was:** Schlägt das Schreiben fehl (nicht bei `SecurityError`), löscht `freeRoom` schrittweise und versucht jedes Mal neu: 1. Lektions-Zwischenspeicher, 2. `-defekt-`, 3. `-vor-*` außer `-vor-loeschen`, 4. (nur Lernstand) `-vor-loeschen`; sonst Toast „Gerätespeicher voll“. Ab `STORE_WARN` = 3 Mio. Zeichen (ganzer Origin, auch die andere App) Warnung in Bericht und Einstellungen.
+- **Wo:** `daten.js`: `writeLocal`, `saveCfg`, `freeRoom`, `storeChars`, `storeWarn`, `fmtMio`
+- **Daten:** localStorage (alle Schlüssel)
+- **Schalter:** `STORE_WARN`
+- **Hängt zusammen mit:** opfert Lektions-Zwischenspeicher und Sicherheitskopien; Bericht-Kopfzeile, Einstellungen
+- **Test:** `tools/pruefen/befunde.mjs` (Speicher-Warnung, Lektionen zuerst geopfert), `tools/pruefen/sicherungen.mjs` (Löschen bei vollem Speicher)
+- **Codes:** E-1007-68, E-1008-28, S-1012-125
+
+### Gerätekonfiguration CFG
+- **Was:** Nur auf dem Gerät, nie synchronisiert, unter `<APP.id>-config`; ein anderer Tab lädt sie beim `storage`-Ereignis neu.
+- **Wo:** `daten.js`: `loadCfg`, `saveCfg`, `CFG_KEY`; `ki.js`: `devId`
+- **Daten:** `CFG.sbUrl/sbKey/session/lastMail/setupDone` (Cloud), `remoteAt/syncedAt/lastSnapDay` (Sync), `reportAt/reportHash/reportOk/reportErr/reportDelDay` (Bericht), `autoFile/autoFileName/lastFileWrite/lastDevBackup/backupSnooze` (Sicherung), `ai/aiCaps/aiDown/aiLog/aiModelFix` (KI), `voice/voiceWarnDay` (Stimme), `pruef` (Prüfmodus), `moreOpen` („Mehr üben“ offen), `devId`
+- **Schalter:** –
+- **Hängt zusammen mit:** Anmeldung, Sync, Bericht in die Cloud, Sicherungserinnerung, Nutzungsstatistik/Fehlerprotokoll (`devId`)
+- **Test:** `tools/pruefen/sync.mjs` (zwei Tabs, Token)
+- **Codes:** S-1012-125, E-1008-62, S-1013-37
+
+### Lektions-Zwischenspeicher
+- **Was:** Themen aus `lektionen.json` liegen getrennt unter `<APP.id>-lektionen` (`REPO_PACKS`), nie in S, Cloud, Kopien oder Sicherungsdatei; `S.packs` nur für von Hand eingespielte Pakete. Zusammenbau und Prüfung (`rebuildTopics`, `packOk`): a-lernpfad.md „Themenliste zusammenbauen“.
+- **Wo:** `daten.js`: `REPO_KEY`, `loadRepoCache`, `saveRepoCache`, `trimRepoPacks`, `rebuildTopics`, `packOk`, `packSize`
+- **Daten:** `<APP.id>-lektionen`, `S.packs`, `window.OFFLINE_LESSONS`
+- **Schalter:** –
+- **Hängt zusammen mit:** Speicher voll (wird zuerst geopfert), Notfall-Version (eingebettet), Lektionen laden
+- **Test:** `tools/pruefen/befunde.mjs` (E-1008-7)
+- **Codes:** E-1008-7, E-1008-12, E-1008-28
+
+### Platzhalter für ausgeblendete Übungen → a-lernpfad.md
+`AUS_STUB`/`slimPack` (daten.js) ersetzen `aus: true`-Übungen im Zwischenspeicher durch eine gültige mc-Hülle (Index bleibt). Beschreibung: a-lernpfad.md „Ausgeblendete Übungen“.
+
+### Lektionen aus dem Repository laden → a-lernpfad.md
+`loadRepoLessons` (verwaltung.js) beim Start, danach `loadGenVerdicts`; `DICT = null`. Beschreibung: a-lernpfad.md.
+
+### Lektionspaket als Text einspielen → a-lernpfad.md
+`importPack` → `S.packs` (synchronisiert; im Abgleich gewinnt das längere Paket). Beschreibung: a-lernpfad.md „Lektionspaket von Hand einspielen“.
+
+### Themenreihenfolge und Unterthemen-Nummern → a-lernpfad.md
+`orderTopics`, `subParent`, `topicNum` (daten.js). Beschreibung: a-lernpfad.md „Unterthemen“.
+
+### Cloud einrichten und anmelden
+- **Was:** Einrichtung (einmal je Gerät): Supabase-URL, anon-Key, E-Mail/Passwort (≥ 6), Anmelden/Registrieren oder „Ohne Cloud starten“; erste Verbindung führt zusammen, wenn beide Seiten Fortschritt haben, sonst Cloud übernehmen bzw. hochladen; Abmelden mit zweitem Tippen.
+- **Wo:** `ansichten.js`: `renderSetup`, `doAuth`, `authErr`; `daten.js`: `authCall`, `setSession`, `firstLink`; `start.js`: `A.setup`, `A.setupdone`, `A.login`, `A.signup`, `A.logout`
+- **Daten:** `CFG.sbUrl/sbKey/session/lastMail/setupDone/remoteAt`
+- **Schalter:** `CFG.setupDone` (ohne: jede Ansicht zeigt die Einrichtung)
+- **Hängt zusammen mit:** Zusammenführen, Sicherheitskopie `-vor-sync`, `sameApp`
+- **Test:** keiner in `pruefen.mjs` (Geräte starten mit fertiger Session); `tools/simulation.mjs` (login/signup)
+- **Codes:** E-1007-76, D-1025-22 (F6)
+
+### Anmelde-Token und Cloud-Anfragen
+- **Was:** Alle Supabase-Aufrufe per REST mit Zeitlimit `SB_TIMEOUT` (25 s); Token wird 60 s vor Ablauf erneuert, bei 401 einmal erzwungen; 4xx außer 408/429 meldet ab (vorher Token eines anderen Tabs übernehmen), Netzfehler nie.
+- **Wo:** `daten.js`: `fetchSB`, `authCall`, `ensureToken`, `sbFetch`, `sbBase`, `cloudOn`, `uid`
+- **Daten:** `CFG.session`
+- **Schalter:** `window.OPI_SB_TIMEOUT` (Tests)
+- **Hängt zusammen mit:** alle Cloud-Features; Sync-Status „Bitte neu anmelden“
+- **Test:** `tools/pruefen/sync.mjs` (hängende Cloud, Start ohne Warten)
+- **Codes:** S-1012-125, E-1010-4
+
+### Hochladen mit Vergleich (und Ausweichweg NO_CAS)
+- **Was:** `pushCloud` schreibt per PATCH nur, wenn `updated_at` der Cloud auf die Millisekunde gleich `CFG.remoteAt` ist (gte/lt); sonst holen, zusammenführen (nicht während Runde, Einstufungstest oder Schließen), bis 3 Versuche; leere Cloud → POST. Upload 1,2 s nach Änderung, in einer Runde 30 s, nach Rundenende ~1 s; alle 60 s erneut; beim Verlassen `keepalive` (< 60 000 Zeichen), beim Zurückkehren Nachholen (F2). Lehnt die Cloud den Vergleich ab (HTTP 400) oder bleibt ein PATCH wirkungslos: für die Sitzung `NO_CAS` = holen → zusammenführen → POST-Upsert, Grund ins Fehlerprotokoll.
+- **Wo:** `daten.js`: `pushCloud`, `pushDone`, `fetchRemote`, `pgMs`, `save`, `PUSH_TIMER`, `PUSH_AT`, `NO_CAS`
+- **Daten:** Tabelle `progress(user_id, data, updated_at)`, `CFG.remoteAt`, `CFG.syncedAt`, `DIRTY`
+- **Schalter:** `SESSION`, `ptBusy()`, `NO_CAS` (je Seitenaufruf)
+- **Hängt zusammen mit:** Zusammenführen, Cloud-Tagesstände und Bericht in die Cloud (nach `pushDone`), Sync-Status, App-Fehler-Protokoll
+- **Test:** `tools/pruefen/sync.mjs` (zwei Geräte, Rundenende, Schließen, Mikrosekunden, Ausweichweg)
+- **Codes:** E-1007-82, E-1010-3, E-1010-4, D-1025-22
+
+### Abgleich beim Start und beim Zurückkehren
+- **Was:** App zeigt sofort den lokalen Stand; `startupPull` holt die Cloud im Hintergrund, erst danach automatische Gesamtanalyse und `ownEnrich`. Cloud neuer und lokal ungesendet (`DIRTY` oder `S.updated !== CFG.syncedAt` – Gleichheit, kein Uhrvergleich; Mikrosekunden auf ms gekürzt) → zusammenführen, sonst ersetzen; Cloud älter/anders → hochladen. Nicht während Runde/Einstufungstest. Auch bei `visibilitychange`, `online`; neuer Tag → neu zeichnen.
+- **Wo:** `daten.js`: `pullCloud`, `startupPull`, `pgMs`, `STARTUP_SYNCED`, `SHOWN_DAY`
+- **Daten:** `CFG.remoteAt/syncedAt`, `DIRTY`, `-vor-sync`
+- **Schalter:** –
+- **Hängt zusammen mit:** Gesamtanalyse (wartet auf `STARTUP_SYNCED`), Zusammenführen, Theme (`applyTheme`)
+- **Test:** `tools/pruefen/sync.mjs` (Uhr geht vor, Mikrosekunden), `tools/pruefen/befunde.mjs` (Gesamtanalyse nach Start-Abgleich)
+- **Codes:** S-1012-121, S-1008-15, E-1010-3
+
+### Zusammenführen zweier Stände
+- **Was:** `mergeStates(L, R)`: Thema mit jüngster Runde gewinnt, Runden beider Seiten im `hist` (max. 30), `best` = Max, Lernschritt `st` der weitere, bei Gleichstand früherer Termin; Karte mit jüngerem `last`; Listen vereinigt und gekappt (gelöst bleibt gelöst); Zähler Max; `daily` gleicher Tag Max je Feld (auch `revTopics`, `newPacks`), sonst jüngerer Tag; Einstellungen: ganzes Objekt mit neuerem `settingsAt`; `sinceGlobal` vom Gerät mit jüngster Gesamtanalyse; je-Gerät-Objekte (`aiStats`, `exStats`, `usage`, `listen`) nach Umfang.
+- **Wo:** `daten.js`: `mergeStates`, `mergeAppErr`, `mergeUsage`, `topicAct`; `wortschatz.js`: `mergeOwn`; `ueberblick.js`: `mergeDays`; `ki-ueben.js`: `mergePractice`; `ki.js`: `mergeWeak`; `bewertung.js`: `mergeSlips`, `mergeUnlearned`, `mergeExFlags`, `mergeTidEi`; `vokabeln.js`: `mergeVocAlt`; `verlauf.js`: `mergeHistory`; `uebungen.js`: `mergeExLog`, `capErrors`; `lernen.js`: `mergeExStats`; `einstufung.js`: `mergePlacement`; `ki-auswertung.js`: `genReviewCap`; `ki.js`: `auditCap`
+- **Daten:** fast alle `S.*` (nicht: `S.app`, `S.v`)
+- **Schalter:** –
+- **Hängt zusammen mit:** Hochladen, Abgleich, zweiter Tab, erste Verbindung; am Ende überschreiben Zurücksetzen-/Lösch-Merkzeichen
+- **Test:** `tools/pruefen/sync.mjs`, `tools/pruefen/durchlauf.mjs` (Einstellungen, Pakete, Fehlerprotokoll/Nutzung/exLog), `tools/pruefen/befunde.mjs` (je Liste „Abgleich …“), `tools/pruefen/ki.mjs`
+- **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63
+
+### Zurücksetzen- und Lösch-Merkzeichen im Abgleich
+- **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt.
+- **Wo:** `daten.js`: `applyResets`, `applyWipe`, `restoreWins`, `inWins`, `dropOld`, `wdKey`
+- **Daten:** `S.resets`, `S.wiped`, `S.restoreWins` (max. 10), `S.restored`, `S.wipeUndone`
+- **Schalter:** –
+- **Hängt zusammen mit:** Thema zurücksetzen, Fortschritt löschen, Sicherung einspielen/älteren Stand laden (setzen Fenster); läuft als Letztes in `mergeStates` und gewinnt
+- **Test:** `tools/pruefen/sync.mjs` (Löschen/Wiederherstellen über die Cloud), `tools/pruefen/befunde.mjs` (S-1014-25, S-1014-1)
+- **Codes:** E-1007-69, S-1014-25
+
+### Pausierte Runde → c-runden.md
+`S.active` wird synchronisiert; Abgleich: lokale vor Cloud-Runde, nie eine in `activeDone` (max. 20), gleiche Runde → die mit mehr Ergebnissen; `applyWipe` verwirft alte Runden. Beschreibung: c-runden.md „Pause und Fortsetzen“.
+
+### Zweiter Tab
+- **Was:** `storage`-Ereignis: neuerer Lernstand eines anderen Tabs derselben App wird zusammengeführt (nicht während einer Runde neu gezeichnet), Konfiguration neu geladen.
+- **Wo:** `daten.js`: Listener `storage`, `adoptState`
+- **Daten:** `<APP.id>-v1`, `<APP.id>-config`
+- **Schalter:** –
+- **Hängt zusammen mit:** Zusammenführen, Token-Übernahme
+- **Test:** `tools/pruefen/sync.mjs` (zwei Tabs)
+- **Codes:** E-1007-64
+
+### Sichere Übernahme fremder Stände
+- **Was:** `adoptState` baut den neuen Stand, migriert und rollt bei Fehler zurück (Eintrag im Fehlerprotokoll); `sameApp` lehnt Daten mit fremdem `app` ab; `replaceState` (ganzen Stand ersetzen) prüft, übernimmt `wiped`/`resets`, legt Wiederherstellungsfenster an, speichert Kopie des alten Stands.
+- **Wo:** `daten.js`: `adoptState`, `sameApp`, `replaceState`
+- **Daten:** `S.restoreWins`, `SETTINGS_SNAP`
+- **Schalter:** –
+- **Hängt zusammen mit:** Abgleich, zweiter Tab, Import, älterer Stand, Rückgängig
+- **Test:** `tools/pruefen/durchlauf.mjs` (Paket C)
+- **Codes:** E-1007-64, E-1007-66
+
+### Sync-Status und Hinweise
+- **Was:** Anzeige oben rechts (Synchronisiert ✓, Speichert …, Offline, Lokal gespeichert, Sync-Fehler, Bitte neu anmelden, Lädt …); einmaliger Hinweis auf pausiertes Supabase-Projekt; Abbrüche im Hintergrund/≤ 5 s nach Rückkehr nicht ins Fehlerprotokoll.
+- **Wo:** `daten.js`: `setSync`, `syncHint`, `syncErrQuiet`, `VIS_AT`
+- **Daten:** –
+- **Schalter:** –
+- **Hängt zusammen mit:** Hochladen, Abgleich, App-Fehler-Protokoll
+- **Test:** `tools/pruefen/befunde.mjs` (Hintergrund-Abbruch)
+- **Codes:** E-1009-8
+
+### Supabase wach halten und Zugriffsschutz prüfen
+- **Was:** Workflow alle 3 Tage: Anfrage an `progress`; ohne Anmeldung dürfen `progress`, `snapshots`, `berichte` weder lesbar noch beschreibbar sein (sonst rot).
+- **Wo:** `.github/workflows/supabase-wach-halten.yml`
+- **Daten:** Secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` (je Repo)
+- **Schalter:** ohne Secrets übersprungen
+- **Hängt zusammen mit:** Cloud-Sync, Tagesstände, Bericht in die Cloud
+- **Test:** keiner
+- **Codes:** E-1008-12, E-1010-6
+
+### Sicherheitskopien im Gerät
+- **Was:** `safeCopy` legt `<KEY>-vor-sync|-vor-import|-vor-wiederherstellung|-vor-reset|-vor-reset-info|-vor-loeschen` an (Fehler nie werfend, Rückgabe true/false). `pruneCopies` beim Start: neueste allgemeine Kopie bleibt, ältere nach `COPY_DAYS` = 7 Tagen weg; Reset-Kopie bis Rückgängig oder 7 Tage; `-defekt-` 7 Tage; `-vor-loeschen` bleibt.
+- **Wo:** `daten.js`: `safeCopy`, `pruneCopies`, `COPY_DAYS`
+- **Daten:** localStorage `<APP.id>-v1-vor-*`, `-defekt-<ms>`
+- **Schalter:** `COPY_DAYS`
+- **Hängt zusammen mit:** Speicher voll (opfert sie), Löschen/Zurücksetzen rückgängig, Rettungsansicht (lädt sie mit herunter)
+- **Test:** `tools/pruefen/befunde.mjs` (D-1014-81)
+- **Codes:** D-1014-81, S-1012-126
+
+### Unlesbarer Speicher und Rettungsansicht
+- **Was:** Unlesbarer Lernstand → `-defekt-<Zeit>`, App startet leer; gesperrter Speicher → Hinweis. Startfehler → Rettungsansicht mit „Rohdaten sichern“ (alle `<id>-v1*` + S, nie CFG) und „Neu laden“; bei Mischversions-Fehlern einmal automatisch neu laden (≤ alle 10 min). Ansichtsfehler → Hinweiskarte.
+- **Wo:** `daten.js`: `load`; `start.js`: `rescue`, `rescueId`, `rescueKey`, `showViewError`, `A.rescuedl`, `A.reload`, Listener `error`; `ansichten.js`: `render`
+- **Daten:** `<APP.id>-v1-defekt-*`, `sessionStorage <id>-neustart`
+- **Schalter:** –
+- **Hängt zusammen mit:** Sicherung einspielen (versteht Rohdaten-Datei über `aktuell`), App-Fehler-Protokoll
+- **Test:** `tools/pruefen/sync.mjs` (kaputte Daten, Startfehler)
+- **Codes:** E-1007-69
+
+### Sicherung herunterladen/teilen und Erinnerung
+- **Was:** Datei `<id>-sicherung-<Datum>.json` per Teilen-Menü (Handy) oder Download; Erinnerung auf „Heute“ täglich ohne Cloud, wöchentlich mit Cloud, nie mit Sicherungsdatei am PC; „Später“ = 1 Tag. Nach gescheitertem Teilen wird heruntergeladen, die Erinnerung bleibt.
+- **Wo:** `verwaltung.js`: `downloadBackup`, `shareBackup`, `markBackup`, `backupDue`, `backupName`, `CAN_SHARE_FILE`, `dl`; `start.js`: `A.download`, `A.sharebackup`, `A.backuplater`; `ansichten.js`: `renderToday`
+- **Daten:** `CFG.lastDevBackup`, `CFG.backupSnooze`, `S.lastBackup`
+- **Schalter:** –
+- **Hängt zusammen mit:** Sicherungsdatei am PC (schaltet Erinnerung ab), `cloudOn` (Takt)
+- **Test:** `tools/pruefen/statisch.mjs` (Knopf vorhanden), `tools/simulation.mjs`
+- **Codes:** –
+
+### Backup kopieren und Sicherung einspielen
+- **Was:** „Backup kopieren“ zeigt S als Text; „Sicherung einspielen“ nimmt Datei oder Text, auch Rohdaten-Datei und (DT) Einstufungs-Export; Sicherung > 1 Tag älter als der Stand → Rückfrage mit beiden Daten (F7); ersetzt den Stand (`replaceState`, Kopie `-vor-import`).
+- **Wo:** `verwaltung.js`: `importText`, `showOut`, `copyOut`; `start.js`: `A.export`, `A.importopen`, `A.importdo`, `A.pasteimport`, `A.copy`, change `impfile`
+- **Daten:** `S.lastBackup`, `-vor-import`, `S.restoreWins`
+- **Schalter:** `APP.features.placement` (`ptImport`)
+- **Hängt zusammen mit:** Zurücksetzen-/Lösch-Merkzeichen (neutralisiert sie im Fenster), Hochladen
+- **Test:** `tools/pruefen/durchlauf.mjs` (Rohdaten, F7), `tools/pruefen/sicherungen.mjs` (Sicherungsdatei einspielen)
+- **Codes:** D-1025-22 (F7), E-1007-69
+
+### Automatische Sicherungsdatei am PC
+- **Was:** Nur Chrome/Edge (`showSaveFilePicker`): Datei wählen, wird 3 s nach jeder Änderung überschrieben; Dateizugriff in IndexedDB; nach Neustart ggf. „Sicherungsdatei freigeben“; Ändern/Aus (zweimal tippen).
+- **Wo:** `daten.js`: `setupAutoFile`, `stopAutoFile`, `writeAutoFile`, `autoFileBackup`, `idb`, `idbGet`, `idbSet`, `HAS_FSA`, `NEED_FILE_PERM`; `start.js`: `A.autofile`, `A.autofilechange`, `A.autofileoff`, `A.fileperm`
+- **Daten:** IndexedDB `<APP.id>`/`kv`/`fileHandle`, `CFG.autoFile/autoFileName/lastFileWrite`
+- **Schalter:** `HAS_FSA`
+- **Hängt zusammen mit:** Sicherungserinnerung (aus), Lokales Speichern
+- **Test:** keiner in `pruefen.mjs`; `tools/simulation.mjs`
+- **Codes:** –
+
+### Cloud-Tagesstände und „Älteren Stand laden“
+- **Was:** Nach dem ersten erfolgreichen Upload des Tages je Gerät Upsert in `snapshots(user_id, day)`; älter als 30 Tage gelöscht. Einstellungen listen die Tage; Laden mit zweitem Tippen ersetzt den Stand (Kopie `-vor-wiederherstellung`).
+- **Wo:** `daten.js`: `cloudSnapshot`; `ansichten.js`: `listSnaps`, `loadSnap`; `start.js`: `A.snaps`, `A.loadsnap`
+- **Daten:** Tabelle `snapshots`, `CFG.lastSnapDay`
+- **Schalter:** –
+- **Hängt zusammen mit:** Hochladen (`pushDone`), `replaceState`/Wiederherstellungsfenster
+- **Test:** keiner in `pruefen.mjs`; `tools/simulation.mjs` (loadsnap)
+- **Codes:** –
+
+### Fortschritt löschen und Rückgängig
+- **Was:** „LÖSCHEN“ eintippen (OE/UE erlaubt), vorher Sicherungsdatei (Abbruch = nichts gelöscht), Kopie `-vor-loeschen` (bei vollem Speicher erst nach zweitem Tippen ohne Kopie), dann `defaultState` + `wiped`; „Gelöschten Stand wiederherstellen“, solange kein neuer Fortschritt da ist.
+- **Wo:** `ansichten.js`: `doDeleteAll`, `undoDelete`, `deletedCopy`, `backupBefore`, `confirmOk`, `DEL_NOCOPY`; `start.js`: `A.reset`, `A.resetgo`, `A.resetno`, `A.undodelete`
+- **Daten:** `S.wiped`, `-vor-loeschen`
+- **Schalter:** –
+- **Hängt zusammen mit:** `applyWipe` (verteilt das Löschen), `replaceState` (Rückgängig über `restoreWins`)
+- **Test:** `tools/pruefen/sicherungen.mjs`, `tools/pruefen/sync.mjs`
+- **Codes:** E-1007-69, S-1012-126
+
+### Thema zurücksetzen und Rückgängig → a-lernpfad.md
+Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe „Zurücksetzen- und Lösch-Merkzeichen“). Beschreibung: a-lernpfad.md.
+
+### Notfall-Version
+- **Was:** App als eine HTML-Datei (CSS, alle Skripte und `lektionen.json` als `OFFLINE_LESSONS` eingebettet), läuft ohne Internet; eigener Speicherort (file://), daher dort Sicherung einspielen.
+- **Wo:** `verwaltung.js`: `buildOfflineHTML`, `downloadOffline`; `start.js`: `A.offline`
+- **Daten:** `window.OFFLINE_LESSONS`
+- **Schalter:** –
+- **Hängt zusammen mit:** Lektions-Zwischenspeicher (Fallback), Platzhalter
+- **Test:** `tools/pruefen/sicherungen.mjs`
+- **Codes:** E-1008-7
+
+### Bericht für Claude
+- **Was:** Text aus Kopf (Version, KI, Geräte, Gerätespeicher) und Abschnitten der Fach-Dateien: Lernstand bis WEITERE RUNDEN (`progressSummary`, `activityLine`), Einstufung (`ptReport`, nur DT), EIGENE WÖRTER (`ownReport`), FREIES SCHREIBEN (`practiceReport`), SCHWÄCHEN/FEHLERARTEN (`weakReport`, `kindReport`), AUSRUTSCHER/NOCH NICHT GELERNT?/FEHLERMELDUNGEN (`slipReport`, `unlearnedReport`, `exFlagReport`), ANTWORT GEÄNDERT (`editReport`), VERLAUF (`histReport`), ÜBUNGSSAMMLUNG/KI-PROTOKOLL/APP-FEHLER/NUTZUNG (`poolReport`, `aiReport`, `appErrReport`, `usageReport`), KI-ÜBUNGEN und VOKABEL-ANTWORTEN ZUR PRÜFUNG (`genReportSection`, `vocAltReportSection`). KI-Antworten als Stichprobe (alle ⚑, 8 falsch, 6 übrige je Art).
+- **Wo:** `verwaltung.js`: `buildReport`, `AUDIT_BAD`, `AUDIT_OK`; `start.js`: Aktionen `report`, `reportnow`, `ptreport`
+- **Daten:** liest fast alle `S.*`, `CFG.ai`, `APP_VERSION`
+- **Schalter:** `APP.features.placement` (Abschnitt Einstufung)
+- **Hängt zusammen mit:** Bericht in die Cloud, Verlauf, App-Fehler-Protokoll, Nutzung
+- **Test:** `tools/pruefen/durchlauf.mjs` (Bericht-Ergänzungen), `tools/pruefen/befunde.mjs` (je Abschnitt), `tools/pruefen/ki.mjs`
+- **Codes:** S-1014-13, E-1008-43, E-1007-28
+
+### Bericht in die Cloud
+- **Was:** Mit Schalter: nach erfolgreichem Upload höchstens alle 30 min und nur bei geändertem Inhalt (Hash ohne „Stand:“) Upsert in `berichte(user_id, tag)`; > 30 Tage alte Einträge täglich gelöscht. Claude liest mit eigenem Lese-Konto (`tools/bericht-holen.mjs --liste|--tag|--app DT`).
+- **Wo:** `verwaltung.js`: `reportUpload`, `reportHash`, `REPORT_EVERY`; `daten.js`: `pushDone`; `start.js`: `A.togglereport`; `tools/bericht-holen.mjs`
+- **Daten:** Tabelle `berichte`, `S.settings.cloudReport`, `CFG.report*`; Umgebung `OPI_*`/`DT_*` (URL, Key, Lese-Konto) für das Leseskript
+- **Schalter:** `S.settings.cloudReport` (Vorgabe aus, nur mit Cloud sichtbar)
+- **Hängt zusammen mit:** Hochladen, Bericht für Claude
+- **Test:** `tools/pruefen/sync.mjs` (E-1010-6, Leseskript)
+- **Codes:** E-1010-6
+
+### Verlauf
+- **Was:** Kurzer Eintrag `{d, k, lvl?, t, w, ok, weak, sl}` nach jeder Gesamtanalyse, jedem Langzeit-Check und sonst höchstens wöchentlich nach einer Themenrunde; max. `HIST_MAX` = 400; Karte „Verlauf“ (8 Einträge, Trend gegen Stand ≥ 14 Tage älter, ±5 %, neue Schwächen ≥ 2) und Bericht VERLAUF (15 Einträge).
+- **Wo:** `verlauf.js`: `histAdd`, `histTick`, `histWeak`, `histTrend`, `histCardHTML`, `histReport`, `mergeHistory`, `HIST_KIND`
+- **Daten:** `S.history`
+- **Schalter:** –
+- **Hängt zusammen mit:** Gesamtanalyse (`ki-auswertung.js`), Langzeit-Check/Rundenende (`uebungen.js`), Schwächenliste (`S.weak`), Ausrutscher (`S.slips`), Fortschritt-Ansicht
+- **Test:** `tools/pruefen/befunde.mjs` (Verlauf)
+- **Codes:** S-1013-39
+
+### App-Fehler-Protokoll
+- **Was:** Skriptfehler, unbehandelte Promises, Ansichts- und Aktionsfehler, Sync-/Lade-/Speicherprobleme als `{d, dev, w, m}` (Meldung ≤ 160 Zeichen, gleiche Meldung am selben Ort ≤ 1×/Stunde), max. 40; Bericht APP-FEHLER (30 Tage, 20 Zeilen).
+- **Wo:** `daten.js`: `appErrLog`, `mergeAppErr`; `start.js`: Listener `error`/`unhandledrejection`, `showViewError`; `verwaltung.js`: `appErrReport`
+- **Daten:** `S.appErr`
+- **Schalter:** –
+- **Hängt zusammen mit:** löst `saveSoon` aus (macht den Stand „ungesendet“), Sync-Status (`syncErrQuiet` unterdrückt)
+- **Test:** `tools/pruefen/durchlauf.mjs` (Fehlerprotokoll), `tools/pruefen/sync.mjs`
+- **Codes:** E-1007-13, E-1010-3
+
+### Nutzungsstatistik
+- **Was:** Jedes Antippen eines `data-act`-Knopfs zählt je Gerät und Aktion; Bericht NUTZUNG summiert über Geräte; Abgleich je Gerät Maximum.
+- **Wo:** `daten.js`: `usageAdd`, `mergeUsage`; `start.js`: Listener `click`; `verwaltung.js`: `usageReport`
+- **Daten:** `S.usage`, `CFG.devId`
+- **Schalter:** –
+- **Hängt zusammen mit:** Bericht (auch „Geräte mit Daten“ = Zahl der usage-Geräte)
+- **Test:** `tools/pruefen/durchlauf.mjs` (Nutzung)
+- **Codes:** E-1007-19
+
+### Einstellungen-Seite und Lernplan-Einstellungen
+- **Was:** Zahnrad oben rechts. Lernplan: Neue Wörter/Tag (5–50, Vorgabe 10), Zusätzliche Vokabeln/Runde (5–50, 10), Wiederholungen/Tag (50–300, 0 = ohne Limit, 150), Themen-Wiederholungen/Tag (1–4, 0 = alle, Vorgabe 2; E-1202-2), Neue Themen/Tag (1–3, 2); dazu KI, Schwächen vorziehen, Nachtmodus, Prüfmodus, Bericht (auch in die Cloud), Vorlesen, Stimme, Sicherungen, Lektionspaket, Rückgängig, Löschen.
+- **Wo:** `verwaltung.js`: `renderSettings`; `start.js`: `A.toggleai`, `A.toggleweak`, `A.toggleauto`, `A.toggleslow`, `A.togglepruef`, `A.togglereport`, change `newper`/`extranum`/`maxrev`/`revtop`/`newtop`/`voicesel`
+- **Daten:** `S.settings.newCardsPerDay/extraCards/maxReviews/topicReviewsPerDay/newTopicsPerDay/ai/slow/autoplay/cloudReport/theme/weakPlan` (synchronisiert, `settingsAt`), `CFG.pruef`, `CFG.voice`
+- **Schalter:** `WEAK_TAGS` (Zeile „Schwächen vorziehen“), `APP.features.grammarFirst` (DT: `maxReviews` nur Tagesdeckel)
+- **Hängt zusammen mit:** Kartenplan/Heute (lesen die Werte), Zusammenführen (ganzes Objekt, neueres gewinnt), Fortschritt löschen (setzt zurück)
+- **Test:** `tools/pruefen/durchlauf.mjs` (Ansichten, Einstellungen-Abgleich), `tools/pruefen/befunde.mjs` (Schalter vorhanden), `tools/simulation.mjs` (jede change-Einstellung)
+- **Codes:** E-1007-72, E-1007-67, E-1008-62, S-1013-37
+
+### Nachtmodus
+- **Was:** Auto/Hell/Dunkel; Auto folgt `prefers-color-scheme` live; setzt `data-theme` auf `<html>`; Teil der synchronisierten Einstellungen.
+- **Wo:** `start.js`: `applyTheme`, `DARK_MQ`, `A.theme`
+- **Daten:** `S.settings.theme`
+- **Schalter:** –
+- **Hängt zusammen mit:** Abgleich (nach Übernahme `applyTheme`), `farben.css`/`app.css`
+- **Test:** `tools/simulation.mjs`
+- **Codes:** –
+
+### Start der App
+- **Was:** `init`: Kopf/Tabs aus `APP` (`landscape`), `load`, Theme, `render`; danach `startupPull`, `checkVersion` (+ alle 15 min), Sicherungsdatei schreiben, `loadRepoLessons` → `loadGenVerdicts`, Service Worker (nur https). Fehler → Rettungsansicht.
+- **Wo:** `start.js`: `init` (IIFE), `landscape`; `daten.js`: `load`
+- **Daten:** –
+- **Schalter:** –
+- **Hängt zusammen mit:** alle Daten-Features; Reihenfolge der Skripte in `index.html`
+- **Test:** `tools/pruefen/sync.mjs` (Start bei hängender Cloud, Startfehler), `tools/pruefen/statisch.mjs` (Syntax, doppelte Namen)
+- **Codes:** S-1008-15
+
+### Ereignisse und Tastatur
+- **Was:** Ein Klick-Listener für alle `data-act` (Tabelle `A`, zählt Nutzung, Fehler → Hinweis) und `data-ch`; `input` aktiviert Lösch-/Zurücksetz-Knopf erst beim richtigen Wort; `change` für Auswahlfelder/Import; Tastatur: Enter prüft/weiter, Vokabeln 1–4 und Leertaste (Bereich E). Verlassen der Runde zählt offenes „Nur vertippt“ (`typoCommit`).
+- **Wo:** `start.js`: `A`, Listener `click`/`input`/`change`/`keydown`; `daten.js`: `toast`, `showBtns`, `CHECK_BTNS`
+- **Daten:** `SESSION`, `CUR`
+- **Schalter:** –
+- **Hängt zusammen mit:** Nutzungsstatistik, App-Fehler-Protokoll
+- **Test:** `tools/pruefen/statisch.mjs` (Aktionen ↔ Knöpfe), `tools/simulation.mjs` (Abdeckung jeder Aktion)
+- **Codes:** E-1010-5, S-1012-117
+
+### Navigation, Tabs und Kopf
+- **Was:** Vier Tabs (Heute, Themen, Vokabeln/Wörter, Fortschritt) + Zahnrad; Beschriftung, Logo, Landschaft usw. aus `APP`; `renderView` zeigt ohne `CFG.setupDone` die Einrichtung und setzt `daily` am neuen Tag zurück; Unteransichten Thema, Grammatik-Übersicht, Einstufungstest.
+- **Wo:** `ansichten.js`: `setTab`, `render`, `renderView`; `start.js`: `landscape`, `A.tab`, `A.topic`, `A.grammar`, `A.back`, `A.pt`
+- **Daten:** `CUR`, `CFG.setupDone`
+- **Schalter:** `APP.tabs`, `APP.features.placement` (`CUR.arg === "pt"`)
+- **Hängt zusammen mit:** Start, Einrichtung
+- **Test:** `tools/pruefen/durchlauf.mjs` (alle Ansichten 390 px)
+- **Codes:** E-1007-72
+
+### Versionsprüfung
+- **Was:** Veröffentlichung legt `version.json` `{v: Commit}` ab; erster Abruf merkt die Version, weicht eine spätere ab (alle 15 min, beim Zurückkehren), erscheint „Neue Version verfügbar – Jetzt neu laden“ (Runde bleibt in `S.active`).
+- **Wo:** `start.js`: `checkVersion`, `showUpdate`, `APP_VERSION`
+- **Daten:** `version.json`
+- **Schalter:** –
+- **Hängt zusammen mit:** Bericht-Kopf (App-Version), Engine-Übernahme (liest Opi-`version.json`), Service Worker
+- **Test:** `tools/pruefen/sicherungen.mjs` (Neue Version)
+- **Codes:** –
+
+### Service Worker und Offline
+- **Was:** Eigener Cache je App-Pfad; Netz zuerst (Seite mit `no-cache`), nach 6 s oder bei Netzfehler/404/5xx die gespeicherte Kopie; zur aktuellen Startseite werden alle `?v=`-Dateien geholt und ältere `?v=`-Fassungen entfernt; Skripte nie durch HTML ersetzt.
+- **Wo:** `sw.js`: `CACHE`, `FILES`, `syncVersion`, Listener `install`/`activate`/`fetch`
+- **Daten:** Cache Storage `lern-<Pfad>`
+- **Schalter:** –
+- **Hängt zusammen mit:** Veröffentlichen (`?v=` im `index.html`), Versionsprüfung, Lektionen laden (auch offline aus Cache)
+- **Test:** `tools/pruefen/hilfen.mjs` (Service-Worker-Test)
+- **Codes:** D-1025-24, S-1012-125, E-1007-69
+
+### Prüfen und veröffentlichen
+- **Was:** Workflow bei Push/PR/Knopf: Playwright 1.56.1 (Cache, 3 Versuche, 270 s), `node tools/pruefen.mjs` mit `BASIS` = Vorgänger-Commit; nur auf `main` bei Erfolg: `_site` aus Engine-Dateien + `lektionen.json` + `ki-pruefung.json`, `version.json`, `?v=<sha7>` an Skripten/CSS, Pages-Deploy mit zweitem Versuch.
+- **Wo:** `.github/workflows/pruefen-und-veroeffentlichen.yml`
+- **Daten:** `version.json`
+- **Schalter:** –
+- **Hängt zusammen mit:** Versionsprüfung, Service Worker, Engine-Übernahme
+- **Test:** –
+- **Codes:** D-1025-1, D-1025-27
+
+### Engine-Übernahme in den Deutsch-Trainer
+- **Was:** Workflow (nur außerhalb opi-suomea) täglich 03:17 UTC und auf Knopf: holt den in Opi veröffentlichten Commit aus `version.json`, kopiert alle Dateien aus `tools/engine-dateien.txt` (abweichende Workflow-Dateien nur Warnung, nicht kopiert), prüft mit DT-Inhalten, committet, pusht und startet „Prüfen und veröffentlichen“.
+- **Wo:** `.github/workflows/engine-uebernehmen.yml`, `tools/engine-dateien.txt`
+- **Daten:** –
+- **Schalter:** –
+- **Hängt zusammen mit:** Prüfen und veröffentlichen, Versionsprüfung
+- **Test:** keiner (Lauf im DT-Repo)
+- **Codes:** E-1008-8, D-1025-1, D-1025-27
+
+### Prüfskript tools/pruefen.mjs
+- **Was:** Ruft die Module der Reihe nach auf; Kurzmodus nur ✗/! + Schlusszeile (`--lang` alles). `statisch` (Syntax, doppelte Namen, Aktionen ↔ Knöpfe, lektionen.json, ki-pruefung.json, Prüfliste, Lernschritte, Prüfvermerke, Vorgriff, Nur-anhängen gegen BASIS, Funktionsverzeichnis), `hilfen` (Server, nachgebaute Supabase, Service Worker), `durchlauf` (App mit Test-Inhalten, Formate, Abgleich, Bericht), `sync` (zwei Geräte/Tabs, Löschen, hängende Cloud, Startfehler), `ki` (nachgebautes Gemini), `sicherungen`, `sprachen` (Deutsch als Lernsprache), `befunde` (Einzelbefunde), `inhalte` (echte Inhalte der App).
+- **Wo:** `tools/pruefen.mjs`, `tools/pruefen/*.mjs`, `tools/test-app.js`, `tools/test-app-de.js`, `tools/test-inhalte.js`, `tools/test-lektionen.json`
+- **Daten:** –
+- **Schalter:** `--lang`, Umgebung `BASIS`, `WORTCHECK`
+- **Hängt zusammen mit:** Prüfen und veröffentlichen, Engine-Übernahme
+- **Test:** –
+- **Codes:** S-1008-102, E-1008-9, D-1014-78, E-1202-8
+
+### Simulation
+- **Was:** Langzeit-Simulation (Standard 90 Tage) mit verschobener Uhr, zwei Geräten, nachgebauter Supabase/Gemini/Claude, Bedienung über Knöpfe; Abdeckungskontrolle (jede Aktion, Ansicht, Übungsart, KI-Art, Einstellung, sonst Problem; Ausnahmen `EXEMPT`); Optionen per Umgebung (`DAYS`, `APP_ROOT`, `WEAK_TOPIC`, `GAP` …, Lernmodell-Modus).
+- **Wo:** `tools/simulation.mjs`
+- **Daten:** –
+- **Schalter:** Umgebungsvariablen
+- **Hängt zusammen mit:** einzige Prüfung für Anmeldung, Tagesstände, Sicherungsdatei am PC
+- **Test:** –
+- **Codes:** E-1007-83, S-1014-14
+
+### Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status)
+- **Was:** `thema.mjs`: Themen kompakt ausgeben (`--th`, `--ex`, `--schritt k` …), `--vermerk` schreibt Prüfvermerke. `vorgriff.mjs`: Formen späterer Themen/Schritte in selbst zu bildenden Antworten (Marker `lektionen/vorgriff.json`). `verbformen.mjs`: Verbkarten mit Formzeilen gegen DWDS-Flexionstabellen (nur Deutsch, Netz, auf Abruf). `quellen.mjs`: Wiktionary-Kurzauszug je Wort (`--sprache fi|de`, `--quelle`, `--datei`). `ci-status.mjs`: eine Zeile je GitHub-Prüflauf (`--warten`, `--repo`; Exit 1 bei Fehlschlag).
+- **Wo:** `tools/thema.mjs`, `tools/vorgriff.mjs`, `tools/verbformen.mjs`, `tools/quellen.mjs`, `tools/ci-status.mjs`
+- **Daten:** `lektionen/pruefvermerke.json`, `lektionen/vorgriff.json`, Cache `<tmp>/dwds`
+- **Schalter:** Kommandozeilen-Optionen; `GH_TOKEN`/`GITHUB_TOKEN` (ci-status, nur bei Ablehnung)
+- **Hängt zusammen mit:** `statisch.mjs` (Prüfvermerke, Vorgriff als Hinweis, Aufruf-Tests), Quellenpflicht (CLAUDE.md)
+- **Test:** `tools/pruefen/statisch.mjs`; `verbformen.mjs` keiner
+- **Codes:** S-1008-103, D-1014-62, D-1021-12, T-1012-20, T-1012-13
+
+## Knotenpunkte (F)
+- **Gespeicherter Lernstand (`<id>-v1`):** `save`/`saveSoon` → `loadRepoLessons`/`importPack` (`migrate` + `save`) → `storage`-Ereignis (zweiter Tab, Merge) → `pullCloud` (ersetzen oder Merge) → `pushCloud` (Merge bei Konflikt) → `firstLink` → `replaceState` (Import, älterer Stand, Rückgängig) → `doDeleteAll`/`resetTopic`. Gewinnt: der letzte Schreiber; inhaltlich `mergeStates`, darin zuletzt `applyResets` und `applyWipe` (außer im `restoreWins`-Fenster).
+- **Cloud-Zeile `progress`:** `pushCloud` (PATCH mit Vergleich, bei Konflikt Merge und neuer Versuch), `firstLink`/leere Cloud (POST), NO_CAS (Upsert). Gewinnt: mit Vergleich nie ein Überschreiben; im NO_CAS-Pfad der letzte POST.
+- **Ungesendet-Merker (`DIRTY`, `CFG.syncedAt`):** `save`/`saveSoon`/`appErrLog` setzen → `pushDone`, `pullCloud`, `firstLink` löschen; entscheidet in `pullCloud` zwischen Ersetzen und Zusammenführen.
+- **Einstellungen `S.settings`:** Auswahl/Schalter (`save` setzt `settingsAt`) → `migrate` (fehlende Felder) → `mergeStates` (ganzes Objekt, neueres `settingsAt`) → `replaceState` (`settingsAt` der Sicherung) → `doDeleteAll` (Vorgaben). Gewinnt: jüngstes `settingsAt`.
+- **Pausierte Runde `S.active`:** Start (`guardActive`) → Pause → `endActive` → `mergeStates` (lokal vor Cloud, `activeDone` sperrt, mehr Ergebnisse gewinnen) → `applyWipe`. Gewinnt: `activeDone`.
+- **Stand nach Zurücksetzen/Löschen:** `resetTopic`/`doDeleteAll` setzen Merkzeichen → anderes Gerät führt zusammen → `applyResets`/`applyWipe` ersetzen Älteres → `replaceState` legt Fenster an, in dem sie nicht gelten. Gewinnt: Merkzeichen, außer ein späteres Einspielen.
+- **Sicherheitskopien:** `safeCopy` → `freeRoom` (bei vollem Speicher, feste Reihenfolge) → `pruneCopies` (Start) → `undoReset`. Gewinnt: der aktuelle Stand vor jeder Kopie.
+- **Themenliste `TOPICS`:** siehe a-lernpfad.md (größte gültige Fassung je ID).
+- **Sicherungserinnerung:** `CFG.lastDevBackup` → `CFG.backupSnooze` → `CFG.autoFile` (schaltet ab) → `cloudOn` (1 bzw. 7 Tage). Gewinnt: `autoFile`.
+
+## Konflikte und Lücken (F)
+- **K-DA-1 (mittel):** „Fortschritt löschen“ verspricht, auch den Verlauf auf allen Geräten zu löschen, aber `applyWipe` filtert `S.history` nicht (ebenso bleiben `aiAudit`, `aiStats`, `S.created` per Minimum). `daten.js:applyWipe`. Fix: `history` (und `aiAudit`) in die Filterliste aufnehmen, `created` vom löschenden Gerät.
+- **K-DA-2 (mittel):** Eine eingespielte Sicherung / „Älterer Stand“ wird von einem Gerät mit ungesendeten Änderungen (oder zweitem Tab) wieder überschrieben: `restoreWins` neutralisiert nur Merkzeichen, im Merge gewinnen Themen/Karten mit jüngerer Aktivität. Szenario: PC spielt Sicherung von vor 10 Tagen ein, Handy hat offline geübt → Push führt zusammen → die 10 Tage sind wieder da. `daten.js:replaceState/mergeStates`. Fix: Aktivität im Fenster (from, at] der Gegenseite verwerfen (wie `applyWipe`).
+- **K-DA-3 (mittel):** Engine-Übernahme veröffentlicht bei abweichenden Workflow-Dateien trotzdem (nur Warnung) → neue Engine mit altem Veröffentlichen. `.github/workflows/engine-uebernehmen.yml`. Fix: Lauf rot beenden, bis der Workflow eingetragen ist.
+- **K-DA-4 (niedrig):** NO_CAS ist nicht atomar (holen → mergen → POST): bei zwei Geräten gewinnt der letzte POST; der Verlierer hat `syncedAt = S.updated` gesetzt und übernimmt später den Cloud-Stand ohne Merge. `daten.js:pushCloud/pullCloud`. Fix: nach dem POST erneut lesen bzw. `syncedAt` erst danach setzen.
+- **K-DA-5 (niedrig):** „Fortschritt löschen“ setzt auch alle Einstellungen zurück und verteilt sie mit neuem `settingsAt`; der Dialog sagt es nicht. `ansichten.js:doDeleteAll`. Fix: `S.settings`/`settingsAt` übernehmen.
+- **K-DA-6 (niedrig):** Nach geopfertem Lektions-Zwischenspeicher (`freeRoom`) meldet `loadRepoLessons` alle Lektionen als „neu“; offline ohne SW-Kopie fehlen sie ganz. `verwaltung.js:loadRepoLessons`. Fix: Themen mit Eintrag in `S.topics` als bekannt zählen.
+- **K-DA-7 (niedrig):** `S.lastBackup` wird geschrieben und synchronisiert, aber nie gelesen; „Backup kopieren“ beendet die Erinnerung nicht. `start.js` Aktion `export`, `verwaltung.js:backupDue`. Fix: Feld entfernen oder nutzen.
+- **K-DA-8 (niedrig):** `pruneCopies` altert allgemeine Kopien nach `updated` des gesicherten Stands statt nach Kopierzeit → eine frische `-vor-sync`-Kopie eines lange unbenutzten Geräts verschwindet beim nächsten Start. `daten.js:pruneCopies`. Fix: Kopierzeitpunkt mitspeichern.
+- **K-DA-9 (niedrig):** Unlesbarer Lernstand: ohne Cloud startet die App leer ohne Hinweis, die `-defekt-`-Kopie verschwindet nach 7 Tagen; Einspielen einer Rohdaten-Datei nimmt `aktuell` (leer). `daten.js:load/pruneCopies`, `verwaltung.js:importText`. Fix: Hinweis + Löschen nur nach Bestätigung.
+- **K-DA-10 (niedrig):** `replaceState` ignoriert das Ergebnis von `safeCopy`, obwohl die Rückfrage eine Kopie verspricht (S-1012-126). Fix: bei fehlgeschlagener Kopie warnen wie `doDeleteAll`.
+- **K-DA-11 (niedrig):** Teilen beide Apps ein Supabase-Konto, überschreiben sich die Tagesstände und `progress` bleibt „Sync-Fehler“; nur ein Hinweistext schützt. `daten.js:cloudSnapshot`, `ansichten.js:loadSnap`. Fix: `firstLink` bricht bei fremdem `app` klar ab; Tagesstand nur bei eigener `progress`-Zeile.
+- **K-DA-12 (niedrig):** `stats.sessions`/`reviews` werden beim Abgleich als Maximum statt Summe geführt – offline auf zwei Geräten Geübtes zählt zu niedrig. `daten.js:mergeStates`. Fix: Zähler je Gerät (wie `usage`).
+- **K-DA-13 (niedrig):** Einstellungen werden als ganzes Objekt nach `settingsAt` übernommen: Theme auf Gerät A und Wörter/Tag offline auf Gerät B → eine Änderung geht verloren. Fix: Zeitstempel je Einstellung.
+- **K-DA-14 (niedrig, unsicher):** `backupBefore` meldet Erfolg, sobald `dl()` nicht wirft; scheitert der Download still, wird ohne Datei gelöscht/zurückgesetzt (Rückgängig-Kopie und Cloud bleiben). `ansichten.js:backupBefore`.
+- **K-DA-15 (niedrig, unsicher):** `version.json` läuft durch den Service Worker; bei > 6 s Netz kommt die alte Kopie → später unnötiger Hinweis „Neue Version“. `sw.js`, `start.js:checkVersion`. Fix: `version.json` vom Cache-Fallback ausnehmen.
+- **Lücke:** Kein Test in `pruefen.mjs` für `firstLink`, `loadSnap`, Sicherungsdatei am PC (nur Simulation) und die Engine-Übernahme.

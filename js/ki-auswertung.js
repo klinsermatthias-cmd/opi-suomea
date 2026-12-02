@@ -169,7 +169,7 @@ async function genAutoStock() {
     await genMake(L[0].id);
   } catch (e) {}
 }
-async function aiSessionReview(t, s, results, score, rating, baseDays) {
+async function aiSessionReview(t, s, results, score, rating, baseDays, pulled) {
   const errs =
     results
       .filter(r => !r.correct)
@@ -189,8 +189,8 @@ Der Spaced-Repetition-Algorithmus schlägt die nächste Wiederholung in ${baseDa
 Theorie des Themas (Auszug, für die Erklärung der Fehler): ${theoryText(t, 600) || "–"}
 Beim Feedback zu den Fehlern: ${EXPLAIN_RULE()}
 
-Entscheide als Lehrkraft, wann das Thema wiederholt wird: Unsicheres früher (1–2 Tage), Solides später. Weiche vom Vorschlag ab, wenn Fehler oder Verlauf es nahelegen – höchstens ${topicIvMax(score, baseDays, s.reps, t.id)} Tage.
-JSON: {"feedback":"2–3 Sätze ehrliches, persönliches Feedback auf ${APP.explain}, Fehler konkret erklären","tips":["bis zu 3 kurze, konkrete Tipps"],"intervalDays": Ganzzahl 1–${topicIvMax(score, baseDays, s.reps, t.id)},"reason":"1 kurzer Satz, warum dieser Abstand"}`;
+Entscheide als Lehrkraft, wann das Thema wiederholt wird: Unsicheres früher (1–2 Tage), Solides später. Weiche vom Vorschlag ab, wenn Fehler oder Verlauf es nahelegen – höchstens ${topicIvMax(score, baseDays, s.reps, t.id, pulled)} Tage.
+JSON: {"feedback":"2–3 Sätze ehrliches, persönliches Feedback auf ${APP.explain}, Fehler konkret erklären","tips":["bis zu 3 kurze, konkrete Tipps"],"intervalDays": Ganzzahl 1–${topicIvMax(score, baseDays, s.reps, t.id, pulled)},"reason":"1 kurzer Satz, warum dieser Abstand"}`;
   const meta = { k: "auswertung" },
     j = await aiJSON(p, meta);
   j._aid = aiAudit("auswertung", meta, {
@@ -445,24 +445,6 @@ JSON: {"level":"…","summary":"2 Sätze","strengths":["…"],"weaknesses":["…
   return j;
 }
 
-/* Die Gesamtanalyse darf Themen nur VORZIEHEN (höchstens 4) – nie nach hinten schieben und nie den Abstand des Plans
-   verändern (E-1007-56). Früher schob sie Themen endlos hinaus oder hielt eines dauerhaft auf 1 Tag. */
-/* Gültig: Thema wird gerade gelernt und days ist eine Zahl ab 1 (E-1009-7) – sonst im KI-Protokoll „ungültig“ */
-function reschedOk(r) {
-  const s = r && S.topics[r.topicId],
-    d = r && parseInt(r.days, 10);
-  return !!(s && s.status === "learning" && d >= 1);
-}
-function applyReschedule(list) {
-  (Array.isArray(list) ? list : []).slice(0, 4).forEach(r => {
-    const s = S.topics[r && r.topicId],
-      d = clampInt(r && r.days, 1, 60);
-    if (s && s.status === "learning" && d && (!s.due || addDays(d) < s.due)) {
-      s.due = addDays(d);
-      s.ai = { ...(s.ai || {}), reason: "Gesamtanalyse: " + (r.reason || "") };
-    }
-  });
-}
 async function runGlobal(silent) {
   if (GLOBAL_RUNNING) return;
   if (!aiReady()) {

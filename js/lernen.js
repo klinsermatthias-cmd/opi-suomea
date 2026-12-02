@@ -135,33 +135,6 @@ function sm2Next(it, q, late = 0) {
   }
   return { ease, reps, interval, lapses };
 }
-/* Obergrenze für den Termin der KI nach einer Runde (E-1007-57): unter 60 % höchstens 2 Tage, unter 80 % höchstens das
-   Doppelte des Plans, sonst höchstens das Doppelte (früher Dreifache); solange ein Thema weniger als 4 Wiederholungen
-   hat, höchstens 45 Tage. Der KI-Termin bestimmt nur den nächsten Termin – der Abstand des Plans (s.interval) bleibt der
-   des Algorithmus, sonst schaukelte er sich auf (9 → 12 → 90 Tage). */
-const TOPIC_EARLY_MAX = 45;
-/* S-1014-7/-17 (Matthias: „Abstände über lange Zeit sehr lang“): Grammatikthemen kommen höchstens alle TOPIC_MAX_IV
-   Tage wieder (Plan und KI-Termin; Vokabeln bleiben bei MAX_IV). Hatte das Thema in den letzten WEAK_CAP_SPAN Tagen
-   mindestens WEAK_PLAN_N Schwächen-Treffer, höchstens WEAK_CAP_DAYS. Je Wiederholung wächst der Abstand höchstens auf
-   das TOPIC_GROW-Fache. */
-const TOPIC_MAX_IV = 60,
-  TOPIC_GROW = 2.5,
-  WEAK_CAP_SPAN = 30,
-  WEAK_CAP_DAYS = 30;
-function topicCap(id) {
-  return id && weakHits(id, WEAK_CAP_SPAN) >= WEAK_PLAN_N ? WEAK_CAP_DAYS : TOPIC_MAX_IV;
-}
-function topicIvMax(score, baseDays, reps, id) {
-  if (score < 0.6) return 2;
-  const cap = topicCap(id);
-  if (score < 0.8) return Math.min(cap, Math.max(4, baseDays * 2));
-  const m = Math.min(cap, Math.max(7, baseDays * 2));
-  return reps != null && reps < 4 ? Math.min(m, Math.max(baseDays, TOPIC_EARLY_MAX)) : m;
-}
-function topicIv(aiDays, score, baseDays, reps, id) {
-  const d = clampInt(aiDays, 1, MAX_IV) || baseDays;
-  return Math.min(d, topicIvMax(score, baseDays, reps, id));
-}
 function prereqMet(t) {
   return t.req.every(r => {
     const s = S.topics[r];
@@ -252,16 +225,6 @@ function onePerWord(ids) {
     return true;
   });
 }
-/* fällige Themen; der Termin berücksichtigt den Schwächen-Vorzug (topicDue, E-1008-22). Wortschatz-Pakete sind keine
-   Pflicht-Wiederholung (D-1014-44): ihre fälligen Übungen bietet „Mehr üben“ an (dueWordPacks) */
-function dueTopics(packs) {
-  const wp = weakPlan(),
-    due = id => topicDue(id, wp);
-  return TOPICS.filter(
-    t => !t.wort === !packs && S.topics[t.id].status === "learning" && due(t.id) && due(t.id) <= endOfDay()
-  ).sort((a, b) => due(a.id) - due(b.id));
-}
-const dueWordPacks = () => dueTopics(true);
 function nextNewTopic() {
   return TOPICS.find(t => !t.wort && S.topics[t.id].status === "new");
 }

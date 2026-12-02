@@ -110,6 +110,7 @@ function guardActive(fn) {
 const FIXED_TYPES = ["les", "sch", "dlg"];
 /* S-1014-3 (Matthias): Wiederholung und Extra-Üben 20 Übungen, Freischalt-Runde 25 (vorher 8 bzw. 15) */
 const ROUND_N = 20,
+  ROUND_MANY = 15 /* E-1202-2: Wiederholung, wenn heute mehrere Themen fällig sind */,
   LEARN_MAX = 15,
   UNLOCK_MAX = 25,
   GEN_MAX = 3;
@@ -348,7 +349,8 @@ function reviewList(id, mode) {
       );
     return { list: shuffle([...e1, ...a, ...b]), title: `${t.title} · Kurzrunde: ${s.t}` };
   }
-  return { list: shuffle([...errs, ...pickRound(pool, ROUND_N - errs.length)]) };
+  const n = mode === "review" && dueTopics().length >= 2 ? ROUND_MANY : ROUND_N;
+  return { list: shuffle([...errs, ...pickRound(pool, n - errs.length)]) };
 }
 /* aktueller Schritt (0 … n-1), n = alle Schritte geschafft, -1 = keine Lernschritte (mehr) */
 function stepNow(id) {
@@ -446,7 +448,7 @@ function startSession(id, mode) {
   startPicked(id, mode, list, mode === "unlock" ? { title: t.title + " · Freischalt-Runde" } : null);
 }
 /* Gemischte Wiederholung (E-1007-16): MIX_N Übungen aus allen gelernten Themen durcheinander, höchstens 3 je Thema;
-   schwächere und länger nicht geübte Themen kommen öfter dran. Ändert die Themenpläne nicht. */
+   schwächere und länger nicht geübte Themen kommen öfter dran. Ein Thema, das hier deutlich danebengeht, wird über pullTopics vorgezogen (js/termine.js). */
 const MIX_N = 10;
 function learningTopics() {
   return TOPICS.filter(t => S.topics[t.id] && S.topics[t.id].status === "learning");
@@ -455,26 +457,6 @@ function learningTopics() {
    der Check bei regelmäßigem gemischtem Üben nie (E-1007-61); ihre Ergebnisse wirken stattdessen direkt auf den Plan. */
 function lastPracticed(id) {
   return (((S.topics[id] || {}).hist || []).slice(-1)[0] || {}).d || 0;
-}
-/* Ergebnis je Thema aus gemischter Runde/Langzeit-Check: schwach (≤ limit bei mind. minN Übungen) → Termin vorziehen */
-function pullTopics(chk, minN, limit, days, label) {
-  const out = [];
-  Object.entries(chk || {}).forEach(([tid, r]) => {
-    const s = S.topics[tid],
-      sc = r[1] ? r[0] / r[1] : 1;
-    if (!s) return;
-    let moved = false;
-    if (r[1] >= minN && sc <= limit && s.status === "learning") {
-      const d = addDays(days);
-      if (!s.due || s.due > d) {
-        s.due = d;
-        moved = true;
-      }
-      s.ai = { ...(s.ai || {}), reason: `${label}: ${Math.round(sc * 100)} %` };
-    }
-    out.push({ tid, sc, moved, n: r[1] });
-  });
-  return out;
 }
 function startMix() {
   const L = learningTopics();
@@ -486,7 +468,7 @@ function startMix() {
   });
   startPicked("__mix", "mix", pickRound(pool, MIX_N, 3), { title: "Gemischte Wiederholung", chk: {} });
 }
-/* Langzeit-Check (E-1007-17): etwa einmal im Monat je 2 Übungen aus Themen, die seit ≥ 30 Tagen nicht geübt wurden
+/* Langzeit-Check (E-1007-17): etwa einmal im Monat je 3 Übungen aus Themen, die seit ≥ 30 Tagen nicht geübt wurden
    (bevorzugt unbekannte Übungen). Unter 70 % in einem Thema → das Thema ist spätestens morgen fällig. */
 const CHECK_DAYS = 30,
   CHECK_EVERY = 28;
@@ -1394,7 +1376,7 @@ function finishTopic() {
         h += `<div class="card"><p style="margin:0">Schwach in dieser Runde – kommt in spätestens 3 Tagen zur Wiederholung: <b>${pulled.map(o => esc((T(o.tid) || {}).title || o.tid)).join(", ")}</b></p></div>`;
       S.mixLog = [{ d: Date.now(), sc: Math.round(score * 100), n: res.length }, ...(S.mixLog || [])].slice(0, 10);
       save();
-      h += `<div class="card center"><p class="muted" style="margin:0">Gemischt üben trainiert, selbst zu erkennen, welche Regel gerade gilt. Ändert deine Themenpläne nicht.</p></div><div class="btnrow"><button class="btn" data-act="mix">Noch eine Runde</button><button class="btn ghost" data-act="tab" data-id="today">Zurück zu Heute</button></div>`;
+      h += `<div class="card center"><p class="muted" style="margin:0">Gemischt üben trainiert, selbst zu erkennen, welche Regel gerade gilt. Nur ein Thema, das hier deutlich danebenging, kommt früher wieder.</p></div><div class="btnrow"><button class="btn" data-act="mix">Noch eine Runde</button><button class="btn ghost" data-act="tab" data-id="today">Zurück zu Heute</button></div>`;
     } else {
       if (se.mode === "gen")
         h += `<div class="card" style="border-color:var(--lakka)"><b>Diese Übungen hat ${APP.teacher} erzeugt.</b><p class="muted" style="margin:4px 0 0">Schick Claude deinen Bericht (${SET_NAME} → Bericht für Claude), damit er sie auf Richtigkeit prüft. Fehlerhafte Übungen werden danach aus deinem Fehler-Training entfernt.</p></div>`;
@@ -1410,45 +1392,6 @@ function finishTopic() {
   app().innerHTML = h;
   scrollTo(0, 0);
 }
-/* Plan nach Algorithmus für eine Themen-Bewertung: das Ergebnis begrenzt die Einschätzung (unter 60 % höchstens
-   „Nochmal“, unter 80 % höchstens „Schwer“). Wird auch vorab unter den Knöpfen angezeigt. */
-/* S-1014-7 (Simulation D-1014-20: vorgezogene Wiederholungen ließen den Abstand in 12 Tagen von 53 auf 365 Tage
-   springen): gerechnet wird mit der seit der letzten Runde vergangenen Zeit, nicht mit dem geplanten Abstand. Wurde
-   das Thema wegen Schwächen vorgezogen (Schwächen-Vorzug, gemischte Runde, Langzeit-Check), bleibt der Abstand
-   höchstens gleich. Dazu Wachstumsgrenze und Höchstabstand (topicCap, S-1014-17). */
-function topicBase(s, score, q, id) {
-  if (score < 0.6) q = Math.min(q, 2);
-  else if (score < 0.8) q = Math.min(q, 3);
-  s = s || {};
-  const iv = s.interval || 0,
-    lastD = ((s.hist || []).slice(-1)[0] || {}).d || 0,
-    gone = lastD ? Math.max(1, Math.round((Date.now() - lastD) / DAY)) : iv,
-    early = iv > 0 && gone < iv,
-    pulled = early && (topicPulled(id, s, lastD, iv) || false),
-    base = sm2Next(early ? { ...s, interval: gone } : s, q);
-  let days = Math.max(1, base.interval);
-  if (iv > 0 && q >= 3) days = Math.min(days, Math.max(iv + 1, Math.round(iv * TOPIC_GROW)));
-  if (pulled) days = Math.min(days, iv);
-  return { base, days: Math.min(days, topicCap(id), blockCap(id, score)) };
-}
-/* Wurde das Thema wegen Schwächen vor seinem Plan-Termin geholt? (Schwächen-Vorzug oder ein von pullTopics
-   vorgezogener Termin) */
-function topicPulled(id, s, lastD, iv) {
-  if (!id) return false;
-  const w = weakPlan()[id];
-  if (w && w.moved) return true;
-  /* Termin der KI (aiIv) zählt als Plan – nur ein noch früherer Termin war ein Vorziehen */
-  const plan = Math.min(iv, s.aiIv || iv);
-  return !!(s.due && lastD && s.due < lastD + (plan - 1) * DAY);
-}
-/* Ein Thema unter 80 %, auf das gesperrte Themen warten, kommt spätestens nach BLOCK_MAX Tagen wieder – sonst stünde
-   der Fortschritt wochenlang still (E-1008-5); gilt auch für den Termin der KI */
-const BLOCK_MAX = 7;
-function blockCap(id, score) {
-  return id && score < 0.8 && TOPICS.some(t => t.req.includes(id) && (S.topics[t.id] || {}).status === "locked")
-    ? BLOCK_MAX
-    : Infinity;
-}
 async function rateTopic(k) {
   const se = SESSION;
   /* nur nach einer fertig ausgewerteten Runde (Schutz gegen ein fehlendes Ergebnis → NaN im Plan) */
@@ -1460,10 +1403,8 @@ async function rateTopic(k) {
   /* Stocken erkennen (E-1007-62): Freischaltversuche hintereinander unter 80 % */
   if (score >= 0.8) s.unlockFails = 0;
   else if (se.mode === "unlock") s.unlockFails = (s.unlockFails || 0) + 1;
-  const { base, days: baseDays } = topicBase(s, score, RQ[k], se.id);
-  s.ease = base.ease;
-  s.reps = base.reps;
-  s.lapses = base.lapses;
+  /* Termin nach Plan (js/termine.js, E-1202-9) */
+  const { days: baseDays, pulled } = topicRate(s, score, RQ[k], se.id);
   s.last = score;
   s.best = Math.max(s.best || 0, score);
   s.hist.push({ d: Date.now(), sc: Math.round(score * 100), r: k });
@@ -1474,11 +1415,8 @@ async function rateTopic(k) {
     s.status = "learning";
     addCards(t);
     S.daily.newTopics++;
-  }
-  s.interval = baseDays;
-  s.due = addDays(baseDays);
-  delete s.aiIv;
-  s.ai = { ...(s.ai || {}), reason: "Plan nach Algorithmus" };
+  } else if (se.mode === "review" && !t.wort)
+    S.daily.revTopics = (S.daily.revTopics || 0) + 1; /* Tagesbudget (E-1202-2): nur Pflicht-Wiederholungen */
   bumpStreak();
   S.stats.sessions++;
   S.sinceGlobal++;
@@ -1488,7 +1426,10 @@ async function rateTopic(k) {
   const unl = opened.length
     ? `<div class="card" style="border-color:var(--kuusi)"><b style="color:var(--kuusi)">Neu freigeschaltet:</b> ${opened.map(o => esc(o.title)).join(", ")}</div>`
     : "";
-  const words = wasNew ? `<p class="muted">${t.v.length} neue Wörter warten im Bereich Vokabeln.</p>` : "";
+  const words =
+    wasNew && topicWords(t) && t.v.length
+      ? `<p class="muted">${t.v.length} neue Wörter warten im Bereich ${esc(APP.vocabName || "Vokabeln")}.</p>`
+      : "";
   const box = $("#ratebox");
   const miss =
     se.mode === "unlock" && score < 0.8
@@ -1511,9 +1452,10 @@ async function rateTopic(k) {
       se.results.filter(r => !r.retry),
       score,
       k,
-      baseDays
+      baseDays,
+      pulled
     );
-    const d = Math.min(topicIv(j.intervalDays, score, baseDays, s.reps, se.id), blockCap(se.id, score));
+    const d = topicAiDays(se.id, j.intervalDays, score, baseDays, s.reps, pulled);
     /* Während der Auswertung kann der Abgleich S ersetzt haben: den Termin im aktuellen Stand setzen.
        Nur der Termin folgt der KI – der Abstand des Plans bleibt baseDays (E-1007-57) */
     const cur = S.topics[se.id] || s;
