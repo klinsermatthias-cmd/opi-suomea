@@ -532,9 +532,9 @@ function renderProgress() {
   else
     h += `<div class="label">Analyse von ${APP.teacher}</div><p class="muted">Nach ein paar Übungsrunden analysiert ${APP.teacher} automatisch dein Niveau, deine Fehlermuster und passt den Plan an.</p>`;
   h += `<div class="btnrow"><button class="btn ghost" data-act="global">Jetzt analysieren</button></div></div>`;
-  /* E-1202-4: neue Übungen schreibt in dieser App nur Claude (APP.features.noAiGen) */
+  /* E-1202-4/E-1203-9: neue Übungen schreibt nur Claude, solange die Einstellung aus ist (aiGenOn) */
   if (!aiGenOn())
-    h += `<div class="card"><div class="label">Neue Übungen</div><p class="muted">Neue Übungen schreibt Claude aus deinen Berichten (${SET_NAME} → Bericht für Claude) – passend zu deinen Fehlern und geprüft mit Wörterbüchern. Die App erzeugt keine eigenen.</p></div>`;
+    h += `<div class="card"><div class="label">Neue Übungen</div><p class="muted">Neue Übungen schreibt Claude aus deinen Berichten (${SET_NAME} → Bericht für Claude) – passend zu deinen Fehlern und geprüft mit Wörterbüchern. Die App erzeugt keine eigenen (umstellen: ${SET_NAME}).</p></div>`;
   else {
     const b = basicsStatus();
     h += `<div class="card"><div class="label">Neue Übungen von ${APP.teacher}</div>${
@@ -581,6 +581,7 @@ function renderSettings() {
   <div class="setrow"><span>Themen-Wiederholungen pro Tag</span><select id="revtop" class="inp" style="width:auto">${[1, 2, 3, 4, 0].map(n => `<option value="${n}" ${n === (S.settings.topicReviewsPerDay ?? 2) ? "selected" : ""}>${n || "alle"}</option>`).join("")}</select></div>
   <div class="setrow"><span>Neue Themen pro Tag</span><select id="newtop" class="inp" style="width:auto">${[1, 2, 3].map(n => `<option ${n === S.settings.newTopicsPerDay ? "selected" : ""}>${n}</option>`).join("")}</select></div>
   <div class="setrow"><span>${esc(APP.teacherRole || "KI-Lehrkraft")} ${APP.teacher}</span><button class="btn sm ${S.settings.ai ? "" : "ghost"}" data-act="toggleai">${S.settings.ai ? "An" : "Aus"}</button></div>
+  <div class="setrow"><span>Neue Übungen von ${APP.teacher}<small style="display:block">An: ${APP.teacher} schreibt zusätzlich eigene Übungen, sobald ein Thema sitzt; geübt erst nach Claudes Prüfung. Aus: neue Übungen nur von Claude aus deinen Berichten</small></span><button class="btn sm ${aiGenOn() ? "" : "ghost"}" data-act="toggleaigen">${aiGenOn() ? "An" : "Aus"}</button></div>
   ${WEAK_TAGS ? `<div class="setrow"><span>Schwächen vorziehen<small style="display:block">Themen, zu denen ${APP.teacher} in freien Antworten wiederholt Fehler findet, kommen früher dran</small></span><button class="btn sm ${weakPlanOn() ? "" : "ghost"}" data-act="toggleweak">${weakPlanOn() ? "An" : "Aus"}</button></div>` : ""}
   <div class="setrow"><span>Nachtmodus</span><span style="display:flex;gap:6px">${[
     ["auto", "Auto"],

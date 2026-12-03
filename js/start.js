@@ -151,6 +151,12 @@ const A = {
     save();
     render();
   },
+  /* E-1203-9: Neue Übungen von der App-KI an/aus (überschreibt den Standard der App) */
+  toggleaigen: () => {
+    S.settings.aiGen = !aiGenOn();
+    save();
+    render();
+  },
   toggleslow: () => {
     S.settings.slow = !S.settings.slow;
     save();

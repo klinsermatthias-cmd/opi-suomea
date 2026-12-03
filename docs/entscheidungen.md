@@ -101,3 +101,8 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - E-1203-2: Abgleich verliert keine Kartenänderung ohne Bewertung (`mt`), ⚑ auf Wort-Erklärungen wirkt (`x`), eingespielte Sicherung wird nicht mehr von einem zweiten Gerät überschrieben (`applyRestore`). E-1203-1: OpenRouter-Weg mit Ausweich-Modellen, Sperre, Zeitgrenze; nie „lite“ für Einstufung/Vokabelprüfung/Vorgabe. E-1008-40 damit geschlossen.
 - E-1202-3: Schwächen auch aus Übersetzung/Lücke (andere Themen), einmal je Übung und Tag, 35 Tage statt 100 Einträge. E-1203-3: zweite Runde am Tag und Kurzrunde ohne Rückfall/reps, Fehler zählen bei Formatgrenzen mit.
 - E-1202-11: Themen-Rückstand > 2 Budgets pausiert neue Themen; Zeitmodell in der Simulation. E-1202-5: Verlauf mit Fehlerarten, Übungsarten-Quoten, Kartenrichtung und Monatsübersicht.
+
+## 3.12.2026 – Neue Übungen vom Coach als Einstellung (E-1203-9)
+- Statt des festen Code-Schalters (E-1202-4) gibt es in beiden Apps die Einstellung „Neue Übungen von …“ (`S.settings.aiGen`, wird synchronisiert).
+- `null` = Standard der App: `APP.features.noAiGen` legt nur noch den Standard fest (Deutsch-Trainer aus, Opi suomea an).
+- Eingeschaltet gilt wieder die Freischaltung je Thema (sitzt oder schwach) bzw. nach der Gesamtanalyse; geübt wird erst nach Claudes Prüfung.

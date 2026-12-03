@@ -1220,7 +1220,7 @@ const TOUR = [
     clk("back"); A.tab("topics"); const t = learningTopics()[0]; if (t) { clk("topic", t.id); clk("back"); } return "ok";
   }],
   ["Neue Übungen anfordern", async () => {
-    const t = learningTopics()[0]; if (!t || !genUnlocked() || S.active || (APP.features && APP.features.noAiGen)) return "skip";
+    const t = learningTopics()[0]; if (!t || !genUnlocked() || S.active || !aiGenOn()) return "skip";
     A.tab("topics"); clk("topic", t.id); if (!simHas("gen", t.id)) return "Knopf „Neue Übungen anfordern“ fehlt trotz Freigabe";
     clk("gen", t.id); await simWait(() => !document.querySelector('#app [data-act="gen"][disabled]'), 30000); return "ok";
   }],

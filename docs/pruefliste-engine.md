@@ -149,3 +149,4 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | Verlauf: Fehlerarten, Übungsarten-Quoten, Karten je Richtung; Bericht mit Monatsübersicht für ältere Einträge, alte Einträge schlank | E-1202-5 | `befunde.mjs` (E-1202-5) |
 | Engine-Übernahme: abweichende Workflow-Datei → nichts übernommen, Lauf rot | E-1203-4 | Lauf im Deutsch-Trainer |
 | Simulation: Lektionstext-Proben nie aus den bis REVEAL_DAY zurückgehaltenen letzten zwei Lektionen (sonst falscher Alarm „Notfall-Version ohne Lektionen“) | E-1203-5 | Simulation |
+| Einstellung „Neue Übungen von …“ (`S.settings.aiGen`) überschreibt den Standard der App in beide Richtungen; Fortschritt passt sich an | E-1203-9 | `befunde.mjs` (E-1203-9) |

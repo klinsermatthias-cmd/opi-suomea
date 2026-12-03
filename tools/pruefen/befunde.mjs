@@ -959,6 +959,15 @@ export default async function befunde(P) {
           await genAutoStock();
           if (calls) E.push("E-1202-4: noAiGen – täglicher Vorrat erzeugt trotzdem Übungen");
           A.tab("progress"); if (/Neue Übungen von/.test(document.querySelector("#app").textContent) || !/schreibt Claude/.test(document.querySelector("#app").textContent)) E.push("E-1202-4: Fortschritt zeigt die Freischaltung der App-KI statt „schreibt Claude“");
+          // E-1203-9: Einstellung „Neue Übungen von …“ überschreibt den Standard der App (beide Richtungen), wird gesichert
+          const keepA = S.settings.aiGen;
+          aiReady = () => false; A.tab("settings"); const tb = document.querySelector('[data-act="toggleaigen"]');
+          if (!tb || tb.textContent !== "Aus") E.push("E-1203-9: Einstellung „Neue Übungen von …“ fehlt oder zeigt nicht „Aus“");
+          else { tb.click(); aiReady = () => true; if (S.settings.aiGen !== true || !genUnlockedFor(t0.id)) E.push("E-1203-9: Einschalten gibt KI-Übungen nicht frei");
+            A.tab("progress"); if (/schreibt Claude/.test(document.querySelector("#app").textContent)) E.push("E-1203-9: eingeschaltet – Fortschritt sagt weiter „schreibt Claude“"); }
+          APP.features = { ...(keepF || {}) }; delete APP.features.noAiGen; S.settings.aiGen = false;
+          if (genUnlockedFor(t0.id)) E.push("E-1203-9: ausgeschaltet – Thema ohne noAiGen trotzdem für KI-Übungen frei");
+          S.settings.aiGen = keepA;
           APP.features = keepF; S.genUnlock = keepU; aiReady = keepR; aiGenerate = keepG; S.genAutoDay = keepDay; SESSION = keepS; }
         // E-1031-2: Netz ohne Internet – nach einem Netzfehler kein weiteres Modell, die nächsten Aufrufe sofort „offline“
         { const keepF = window.fetch, keepAI = JSON.stringify(CFG.ai || {}); let nF = 0;

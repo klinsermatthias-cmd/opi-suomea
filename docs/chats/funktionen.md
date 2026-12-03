@@ -25,17 +25,18 @@ Stand: 2.12.2026 (Generation 4; seit 31.10. wieder **Hauptchat**: Engine beider 
 ## Stand (2.12.2026)
 - 19.–26.10. hat ein einziger Chat (im Repo deutsch-trainer, D-Codes) alles gemacht: Tiefenprüfung D-1025 (Teilpunkte, „Meine Schwächen“, Platzhalter für ausgeblendete Übungen, bewertung.js, Sprachprüfung DT). Schluss: `deutsch-trainer/docs/archiv/pruefung-2026-10-25/stand.md`.
 - 2.12.: **E-1202-8** Funktionsverzeichnis `docs/funktionen.md` + `docs/funktionen/`; **E-1202-9/-1/-2** `js/termine.js` (alle Thementermine an einer Stelle), unter 80 % kürzer, Wiederlernen nach Rückfall, Tagesbudget „Themen-Wiederholungen pro Tag“ (Standard 2). Sicherungs-Branch `sicherung/vor-termine`.
-- 3.12.: E-1031-1/-2, E-1202-4/-10/-12; abends E-1203-1 bis -5, E-1202-3/-5/-11 (Abgleich, KI-Ausweiche, Schwächen, Runden, Themen-Rückstand, Langzeit-Verlauf) – alle mittleren Konflikte behoben.
+- 3.12.: E-1031-1/-2, E-1202-4/-10/-12; abends E-1203-1 bis -5, E-1202-3/-5/-11 (Abgleich, KI-Ausweiche, Schwächen, Runden, Themen-Rückstand, Langzeit-Verlauf) – alle mittleren Konflikte behoben; spät E-1203-9 Einstellung „Neue Übungen von …“ (`S.settings.aiGen`, ersetzt den festen Schalter; DT-Standard aus).
 - HTML-Überblick für Matthias (Deutsch-Trainer, mit Notizfeld; Notizen per `ArtifactData` `list` Sammlung `notizen` lesen, Antwort ins Feld `antwort`, Status `erledigt`): https://claude.ai/artifact/Ma5t9dHLH8BztZHs9y81KC
 
 ## Offene Codes (warten auf Matthias)
-- Erledigt 2./3.12.: E-1202-1, -2, -3, -4, -5, -8, -9, -10, -11, -12, E-1031-1, -2, -3, -4, E-1203-1, -2, -3, -4, -5; E-1008-40 geschlossen (mit E-1203-1).
+- Erledigt 2./3.12.: E-1202-1, -2, -3, -4, -5, -8, -9, -10, -11, -12, E-1031-1, -2, -3, -4, E-1203-1, -2, -3, -4, -5, -9; E-1008-40 geschlossen (mit E-1203-1).
 - Inhalte DT (freigegeben 3.12., macht der DT-Chat): E-1202-6 Pronomen früher · E-1202-7 mehr lange Lesetexte.
+- Offen 3.12.: E-1203-6 DT-Tageslast nach Auroras Bericht prüfen (Empfehlung abwarten) · E-1203-7 HTML-Überblick aktualisieren · E-1203-8 durch E-1203-9 erledigt (nicht nötig).
 - Älter: E-1013-3 IndexedDB (Empfehlung: Ideenliste), E-1013-5 Schreibfehler getrennt (F-1010-10), S-1012-130 schwächere Phasen; D-1025-7 wartet auf Auroras Bericht.
 - Offene Konflikte: Index `docs/funktionen.md` (3.12. abends: 0 hoch, 0 mittel, 49 niedrig).
 
 ## Letzter Code
-**E-1203-5** (3.12.2026). Nächster Code am selben Tag E-1203-6, sonst `E-<MMTT>-1`.
+**E-1203-9** (3.12.2026). Nächster Code am selben Tag E-1203-10, sonst `E-<MMTT>-1`.
 
 ## Routinen (claude.ai)
 - `trig_01NChVTCCFQF9114Ne3DYSK2` wöchentlich So 18:41 Wien: Wochenbericht (in diesen Chat).

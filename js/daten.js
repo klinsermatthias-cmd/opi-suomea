@@ -293,7 +293,8 @@ function defaultState() {
       slow: false,
       autoplay: true,
       cloudReport: false,
-      theme: "auto"
+      theme: "auto",
+      aiGen: null /* E-1203-9: Neue Übungen von der App-KI; null = Standard der App (APP.features.noAiGen) */
     },
     lastGlobal: 0,
     sinceGlobal: 0,

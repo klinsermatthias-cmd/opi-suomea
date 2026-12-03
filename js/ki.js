@@ -782,7 +782,12 @@ function genWeak(id) {
 }
 /* E-1202-4 (Matthias, 2.12.2026): Mit APP.features.noAiGen schreibt nur Claude neue Übungen (aus den Berichten) – die
    App-KI erzeugt keine (Knopf, täglicher Vorrat, Analyse-Freischaltung aus). Bereits von Claude geprüfte bleiben. */
-const aiGenOn = () => !(APP.features && APP.features.noAiGen);
+/* E-1203-9 (Matthias, 3.12.2026): statt fest im Code eine Einstellung „Neue Übungen von …“ (S.settings.aiGen, wird
+   synchronisiert). null = Standard der App: APP.features.noAiGen legt nur noch den Standard „aus“ fest. */
+const aiGenOn = () => {
+  const v = S && S.settings ? S.settings.aiGen : null;
+  return typeof v === "boolean" ? v : !(APP.features && APP.features.noAiGen);
+};
 function genUnlockedFor(id) {
   return aiGenOn() && (genUnlocked() || basicSolid(id) || genWeak(id));
 }

@@ -208,16 +208,16 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Was:** Je Thema frei, wenn es sitzt (`basicSolid`: zuletzt ≥ 80 % und ≥ 2 Wiederholungen oder ≥ 8 Versuche mit ≤ 20 % Fehlern) oder schwach ist (`genWeak`: Grammatikthema, ≥ 1 Runde, zuletzt < 80 %); für alle Themen, wenn alle Grundlagen sitzen und die Gesamtanalyse `basicsSolid: true` meldet.
 - **Wo:** `ki.js`: `genUnlocked`, `genUnlockedFor`, `basicSolid`, `basicsStatus`, `basicIds`, `topicEvidence`, `genWeak`, `genSolidTopics`
 - **Daten:** `S.genUnlock` {on, d, reason}, `S.exLog`, `S.topics`
-- **Schalter:** `APP.features.noAiGen` (Deutsch-Trainer an: keine KI-Übungen, nur Claude schreibt neue – E-1202-4; `aiGenOn`); `BASE_TOPICS` (Opi t01–t08; DT leer → erste 6 Themen)
+- **Schalter:** `S.settings.aiGen` (Einstellungen „Neue Übungen von …“, `toggleaigen`; null = Standard der App – E-1203-9) mit Standard aus `APP.features.noAiGen` (Deutsch-Trainer: aus, nur Claude schreibt neue – E-1202-4); `aiGenOn`; `BASE_TOPICS` (Opi t01–t08; DT leer → erste 6 Themen)
 - **Hängt zusammen mit:** Gesamtanalyse (setzt `genUnlock`), Neue Übungen, Vorrat
-- **Test:** `tools/pruefen/befunde.mjs` (S-1013-48, D-1014-48), `durchlauf.mjs` (basicSolid)
-- **Codes:** E-1007-35, S-1013-48, D-1014-48
+- **Test:** `tools/pruefen/befunde.mjs` (S-1013-48, D-1014-48, E-1202-4, E-1203-9), `durchlauf.mjs` (basicSolid)
+- **Codes:** E-1007-35, S-1013-48, D-1014-48, E-1202-4, E-1203-9
 
 ### Neue Übungen von Opettaja/Coach
 - **Was:** 7 neue Übungen (1 luk, 1 gap, 3 tr, 1 tab, 1 mc-Regelfrage) mit Theorie-Auszug (1800 Zeichen, Regel-Teile bevorzugt), Wortliste (Thema + Voraussetzungen), vorhandene Aufgaben, offene Fehler, die letzten 5 von Claude verworfenen; bei schwachen Themen SCHWERPUNKT auf schwache Teilregel. Nur gültige (`validEx`), mind. 3, sonst Fehler. Knopf „Neue Übungen anfordern“ auf der Themenseite.
 - **Wo:** `ki.js`: `aiGenerate`, `theoryText`, `genWrongFor`; `ki-auswertung.js`: `genMake`, `startGen`; `ki-ueben.js`: `knownWords`, `WORD_ONLY`; `ansichten.js` (Knopf)
 - **Daten:** `S.genReview`, `S.errors`
-- **Schalter:** `APP.features.noAiGen` (Deutsch-Trainer an: keine KI-Übungen, nur Claude schreibt neue – E-1202-4; `aiGenOn`); `APP.genExamples`, `APP.wordRule` (nur DT)
+- **Schalter:** `S.settings.aiGen` (Einstellungen „Neue Übungen von …“, `toggleaigen`; null = Standard der App – E-1203-9) mit Standard aus `APP.features.noAiGen` (Deutsch-Trainer: aus, nur Claude schreibt neue – E-1202-4); `aiGenOn`; `APP.genExamples`, `APP.wordRule` (nur DT)
 - **Hängt zusammen mit:** Freischaltung, Prüfung durch Claude, `weakStep` (uebungen.js)
 - **Test:** `tools/pruefen/ki.mjs` („KI-Übungen: …“), `befunde.mjs` (E-1009-21)
 - **Codes:** E-1007-15, E-1007-55, E-1009-21, D-1014-48
@@ -226,7 +226,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Was:** Höchstens einmal am Tag (geräteübergreifend) für ein freigeschaltetes Thema mit Vorrat < 5 (ungeprüft + geprüft und ungesehen) neue Übungen; Vorrang: Themen mit weniger als einer Runde nicht ruhender Übungen, dann schwache, dann kleinster Vorrat; nicht bei ≥ 30 ungeprüften oder laufender Runde. 5 s nach „Heute“.
 - **Wo:** `ki-auswertung.js`: `genAutoStock`, `genStock`, `GEN_STOCK`; `ansichten.js` (Aufruf)
 - **Daten:** `S.genAutoDay`, `S.genReview`
-- **Schalter:** `APP.features.noAiGen` (Deutsch-Trainer an: keine KI-Übungen, nur Claude schreibt neue – E-1202-4; `aiGenOn`); `GEN_STOCK`, `ROUND_N`
+- **Schalter:** `S.settings.aiGen` (Einstellungen „Neue Übungen von …“, `toggleaigen`; null = Standard der App – E-1203-9) mit Standard aus `APP.features.noAiGen` (Deutsch-Trainer: aus, nur Claude schreibt neue – E-1202-4); `aiGenOn`; `GEN_STOCK`, `ROUND_N`
 - **Hängt zusammen mit:** Freischaltung, Neue Übungen, KI-Kontingent (Hintergrundaufruf)
 - **Test:** keiner direkt (Simulation)
 - **Codes:** S-1013-41, D-1014-48
