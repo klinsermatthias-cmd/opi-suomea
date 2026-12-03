@@ -11,7 +11,7 @@ Mode `learn`: alle nicht ausgeblendeten Lektionsübungen, über `LEARN_MAX` = 15
 Freie Runde (`step`) ohne Planwirkung: bis `STEP_MAX` = 8 Übungen des Schritts + `STEP_PREV` = 2 frühere; ab 80 % nächster Schritt. Volle Beschreibung: a-lernpfad.md „Lernschritte“.
 
 ### Ersatzübung nach zwei Fehlversuchen → a-lernpfad.md
-Nur im Lernschritt (`stepSwap`): Ersatz an Position +4 als neuer erster Versuch. Beschreibung: a-lernpfad.md „Ersatzübung im Lernschritt“.
+Nur im Lernschritt (`stepSwap`): Ersatz an Position +4 (`a.rt` = 2, `isSwapAt`); Fehlerliste, exLog und Statistik wie ein erster Versuch, im Rundenergebnis zählt er wie ein Wiederholungsversuch nicht (`results[].retry`, E-1031-1). Beschreibung: a-lernpfad.md „Ersatzübung im Lernschritt“.
 
 ### Wiederholung
 - **Was:** Fälliges Thema: bis zu 4 offene Fehler des Themas fest + Punkte-Auswahl aus Lektion und geprüften KI-Übungen bis 20 – sind heute mindestens 2 Themen fällig, bis 15 (`ROUND_MANY`, E-1202-2); bewertet über „Wie sicher fühlst du dich?“ (Plan, `last`).
@@ -194,13 +194,13 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Codes:** –
 
 ### Antwort ändern / ← Vorige
-- **Was:** Nach dem Prüfen „✎ Antwort ändern“ (auch bei „Nur vertippt?“ und KI offline, nicht bei Dialog im Offline-Fall), nach „Weiter“ genau eine Übung zurück; Wertung wird ganz zurückgenommen (Ergebnis, Wiederholung/Ersatz, Fehler, gelöste Fehler, Statistik, exLog, chk, KI-Übungs-Ergebnis, heute gelöst, `pk`), alte Eingabe steht wieder im Feld; jede Änderung als `slips` k „edit“.
-- **Wo:** `uebungen.js`: `inputVals`, `revStart`, `revertRec`, `prefill`, `editLog`, `ansEdit`, `prevEx`, `editOk`, `prevOk`, `prevHide`, `editReport`, `EDIT_LINK`
-- **Daten:** `SESSION.rev`, `S.slips` (k „edit“, r f/r/d/o, b, ok)
+- **Was:** Nach dem Prüfen „✎ Antwort ändern“ (auch bei „Nur vertippt?“ und KI offline, nicht bei Dialog im Offline-Fall), nach „Weiter“ genau eine Übung zurück; Wertung wird ganz zurückgenommen (Ergebnis, Wiederholung/Ersatz, Fehler, gelöste Fehler, Statistik, exLog, chk, KI-Übungs-Ergebnis, heute gelöst, `pk`, Schwächen-Einträge derselben Übung ab Beginn der Prüfung), alte Eingabe steht wieder im Feld; jede Änderung als `slips` k „edit“.
+- **Wo:** `uebungen.js`: `inputVals`, `revStart`, `revertRec`, `swapUndo`, `prefill`, `editLog`, `ansEdit`, `prevEx`, `editOk`, `prevOk`, `prevHide`, `editReport`, `EDIT_LINK`
+- **Daten:** `SESSION.rev` (mit `tid`, `ei`, `t0`), `S.slips` (k „edit“, r f/r/d/o, b, ok), `S.weak`
 - **Schalter:** –
-- **Hängt zusammen mit:** fast allen Rundenzählern (nimmt zurück); nicht zurückgenommen: `S.weak`, KI-Protokoll (K-RU-1)
-- **Test:** `befunde.mjs` (D-1019-4)
-- **Codes:** D-1019-4
+- **Hängt zusammen mit:** fast allen Rundenzählern (nimmt zurück, auch `S.weak`, E-1031-1); nicht zurückgenommen: KI-Protokoll
+- **Test:** `befunde.mjs` (D-1019-4); `durchlauf.mjs` (E-1031-1)
+- **Codes:** D-1019-4, E-1031-1
 
 ### Rückmeldung nach dem Prüfen
 - **Was:** Richtig/falsch, Musterlösung auch bei richtiger Antwort plus bis zu 3 weitere Lösungen, Erklärung `x` immer, KI-Vorschlag nur zusätzlich; bei richtig, aber korrigiert „⚠ Kleine Korrektur“ bzw. im Lernschritt „⚠ Nicht gewertet – aber bitte merken“ mit markierten Änderungen; Vorlesen bei Lernsprachen-Lösung (`S.settings.autoplay`).
@@ -230,13 +230,13 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Codes:** E-1009-20
 
 ### Rundenergebnis
-- **Was:** Nur erste Versuche zählen, ohne „Noch nicht gelernt“-Übungen; richtig = 1, sonst Teilpunkte `pt` (Anteil richtiger Felder bei tab, luk, zuo, les, dlg), nachgeschaut = 0; keine Übung übrig: 0 % wenn nur Gemeldetes, sonst 100 %. Freie Runden (extra, errors, mix, check, step, gen) enden ohne Bewertung, sonst „Wie sicher fühlst du dich?“ (unter 60 % höchstens „Nochmal“, unter 80 % höchstens „Schwer“).
-- **Wo:** `uebungen.js`: `finishTopic`, `isFree`, `record` (`pt`), `rateTopic`; `termine.js`: `topicRate`, `topicBase`
-- **Daten:** `SESSION.results` / `S.active.results` {q, user, exp, fix, correct, pt?, retry, hint, tid, ei, peek?, self?}, `SESSION.score`
+- **Was:** Nur erste Versuche zählen (die Ersatzübung im Lernschritt nicht), ohne „Noch nicht gelernt“-Übungen; richtig = 1, sonst Teilpunkte `pt` (Anteil richtiger Felder bei tab, luk, zuo, les, dlg, ungerundet gespeichert), nachgeschaut = 0; Ergebnis aus der ungerundeten Summe, gerundet nur die Anzeige (Punkte auf 2 Stellen, Prozent abgerundet – 79,5 % zeigt nie 80 %, E-1031-1); keine Übung übrig: 0 % wenn nur Gemeldetes, sonst 100 %. Freie Runden (extra, errors, mix, check, step, gen) enden ohne Bewertung, sonst „Wie sicher fühlst du dich?“ (unter 60 % höchstens „Nochmal“, unter 80 % höchstens „Schwer“).
+- **Wo:** `uebungen.js`: `finishTopic`, `isFree`, `record` (`pt`), `isRetryAt`, `isSwapAt`, `rateTopic`; `termine.js`: `topicRate`, `topicBase`
+- **Daten:** `SESSION.results` / `S.active.results` {q, user, exp, fix, correct, pt?, retry (auch Ersatzübung), hint, tid, ei, peek?, self?}, `S.active.rt` (0 erster Versuch, 1 Wiederholung, 2 Ersatzübung), `SESSION.score`
 - **Schalter:** –
 - **Hängt zusammen mit:** Plan (rateTopic → `last`, `hist`, Freischaltung), Lernschritte (≥ 0,8), gemischte Runde/Langzeit-Check (eigene Zählung `chk`, ohne Teilpunkte)
-- **Test:** `befunde.mjs` (E-1012-1, D-1025-18); `ki.mjs` (E-1007-77)
-- **Codes:** D-1025-18, E-1012-1, E-1007-77
+- **Test:** `befunde.mjs` (E-1012-1, D-1025-18); `ki.mjs` (E-1007-77); `durchlauf.mjs` (E-1031-1)
+- **Codes:** D-1025-18, E-1012-1, E-1007-77, E-1031-1
 
 ### Multiple Choice (mc)
 - **Was:** Optionen gemischt, ausgewertet beim Antippen; Wörter in „…“ antippbar; kein Selbst-als-richtig; ruht schneller und ist je Runde begrenzt.
@@ -311,22 +311,22 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Codes:** S-1013-19
 
 ### Schreibaufgabe (sch)
-- **Was:** Freier Text; exakt wie eine Musterlösung → lokal richtig, sonst KI (Aufgabe erfüllt + korrekt) mit korrigierter Fassung; Wörter erst auf „💡 Wörter zeigen“; KI notiert Schwächen (`weakNote`).
-- **Wo:** `formate.js`: `writeBoxHTML`, `schRender`, `schJudge`, `topicTitleNow`, `exTid`, `exEi`, `FMT.sch`
+- **Was:** Freier Text; exakt wie eine Musterlösung → lokal richtig, sonst KI (Aufgabe erfüllt + korrekt) mit korrigierter Fassung; Wörter erst auf „💡 Wörter zeigen“; KI notiert Schwächen (`weakNote`), nicht beim Wiederholungsversuch derselben Übung (`exRetry`, E-1031-1).
+- **Wo:** `formate.js`: `writeBoxHTML`, `schRender`, `schJudge`, `topicTitleNow`, `exTid`, `exEi`, `exRetry`, `FMT.sch`
 - **Daten:** `S.weak`, `S.aiAudit`
 - **Schalter:** `ex.s` (strenge KI-Regel), `FIXED_TYPES`
 - **Hängt zusammen mit:** Schwächen-Vorzug (termine.js), Lernschritt (nicht gewertete Fehler), Selbstbewertung ohne KI
-- **Test:** `durchlauf.mjs` („Lesetext, Schreibaufgabe, Dialog“); `ki.mjs`; `befunde.mjs` (S-1014-20)
-- **Codes:** E-1008-57, S-1014-20
+- **Test:** `durchlauf.mjs` („Lesetext, Schreibaufgabe, Dialog“, E-1031-1); `ki.mjs`; `befunde.mjs` (S-1014-20)
+- **Codes:** E-1008-57, S-1014-20, E-1031-1
 
 ### Dialog (dlg)
-- **Was:** Eigene Zeilen `[…]` mit Aufgabe in Spalte 3; lokal Zeile für Zeile, offene Zeilen in einer KI-Anfrage im Gesprächszusammenhang; ohne KI Selbstbewertung der rot markierten Zeilen; Teilpunkte.
-- **Wo:** `formate.js`: `dlgGaps`, `dlgRender`, `dlgMark`, `dlgJudge`, `dlgCheck`, `dlgFinish`, `FMT.dlg`
+- **Was:** Eigene Zeilen `[…]` mit Aufgabe in Spalte 3; lokal Zeile für Zeile, offene Zeilen in einer KI-Anfrage im Gesprächszusammenhang (Eingaben als JSON-Text, D-1025-17); ohne KI Selbstbewertung der rot markierten Zeilen; Teilpunkte; Schwächen nicht beim Wiederholungsversuch (`exRetry`, E-1031-1).
+- **Wo:** `formate.js`: `dlgGaps`, `dlgRender`, `dlgMark`, `dlgJudge`, `dlgCheck`, `dlgFinish`, `exRetry`, `FMT.dlg`
 - **Daten:** `S.weak`, `S.aiAudit`
 - **Schalter:** `ex.s`, `FIXED_TYPES`
 - **Hängt zusammen mit:** Selbstbewertung ohne KI (`selfJudge` mit `pending.dlg`), Schwächen-Vorzug
-- **Test:** `durchlauf.mjs` (S-1012-123); `befunde.mjs` (S-1013-42)
-- **Codes:** S-1012-123, E-1007-50
+- **Test:** `durchlauf.mjs` (S-1012-123, E-1031-1); `befunde.mjs` (S-1013-42)
+- **Codes:** S-1012-123, E-1007-50, E-1031-1
 
 ### Format-Schnittstelle (FMT)
 - **Was:** Jedes Format liefert `valid`, `render`, `after?`, `check`, `dunno`, `prompt`, `expected`, `solution?`, `target?`, `inline?`, `describe`; ungültige Übungen machen das Thema ungültig.
@@ -384,10 +384,10 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 
 ### Selbst als richtig werten
 - **Was:** Unter jeder falschen Antwort (außer mc, les, zuo, „Weiß ich nicht“, KI offline, Tippfehler-Dialog) ein Umschalt-Link; nahe Lösung (Levenshtein 1–2) → „Nur vertippt – trotzdem als richtig werten“, sonst „Ich werte es als richtig“. Bei „Weiter“ wird die Fehlwertung zurückgenommen (Ergebnis, Wiederholung, exLog neu als richtig, Statistik, chk, Fehler gelöst) und für Claude protokolliert.
-- **Wo:** `uebungen.js`: `editDist`, `nearHit`, `selfTypoAccept`, `typoToggle`, `typoCommit`, `record` (`se.undo`), `SELF_NO`
+- **Wo:** `uebungen.js`: `editDist`, `nearHit`, `selfTypoAccept`, `swapUndo`, `typoToggle`, `typoCommit`, `record` (`se.undo`), `SELF_NO`
 - **Daten:** `results[].self`, `S.errors[].self`, `S.slips` (k „self“/„selfok“), `S.aiAudit` (Modell „selbst gewertet“)
 - **Schalter:** `SELF_NO`
-- **Hängt zusammen mit:** Falsche Übungen wiederholen, Ersatzübung (K-RU-4), Übungsstatistik (K-RU-5)
+- **Hängt zusammen mit:** Falsche Übungen wiederholen, Ersatzübung (nimmt sie ganz zurück wie `revertRec`, K-RU-4 ✔), Übungsstatistik (K-RU-5)
 - **Test:** `befunde.mjs` (E-1009-10, E-1010-5, S-1013-43)
 - **Codes:** E-1009-10, S-1013-43, E-1010-5
 
@@ -457,7 +457,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 ## Knotenpunkte (C – Runden, Übungsauswahl, Formate und Bewertung)
 
 - **Wertung einer einzelnen Antwort:** `localCheck` (same/BASE_SAME → norm → loose außer streng → Groß/klein) → `typoOf` → KI-Vorfilter (`textCheck`) → KI-Urteil oder Selbstbewertung → Regel angesehen (immer falsch) → `record` → Selbst als richtig werten (gilt bei `typoCommit`) → Antwort ändern / ← Vorige (`revertRec`). **Gewinnt:** der Stand bei „Weiter“ (bzw. Verlassen); danach nur „← Vorige“. Freitext-Kette im Detail: d-ki.md.
-- **Rundenergebnis (`SESSION.score`):** `record` (erster Versuch, `pt`) → Ersatzübung (Nenner wächst) → Regel ansehen (0) → Selbst als richtig werten (`correct`) → Antwort ändern (kürzt `results`) → Noch nicht gelernt? (filtert) → `finishTopic`. Verbraucher: `rateTopic`/`topicRate` (deckelt die Selbsteinschätzung) → `s.last` → Freischaltung; `stepFinish` (≥ 0,8). Gemischte Runde/Langzeit-Check zählen getrennt in `chk` (ohne Teilpunkte). **Gewinnt:** `results` bei `finishTopic`.
+- **Rundenergebnis (`SESSION.score`):** `record` (erster Versuch, `pt` ungerundet) → Ersatzübung (zählt nicht, E-1031-1) → Regel ansehen (0) → Selbst als richtig werten (`correct`) → Antwort ändern (kürzt `results`) → Noch nicht gelernt? (filtert) → `finishTopic`. Verbraucher: `rateTopic`/`topicRate` (deckelt die Selbsteinschätzung) → `s.last` → Freischaltung; `stepFinish` (≥ 0,8). Gemischte Runde/Langzeit-Check zählen getrennt in `chk` (ohne Teilpunkte). **Gewinnt:** `results` bei `finishTopic`.
 - **Zusammensetzung der Runde (`S.active.idxs`/`gen`):** Start (`startSession` mit Varianten-Rotation → `reviewList`: offene Fehler + `pickRound` bzw. Kurzrunde; `startStep`, `startMix`, `startCheck`, `startErrors`, `startFixed`) → `record` (Wiederholung +4 oder `stepSwap`) → Selbst als richtig werten / `revertRec` (entfernen Wiederholung/Ersatz) → `openSession` (wirft Fehlendes raus) → Sync (weiter fortgeschrittene Runde gewinnt). **Gewinnt:** letzter Schreiber in `S.active`.
 - **Übungsprotokoll (`S.exLog[k]`):** `exLogAdd` in `record` (nur erster Versuch, nicht nachgeschaut) → `selfTypoAccept` (alter Stand + neu als richtig) → `revertRec` (alter Stand) → `mergeExLog` beim Abgleich. Verbraucher: `exScore`, `exResting`, `topicAvail`, `weakStep`, `genStock`. **Gewinnt:** neuester `s` für r/c/z/p, Maximum für n/w.
 - **Fehlerliste (`S.errors`):** `record` (neu / gelöst) → `selfTypoAccept` (ok, self) → `revertRec` (entfernt bzw. öffnet) → `capErrors` → `loadGenVerdicts` (✗ → ok + `kiFalsch`, ✓ → offen) → Sync (gelöst gewinnt je d|q) → `openErrors` (jüngster je Übung, ohne `aus`/„Noch nicht gelernt“). Verbraucher: Fehler-Training, `topicErrors`, `weakStep`. **Gewinnt:** jüngster Eintrag je Übung; „gelöst“ gewinnt im Sync.
@@ -466,10 +466,10 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 
 ## Konflikte und Lücken (C – Runden, Übungsauswahl, Formate und Bewertung)
 
-- **K-RU-1 (mittel):** Schwächen-Treffer werden mehrfach gezählt: `schJudge`/`dlgJudge` (`formate.js`) schreiben `weakNote` bei jedem KI-Urteil, auch beim zweiten Versuch in der Runde, nach „✎ Antwort ändern“/„← Vorige“ (`revertRec` entfernt `S.weak` nicht) und bei Pause während des KI-Wartens. Szenario: Extra üben, eine Schreibaufgabe zweimal falsch → 2 Treffer → `weakPlan` zieht die Themen vor. Fix: `weakNote` nur beim ersten gewerteten Versuch und `revertRec` entfernt `S.weak`-Einträge mit `d ≥ rv.t0`.
+- **K-RU-1 (mittel) – ✔ behoben (E-1031-1)** für Wiederholungsversuch (`exRetry` in `schJudge`/`dlgJudge`) und Antwort ändern/← Vorige (`revertRec` entfernt `S.weak`-Einträge gleicher Übung mit `d ≥ rv.t0`); offen: Pause während des KI-Wartens und `aiJudge` (`ki.js`, „satz“) beim Wiederholungsversuch. Ursprünglich: Schwächen-Treffer werden mehrfach gezählt: `schJudge`/`dlgJudge` (`formate.js`) schreiben `weakNote` bei jedem KI-Urteil, auch beim zweiten Versuch in der Runde, nach „✎ Antwort ändern“/„← Vorige“ (`revertRec` entfernt `S.weak` nicht) und bei Pause während des KI-Wartens. Szenario: Extra üben, eine Schreibaufgabe zweimal falsch → 2 Treffer → `weakPlan` zieht die Themen vor. Fix: `weakNote` nur beim ersten gewerteten Versuch und `revertRec` entfernt `S.weak`-Einträge mit `d ≥ rv.t0`.
 - **K-RU-2 (mittel):** Offene Fehler umgehen die Formatgrenzen: `uebungen.js:reviewList` hängt bis zu 4 offene Fehler vor `pickRound` an, das sie nicht kennt → mehr als `MC_MAX` mc, zwei les/sch/dlg derselben Art oder mehr als `GEN_MAX` KI-Übungen; in der Kurzrunde zählen `a` und `b` getrennt. Fix: Fehler als schon gewählte Einträge an `pickRound` übergeben, damit `fits` sie mitzählt.
 - **K-RU-3 (niedrig):** Varianten-Rotation bleibt stehen. `uebungen.js:startSession` nimmt `rot = hist.length`, `rateTopic` kürzt `hist` auf 30 → ab der 30. bewerteten Runde zeigt jede Freischalt-Runde immer dieselbe les/sch/dlg-Variante. Fix: eigenen Zähler oder `hist.at(-1).d`-basierten Index verwenden.
-- **K-RU-4 (niedrig):** „Selbst als richtig werten“ nach einer Ersatzübung räumt nicht auf: `uebungen.js:selfTypoAccept` entfernt die Position, nicht aber `a.gen`/`a.gsrc`/`a.swaps` (anders als `revertRec`) → Ersatz gilt als verbraucht, Abschluss zeigt nicht „alles richtig ✓“. Fix: Rücknahme wie in `revertRec` (`rv.swap`).
+- **K-RU-4 (niedrig) – ✔ behoben (E-1031-1):** `selfTypoAccept` nimmt die Ersatzübung über `swapUndo` zurück wie `revertRec`. Ursprünglich: „Selbst als richtig werten“ nach einer Ersatzübung räumt nicht auf: `uebungen.js:selfTypoAccept` entfernt die Position, nicht aber `a.gen`/`a.gsrc`/`a.swaps` (anders als `revertRec`) → Ersatz gilt als verbraucht, Abschluss zeigt nicht „alles richtig ✓“. Fix: Rücknahme wie in `revertRec` (`rv.swap`).
 - **K-RU-5 (niedrig):** Übungsstatistik verfälscht KI-Qualität. `uebungen.js:selfTypoAccept` erhöht bei KI-geprüften Antworten `aiOk`, obwohl die KI „falsch“ geurteilt hat; `exStats` soll laut `lernen.js:exStatAdd` „von der KI als richtig gewertet“ zählen. Fix: nur `ok` erhöhen.
 - **K-RU-6 (niedrig):** Teilpunkte fehlen in `chk`. `uebungen.js:record` zählt für gemischte Runde und Langzeit-Check nur `res.correct` → eine halb richtige Tabelle ist dort 0, im Rundenergebnis 0,5; im Langzeit-Check (3 Übungen, Grenze 0,69) zieht schon eine fast richtige Tabelle das Thema auf morgen. Fix: `c[0] += res.correct ? 1 : res.pt || 0`.
 - **K-RU-7 (niedrig):** Langzeit-Check nimmt 3 Übungen je Thema (`startCheck`: `pickRound(…, 3)`), der Kommentar über `CHECK_DAYS` sagt „je 2“ (Doku korrigiert); der Test akzeptiert 2–6. Mit 3 Übungen genügt ein Fehler (67 % ≤ 69 %) zum Vorziehen. Fix: Zahl als Konstante festlegen, Kommentar angleichen.

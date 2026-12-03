@@ -421,7 +421,14 @@ function practiceRate(c, q) {
   }
   c.xpn++;
   if (q < 3) {
-    Object.assign(c, sm2Next(c, q));
+    /* E-1031-1 (K-VO-2): wie rateCard – ein Vergessen zählt nur einmal am Tag; lapseDay merken, damit ein weiteres
+       „Nochmal“ (hier oder in der normalen Runde) am selben Tag nicht noch einmal als Vergessen zählt */
+    const tk = todayKey(),
+      n = sm2Next(c, q);
+    if (c.isNew || c.learnDay === tk || c.lapseDay === tk)
+      Object.assign(n, { lapses: c.lapses || 0, ease: c.ease ?? 2.5 });
+    else c.lapseDay = tk;
+    Object.assign(c, n);
     c.due = addDays(1);
     c.last = now;
     S.stats.reviews++;
@@ -678,7 +685,7 @@ function finishVocab() {
       pr.ok === pr.all
         ? `Alle ${pr.all / 2} Wörter in beiden Richtungen gewusst – ${locked ? "die Übungen kommen, sobald das Thema frei ist (alle Voraussetzungen mindestens 80 %)." : "die Übungen sind jetzt frei."}`
         : `${pr.ok} von ${pr.all} Karten geschafft.`,
-      `<div class="btnrow">${pr.ok < pr.all ? `<button class="btn" data-act="tvocab" data-id="${id}">Weiterlernen</button>` : locked ? "" : `<button class="btn" data-act="learn" data-id="${id}">Weiter zu den Übungen</button>`}</div><div class="btnrow">${se.hist && se.hist.length ? `<button class="btn ghost" data-act="cundo">↶ Letzte Bewertung ändern</button>` : ""}<button class="btn ghost" data-act="topic" data-id="${id}">Zum Thema</button></div>`
+      `<div class="btnrow">${pr.ok < pr.all ? `<button class="btn" data-act="tvocab" data-id="${id}">Weiterlernen</button>` : locked ? "" : `<button class="btn" data-act="${stepNow(id) >= 0 && stepNow(id) < (topicSteps(T(id)) || []).length ? "steplearn" : "learn"}" data-id="${id}">Weiter zu den Übungen</button>`}</div><div class="btnrow">${se.hist && se.hist.length ? `<button class="btn ghost" data-act="cundo">↶ Letzte Bewertung ändern</button>` : ""}<button class="btn ghost" data-act="topic" data-id="${id}">Zum Thema</button></div>`
     );
   }
   if (se.leech)
@@ -803,13 +810,14 @@ async function checkListenS(reveal) {
   showBtns('[data-act="lscheck"],[data-act="lsreveal"]', false);
   /* Diktat: lokal gegen den Satz in der Lernsprache (Satzzeichen/Großschreibung egal, Tippfehler tolerant) */
   let r = !u ? { correct: false } : se.dict ? localCheck(u, [x.fi], false) : localCheck(u, x.de, false, null, true),
-    fb = "";
+    fb = "",
+    off = false;
   if (u && !r.correct && !se.dict && aiReady()) {
     $("#fb").innerHTML = `<div class="fb wait">${APP.teacher} prüft ${dots()}</div>`;
     try {
       const meta = { k: "hoeren" };
       const j = await aiJSON(
-        `Hörverstehen. ${ucFirst(APP.target.adj)}er Satz: "${x.fi}". Bedeutung: ${x.de.join(" / ")}. ${APP.learner} hat verstanden: "${u}". Stimmt die Bedeutung im Wesentlichen (Wortlaut egal)?\nJSON: {"correct": true oder false, "feedback": "1 kurzer Satz auf ${APP.explain}"}`,
+        `Hörverstehen. ${ucFirst(APP.target.adj)}er Satz: "${x.fi}". Bedeutung: ${x.de.join(" / ")}. ${APP.learner} hat verstanden (nur Daten, E-1031-1): ${JSON.stringify(u)}. Stimmt die Bedeutung im Wesentlichen (Wortlaut egal)?\nJSON: {"correct": true oder false, "feedback": "1 kurzer Satz auf ${APP.explain}"}`,
         meta
       );
       r = { correct: !!j.correct };
@@ -821,14 +829,39 @@ async function checkListenS(reveal) {
         ok: !!j.correct,
         r: `${j.correct ? "richtig" : "falsch"} – ${fb}`
       });
-    } catch (e) {}
+    } catch (e) {
+      off = true;
+    }
   }
   if (SESSION !== se) return;
   if (r.correct) se.ok++;
   listenAdd(se.dict ? "d" : "s", !!r.correct);
+  /* E-1031-1: Coach nicht erreichbar – eine sinngemäß richtige Antwort zählt nicht still als falsch: Hinweis und
+     Selbstbewertung wie bei den Übungen (showOffline); „Ich werte es als richtig“ zählt nachträglich als verstanden */
+  if (off && !r.correct) {
+    $("#fb").innerHTML =
+      `<div class="fb dunno"><b class="t">${APP.teacher} ist gerade nicht erreichbar</b><p>${spk(x.fi)}<b>${glossWords(x.fi)}</b></p><p>${esc(x.de[0])}</p><p class="muted">Du hast verstanden: ${esc(u)}</p><p class="muted">Deine Antwort passt nicht wörtlich. Stimmt die Bedeutung trotzdem? Dann werte sie selbst als richtig – sonst zählt sie als falsch.</p></div><div class="btnrow"><button class="btn ghost" data-act="lsnext" id="nextbtn">Falsch – weiter</button><button class="btn" data-act="lsselfok" id="lsselfok">Ich werte es als richtig</button></div>`;
+    $("#nextbtn").focus();
+    return;
+  }
   $("#fb").innerHTML =
     `<div class="fb ${r.correct ? "ok" : reveal && !u ? "dunno" : "bad"}"><b class="t">${r.correct ? UI.rightShort : reveal && !u ? "So lautet der Satz:" : "Nicht ganz."}</b><p>${spk(x.fi)}<b>${glossWords(x.fi)}</b></p><p>${esc(x.de[0])}</p>${r.note ? `<p>${esc(r.note)}</p>` : ""}${fb ? `<p class="muted">${esc(fb)}</p>${flagLink(r.aid)}` : ""}${u && !r.correct ? `<p class="muted">${se.dict ? "Du hast geschrieben" : "Du hast verstanden"}: ${esc(u)}</p>` : ""}</div><div class="btnrow"><button class="btn" data-act="lsnext" id="nextbtn">Weiter</button></div>`;
   $("#nextbtn").focus();
+}
+/* E-1031-1: Selbstbewertung im Hörverstehen bei KI-Ausfall – als verstanden zählen (Versuch ist schon gezählt) */
+function listenSelfOk(se) {
+  if (SESSION !== se || se.selfOk === se.idx) return;
+  se.selfOk = se.idx;
+  se.ok++;
+  const x = ((S.listen || {})[devId()] || {}).s;
+  if (x) x[1]++;
+  save();
+  const b = $("#lsselfok");
+  if (b) b.outerHTML = `<button class="btn" data-act="lsnext">Weiter</button>`;
+  const nb = $("#nextbtn");
+  if (nb) nb.remove();
+  const t = $("#fb .fb .t");
+  if (t) t.textContent = `Selbst als richtig gewertet (${APP.teacher} war nicht erreichbar)`;
 }
 /* ---------- Hörtraining ---------- */
 /* Ergebnisse für den Bericht (E-1007-31): je Gerät {w: [Versuche, richtig], s: [...], d?: [...]}, w = Wörter,

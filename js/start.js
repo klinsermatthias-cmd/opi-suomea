@@ -114,6 +114,7 @@ const A = {
   lesshow: () => lesShow(),
   lscheck: () => checkListenS(false),
   lsreveal: () => checkListenS(true),
+  lsselfok: () => listenSelfOk(SESSION),
   lsnext: () => {
     SESSION.idx++;
     renderListenS();

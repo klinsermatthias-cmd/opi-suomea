@@ -438,7 +438,7 @@ export default async function durchlauf(P) {
       if (!document.querySelector("#app").textContent.includes(Math.min(20, total) + " gelernte Wörter extra üben")) E("Heute: Text zu zusätzlichen Vokabeln stimmt nicht");
       // Extra-Üben wirkt auf den Plan: Nochmal = morgen, Schwer = halbe Restzeit, Gut = nur kurz vor Fälligkeit
       { const ids = Object.keys(S.cards).slice(0, 4), far = addDays(10), near = addDays(1);
-        ids.forEach((id, i) => Object.assign(S.cards[id], { isNew: false, reps: 3, interval: 10, ease: 2.5, lapses: 0, due: i === 3 ? near : far, last: Date.now() - 3 * DAY }));
+        ids.forEach((id, i) => Object.assign(S.cards[id], { isNew: false, reps: 3, interval: 10, ease: 2.5, lapses: 0, due: i === 3 ? near : far, last: Date.now() - 3 * DAY, learnDay: undefined, lapseDay: undefined })); // nicht heute gelernt/vergessen (sonst Lernschritt, E-1031-1)
         SESSION = { kind: "vocab", queue: ids.slice(), done: 0, again: 0, shown: true, extra: "practice" };
         const rate = k => { SESSION.shown = true; rateCard(k); if (SESSION) SESSION.shown = true; };
         rate("again"); rate("hard"); rate("good"); rate("good"); // Karten 0–3
@@ -874,6 +874,90 @@ export default async function durchlauf(P) {
   page.errs.forEach(e => fail("JS-Fehler in der App: " + e));
   if (!r.err.length && !page.errs.length) ok("App-Durchlauf: alle Themen, Fehler-Training, Vokabeln, Hörtraining, Ansichten (390 px)");
   await page.context().close();
+
+  // E-1031-1: Rundenergebnis und Schwächen – Ersatzübung zählt nicht, Teilpunkte ungerundet, Antwort ändern nimmt
+  // Schwächen zurück, Wiederholungsversuch schreibt keine, „Selbst als richtig“ räumt die Ersatzübung auf, Dialog-Eingabe als Daten
+  { const q = await device({ setupDone: true });
+    const r1 = await q.evaluate(async () => {
+      const E = [];
+      /* Lernschritt mit Ersatzübung: erster Versuch falsch, Wiederholung falsch → Ersatz (rt 2), Ersatz richtig */
+      const TT = TOPICS.find(t => t.ex.filter(e => !e.aus).length >= 6);
+      const idx = TT.ex.map((e, i) => (e.aus ? -1 : i)).filter(i => i >= 0), keepSt = TT.steps, keepT = JSON.parse(JSON.stringify(S.topics[TT.id]));
+      TT.steps = [{ t: "A", ex: idx.slice(0, 3) }, { t: "B", ex: idx.slice(3, 6) }];
+      const setup = () => { S.active = null; SESSION = null;
+        const c = i => ({ ex: TT.ex[i], src: { tid: TT.id, ei: i } });
+        startPicked(TT.id, "step", [c(idx[0]), ...Array.from({ length: 9 }, () => c(idx[3]))], { step: 0, title: "X" }); openSession(); };
+      const play = (stop) => { let n = 0, wrongs = 0;
+        while (SESSION && SESSION.idx < SESSION.items.length && n++ < 40) {
+          const j = SESSION.idx, a = S.active, rt = a.rt[j], ei = srcOf(a, j).ei, ex = SESSION.items[j];
+          let res = { correct: true };
+          if (rt === 0 && j === 0) res = { correct: false };
+          else if (rt === 1 && ei === idx[0]) res = { correct: false };
+          else if (rt === 0 && ei === idx[3] && wrongs < 2) res = wrongs++ ? { correct: false } : { correct: false, pt: 0.8 };
+          record(ex, "x", res);
+          if (stop && stop(res)) return true;
+          SESSION.idx++; }
+        return false; };
+      setup(); play();
+      const sw = S.active.rt.filter(x => x === 2).length, se = SESSION;
+      finishTopic();
+      if (sw !== 1 || Math.abs(se.score - 0.78) > 1e-9) E.push(`Ersatzübung zählt im Rundenergebnis mit (${sw} Ersatz, ${se.score} statt 0,78)`);
+      /* Teilpunkte: 7 richtig + Tabelle 19/20 + 2 falsch = 7,95/10 bleibt unter 80 % */
+      SESSION = se; se.results = [...Array(7).fill(0).map(() => ({ q: "a", user: "a", exp: "a", correct: true, retry: false, tid: TT.id, ei: -1 })), { q: "t", user: "t", exp: "u", correct: false, pt: 0.95, retry: false, tid: TT.id, ei: -1 },
+        { q: "b", user: "b", exp: "y", correct: false, retry: false, tid: TT.id, ei: -1 }, { q: "c", user: "c", exp: "y", correct: false, retry: false, tid: TT.id, ei: -1 }];
+      finishTopic();
+      if (!(se.score < 0.8) || !/7,95 von 10/.test(app().innerHTML) || /80%/.test(app().innerHTML)) E.push("Teilpunkte runden über 80 % (" + se.score + ")");
+      /* „Selbst als richtig“ direkt nach dem Ersatz: Ersatz, Zähler und angehängte Übung zurück */
+      setup(); const g0 = S.active.gen.length;
+      play(res => res.swapped);
+      if (!S.active.swaps) E.push("Testannahme: kein Ersatz");
+      else { SESSION.undo = { ...SESSION.lastRec, ex: SESSION.items[SESSION.idx], user: "x", hit: null }; selfTypoAccept(true);
+        if (S.active.swaps || S.active.gen.length !== g0 || S.active.gsrc.length !== g0 || S.active.rt.includes(2)) E.push(`Selbst als richtig nach Ersatzübung räumt nicht auf (swaps ${S.active.swaps}, gen ${S.active.gen.length}/${g0})`); }
+      TT.steps = keepSt; S.topics[TT.id] = keepT; S.active = null; SESSION = null;
+      /* Schwächen: Antwort ändern nimmt sie zurück, Wiederholungsversuch schreibt keine; Dialog-Zeilen als JSON im KI-Auftrag */
+      const t = TOPICS.find(x => ["sch", "dlg"].every(k => x.ex.some(e => e.t === k)));
+      const keepJ = aiJSON, keepR = aiReady; let lastP = "";
+      aiReady = () => true;
+      aiJSON = async p => { lastP = p; return { correct: false, feedback: "f", correction: "c", kinds: ["Wortstellung"], lines: [1, 2, 3, 4, 5].map(n => ({ n, correct: false })) }; };
+      for (const k of ["sch", "dlg"]) {
+        const ei = t.ex.findIndex(e => e.t === k), fill = () => (k === "sch" ? ($("#ans").value = 'qqqq "x" zzzz') : document.querySelectorAll(".dcell").forEach(i => (i.value = 'qqqq "x" zzzz')));
+        S.active = { id: t.id, mode: "extra", idxs: [ei], rt: [0], idx: 0, results: [], d: Date.now() }; openSession();
+        const w0 = (S.weak || []).length;
+        fill(); await checkAnswer();
+        if ((S.weak || []).length !== w0 + 1) E.push(k + ": KI-Fehler ohne Schwächen-Eintrag (Testannahme)");
+        ansEdit();
+        if ((S.weak || []).length !== w0) E.push(k + ": „Antwort ändern“ nimmt den Schwächen-Eintrag nicht zurück");
+        fill(); await checkAnswer(); nextEx();
+        if (!S.active || S.active.rt[SESSION.idx] !== 1) E.push(k + ": Wiederholung fehlt (Testannahme)");
+        else { fill(); await checkAnswer(); if ((S.weak || []).length !== w0 + 1) E.push(k + ": Wiederholungsversuch schreibt einen zweiten Schwächen-Eintrag"); }
+        if (k === "dlg" && !lastP.includes('"qqqq \\"x\\" zzzz" [ZEILE 1]')) E.push("Dialog: Eingabe nicht als JSON-Text im KI-Auftrag (D-1025-17)");
+        SESSION = null; S.active = null; }
+      aiJSON = keepJ; aiReady = keepR;
+      return E;
+    });
+    if (!r1.length && !q.errs.length) ok("Rundenergebnis ohne Ersatzübung und ungerundet, Schwächen bei Antwort ändern/Wiederholung, Selbst als richtig nach Ersatz, Dialog-Eingabe als Daten (E-1031-1)");
+    r1.forEach(m => fail("E-1031-1: " + m)); q.errs.forEach(e => fail("E-1031-1: JS-Fehler: " + e));
+    await q.context().close(); }
+
+  // E-1202-10 (K-LP-1): „Weiter zu den Übungen“ nach dem Wörterlernen und „learn“ beginnen bei offenen Lernschritten mit dem Schritt
+  { const q = await device({ setupDone: true });
+    const r2 = await q.evaluate(async () => {
+      const E = [], TT = TOPICS.find(t => t.ex.filter(e => !e.aus).length >= 4 && t.v.length), keepT = JSON.parse(JSON.stringify(S.topics[TT.id])), keepSt = TT.steps;
+      TT.steps = [{ t: "A", ex: [0, 1] }, { t: "B", ex: [2, 3] }];
+      Object.assign(S.topics[TT.id], { status: "new", st: 0, vocabDone: Date.now() });
+      startSession(TT.id, "learn");
+      if (!SESSION || SESSION.mode !== "step") E.push("„learn“ überspringt offene Lernschritte (Modus " + (SESSION && SESSION.mode) + ")");
+      SESSION = null; S.active = null;
+      S.topics[TT.id].st = 2;
+      startSession(TT.id, "learn");
+      if (!SESSION || SESSION.mode !== "learn") E.push("nach dem letzten Schritt startet keine Abschlussrunde");
+      SESSION = null; S.active = null;
+      TT.steps = keepSt; if (keepSt === undefined) delete TT.steps; S.topics[TT.id] = keepT;
+      return E;
+    });
+    if (!r2.length && !q.errs.length) ok("Lernschritte nach dem Wörterlernen nicht übersprungen (E-1202-10)");
+    r2.forEach(m => fail("E-1202-10: " + m)); q.errs.forEach(e => fail("E-1202-10: JS-Fehler: " + e));
+    await q.context().close(); }
 
   Object.assign(P, { page, r });
 }

@@ -189,5 +189,7 @@ const BASE_SAME = {
       .replace(/[’']re\b/gi, " are")
       .replace(/[’']ll\b/gi, " will")
       .replace(/[’']ve\b/gi, " have")
-      .replace(/\b(it|he|she|that|what|where|who|how|there|here|let)[’']s\b/gi, "$1 is")
+      /* E-1031-1: „let's“ = „let us“ (nicht „let is“) – vor der allgemeinen ’s-Regel */
+      .replace(/\b(let)[’']s\b/gi, "$1 us")
+      .replace(/\b(it|he|she|that|what|where|who|how|there|here)[’']s\b/gi, "$1 is")
 };

@@ -127,7 +127,7 @@ function practiceLog(e) {
 }
 /* Eine Zeile je Ergebnis – kurz für die Gesamtanalyse, ausführlich (mit Datum und Korrektur) für den Bericht */
 function practiceLine(x, full) {
-  return `- ${full ? fmtDate(x.d) + " " : ""}[${x.tid}] ${x.k === "r" ? "Rollenspiel" : "Schreiben"}: ${cut(x.task || "", full ? 120 : 80)} | ${APP.learner}: „${cut(x.text || "", full ? 300 : 160)}“${full && x.fix ? " | Korrektur/Rückmeldung: " + cut(x.fix, 300) : ""}${x.errs != null ? ` | ${x.errs} Fehler/Korrekturen` : ""}`;
+  return `- ${full ? fmtDate(x.d) + " " : ""}[${x.tid}] ${x.k === "r" ? "Rollenspiel" : "Schreiben"}: ${cut(x.task || "", full ? 120 : 80)} | ${APP.learner}: ${full ? "„" + cut(x.text || "", 300) + "“" : JSON.stringify(cut(x.text || "", 160)) /* KI-Auftrag: als Daten (E-1031-1) */}${full && x.fix ? " | Korrektur/Rückmeldung: " + cut(x.fix, 300) : ""}${x.errs != null ? ` | ${x.errs} Fehler/Korrekturen` : ""}`;
 }
 function mergePractice(L, R) {
   const seen = new Set();
@@ -376,8 +376,11 @@ function renderChat() {
   const last = app().querySelector(".chat .cmsg:last-child");
   if (last && se.msgs.length > 2) last.scrollIntoView({ block: "nearest" });
 }
-function chatTranscript(se) {
-  return se.msgs.map(m => (m.who === "ai" ? `${se.role}: ${m.t}` : `${APP.learner}: ${m.t}`)).join("\n");
+/* data: Antworten der Lernenden als Daten (JSON.stringify, D-1025-17/E-1031-1) – für den KI-Auftrag; ohne für Protokoll */
+function chatTranscript(se, data) {
+  return se.msgs
+    .map(m => (m.who === "ai" ? `${se.role}: ${m.t}` : `${APP.learner}: ${data ? JSON.stringify(m.t) : m.t}`))
+    .join("\n");
 }
 async function sendChat() {
   const se = SESSION;
@@ -385,7 +388,7 @@ async function sendChat() {
   const user = ($("#chatin").value || "").trim();
   if (!user) return;
   const t = T(se.id),
-    hist = chatTranscript(se);
+    hist = chatTranscript(se, true);
   se.msgs.push({ who: "me", t: user });
   se.turns++;
   se.busy = true;
@@ -469,7 +472,7 @@ async function endChat() {
       j = await aiJSON(
         `Rollenspiel zum Thema „${T(se.id).title}“. Situation: ${se.scene}. Ziel von ${APP.learner}: ${se.goal}
 Gespräch (Korrekturen in Klammern):
-${se.msgs.map(m => (m.who === "ai" ? `${se.role}: ${m.t}` : `${APP.learner}: ${m.t}${m.fix ? ` (richtig: ${m.fix})` : ""}`)).join("\n")}
+${se.msgs.map(m => (m.who === "ai" ? `${se.role}: ${m.t}` : `${APP.learner}: ${JSON.stringify(m.t)}${m.fix ? ` (richtig: ${m.fix})` : ""}`)).join("\n")}
 
 Gib ${APP.learner} eine kurze, ehrliche und motivierende Rückmeldung auf ${APP.explain}: Ziel erreicht? Was war gut? Die 1–3 wichtigsten Punkte zum Üben.
 JSON: {"goal": true oder false, "summary": "2–3 Sätze", "tips": ["…"]}`,

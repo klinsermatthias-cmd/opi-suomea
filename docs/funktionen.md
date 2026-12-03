@@ -311,25 +311,21 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **Kopien und Sicherungserinnerung** (f): `safeCopy` → `freeRoom` → `pruneCopies`; `autoFile` schaltet die Erinnerung ab.
 
 ## Konflikte
-Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 2 hoch, 15 mittel, 53 niedrig; behoben 9.
+Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 13 mittel, 49 niedrig; behoben 17.
 
 | ID | Schwere | Status | Kurz |
 |---|---|---|---|
-| K-LP-1 | hoch | offen | Nach „Wörter lernen“ startet `finishVocab` die Abschlussrunde – Lernschritte entfallen (Opi). |
-| K-VO-1 | hoch | offen | DT: „＋ Merken“ eines Nomens legt ein eigenes Wort ohne Artikel an statt der Kurskarte. |
 | K-TE-4 | mittel | offen | Jede Freischalt-Runde am selben Tag wirkt voll (Rückfall bzw. `reps`, Budget). |
 | K-TE-7 | mittel | offen | Kurzrunde der schwachen Teilregel wird wie eine volle Wiederholung gewertet (`last`, Rückfall). |
 | K-TE-17 | mittel | offen | Themen-Rückstand bremst neue Themen nicht – der Rückstand kann wachsen. |
-| K-RU-1 | mittel | offen | Schwächen-Treffer werden mehrfach gezählt → unnötiges Vorziehen. |
+| K-RU-1 | mittel | teilweise behoben (E-1031-1: Antwort ändern, Wiederholungsversuch; offen: Pause während der KI-Prüfung) | Schwächen-Treffer werden mehrfach gezählt → unnötiges Vorziehen. |
 | K-RU-2 | mittel | offen | Offene Fehler in der Wiederholung umgehen `MC_MAX`, `FIXED_TYPES`, `GEN_MAX`. |
 | K-KI-1 | mittel | offen | OpenAI-kompatibler Weg ohne Ausweiche, Sperre und kürzere Zeitgrenze. |
 | K-KI-2 | mittel | offen | Einstufung und Vokabelprüfung dürfen auf Lite-Modelle fallen (fehlen in `STRICT_KINDS`). |
 | K-KI-3 | mittel | offen | „Verbindung prüfen“ kann ein Lite-Modell dauerhaft als Vorgabe speichern. |
 | K-KI-5 | mittel | offen | `S.weak` auf 100 Einträge gekappt – deckt bei vielen Satzfehlern keine 30 Tage ab. |
-| K-VO-2 | mittel | offen | „Nochmal“ beim Extra-Üben kann am selben Tag doppelt als Vergessen zählen (`lapseDay` fehlt). |
 | K-VO-3 | mittel | offen | Kartenänderungen ohne `c.last` (Vokabelhilfe, Extra-Zweig) gehen beim Abgleich verloren. |
 | K-VO-4 | mittel | offen | Falsche KI-Erklärungen beim Antippen bleiben dauerhaft in `S.gloss` (⚑ wirkt nicht). |
-| K-DA-1 | mittel | offen | „Fortschritt löschen“ löscht `S.history` nicht; der Abgleich bringt den alten Verlauf zurück. |
 | K-DA-2 | mittel | offen | Eingespielte Sicherung wird von einem Gerät mit ungesendeten Änderungen wieder überschrieben. |
 | K-DA-3 | mittel | offen | Engine-Übernahme veröffentlicht trotz abweichender Workflow-Dateien. |
 | K-LP-4 | niedrig | offen | Unbekannte `req`-ID: gesperrt, Anzeige „erfüllt“, `renderTopic` kann abstürzen. |
@@ -347,7 +343,6 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 2 hoch, 15 mittel, 53 nie
 | K-TE-14 | niedrig | offen (Text ✔) | Gemischte Runde zieht fast nie vor (`minN` 3 bei höchstens 3 Übungen je Thema). |
 | K-TE-15 | niedrig | offen | Überfällige Themen bekommen keine Verspätung angerechnet (unsicher, ob gewollt). |
 | K-RU-3 | niedrig | offen | Varianten-Rotation bleibt ab 30 Runden stehen (`hist` gekappt). |
-| K-RU-4 | niedrig | offen | „Selbst als richtig“ nach Ersatzübung räumt `gen`/`swaps` nicht auf. |
 | K-RU-5 | niedrig | offen | „Selbst als richtig“ erhöht `aiOk`, obwohl die KI „falsch“ sagte. |
 | K-RU-6 | niedrig | offen | Gemischte Runde/Langzeit-Check zählen keine Teilpunkte. |
 | K-RU-7 | niedrig | offen | Langzeit-Check nimmt 3 Übungen je Thema, Kommentar sagt 2. |
@@ -364,8 +359,7 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 2 hoch, 15 mittel, 53 nie
 | K-KI-10 | niedrig | offen | Einstufungstest: kein „KI lag falsch?“, keine Wiederholung der Gesamtauswertung. |
 | K-KI-11 | niedrig | offen | Modell-Statistik mischt Selbstwertungen und andere `ok`-Bedeutungen. |
 | K-KI-12 | niedrig | offen | `aiJudge` ohne `STEP_RULE` (unsicher, ob gewollt). |
-| K-KI-13 | niedrig | offen | Eingaben nicht überall als Daten (`JSON.stringify`) im Prompt. |
-| K-KI-14 | niedrig | offen | „Meine Schwächen“ zählt nicht gewertete Fehler (`m: 1`) mit. |
+| K-KI-13 | niedrig | teilweise behoben (E-1031-1; offen: ptAIWriting, askExercise) | Eingaben nicht überall als Daten (`JSON.stringify`) im Prompt. |
 | K-KI-15 | niedrig | offen | Wortpakete könnten KI-Grammatikübungen bekommen (unsicher). |
 | K-KI-16 | niedrig | offen | Claudes Urteile wirken nur beim Start, nicht nach späterem Abgleich. |
 | K-VO-5 | niedrig | offen | Pausiertes Wörterlernen: in der normalen Runde gewusste Karten zählen nicht für die Freigabe. |
@@ -376,7 +370,6 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 2 hoch, 15 mittel, 53 nie
 | K-DA-5 | niedrig | offen | „Fortschritt löschen“ setzt auch alle Einstellungen geräteübergreifend zurück. |
 | K-DA-6 | niedrig | offen | Nach geopfertem Zwischenspeicher gelten alle Lektionen als „neu“. |
 | K-DA-7 | niedrig | offen | `S.lastBackup` wird nie gelesen. |
-| K-DA-8 | niedrig | offen | `pruneCopies` altert Kopien nach Stand- statt Kopierzeit. |
 | K-DA-9 | niedrig | offen | Unlesbarer Stand: leerer Start ohne Hinweis, defekte Kopie nach 7 Tagen weg. |
 | K-DA-10 | niedrig | offen | `replaceState` prüft das Ergebnis von `safeCopy` nicht. |
 | K-DA-11 | niedrig | offen | Gemeinsames Supabase-Konto beider Apps: Tagesstände überschreiben sich. |
@@ -394,6 +387,13 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 2 hoch, 15 mittel, 53 nie
 | K-TE-9 | niedrig | behoben (E-1202-9) | Erste Lernrunde < 60 % zählte als Rückfall → Regel a. |
 | K-LP-3 | niedrig | behoben (E-1202-2) | Abgleich verlor `S.daily.newPacks` → Maximum. |
 | K-TE-16 | niedrig | behoben (E-1202-2) | Nur Pflicht-Wiederholungen (Modus review, kein Wortpaket) zählen fürs Tagesbudget. |
+| K-LP-1 | hoch | behoben (E-1202-10) | Nach „Wörter lernen“ startet `finishVocab` die Abschlussrunde – Lernschritte entfallen (Opi). |
+| K-VO-1 | hoch | behoben (E-1031-1) | DT: „＋ Merken“ eines Nomens legt ein eigenes Wort ohne Artikel an statt der Kurskarte. |
+| K-VO-2 | mittel | behoben (E-1031-1) | „Nochmal“ beim Extra-Üben kann am selben Tag doppelt als Vergessen zählen (`lapseDay` fehlt). |
+| K-DA-1 | mittel | behoben (E-1031-1) | „Fortschritt löschen“ löscht `S.history` nicht; der Abgleich bringt den alten Verlauf zurück. |
+| K-RU-4 | niedrig | behoben (E-1031-1) | „Selbst als richtig“ nach Ersatzübung räumt `gen`/`swaps` nicht auf. |
+| K-KI-14 | niedrig | behoben (E-1031-1) | „Meine Schwächen“ zählt nicht gewertete Fehler (`m: 1`) mit. |
+| K-DA-8 | niedrig | behoben (E-1031-1) | `pruneCopies` altert Kopien nach Stand- statt Kopierzeit. |
 
 ## App-Unterschiede
 Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte.js`, `lektionen/` und das Sprachmodul je `APP.target.code`.

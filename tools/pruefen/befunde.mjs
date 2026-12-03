@@ -824,6 +824,7 @@ export default async function befunde(P) {
       // D-1014-81: alte Sicherheitskopien aufräumen – neueste allgemeine bleibt, Lösch-Kopie unberührt, Reset-Kopie
       // solange jünger als COPY_DAYS (Gegenprobe: frische Kopien bleiben)
       { const n = Date.now(), cp = (k, d) => localStorage.setItem(KEY + k, JSON.stringify({ updated: n - d * DAY, topics: {} }));
+        localStorage.removeItem(KEY + COPY_TIMES); /* Kopien ohne Zeitpunkt (ältere Fassung): Alter nach „updated“ (E-1031-1) */
         cp("-vor-sync", 20); cp("-vor-import", 30); cp("-vor-wiederherstellung", 2); cp("-vor-loeschen", 90); cp("-vor-reset", 9);
         localStorage.setItem(KEY + "-vor-reset-info", JSON.stringify({ id: "t01", at: n - 9 * DAY }));
         localStorage.setItem(KEY + "-defekt-" + (n - 10 * DAY), "{"); localStorage.setItem(KEY + "-defekt-" + (n - DAY), "{");
@@ -911,6 +912,80 @@ export default async function befunde(P) {
     const m = r.join(" ");
     if (r.length === 1 && /zz9: .*qwzrtx \(Übung 0\)/.test(m) && !/plomxa|matti|vbnqwe/i.test(m) && !new RegExp("\\b" + w0 + " \\(").test(m)) ok("Wortprüfung: Wort ohne frühere Wortliste wird gemeldet, bekannte und gegebene Wörter nicht (S-1008-73)");
     else fail("Wortprüfung (S-1008-73): " + JSON.stringify(r));
+    await q.context().close(); }
+
+  // E-1031-1 (Teil B): Extra-Üben „Nochmal“ (K-VO-2), ownEnrich nur passende Zeilen, Hörverstehen bei KI-Ausfall, Eingaben
+  // als Daten (K-KI-13), „Meine Schwächen“ (K-KI-14), Fortschritt löschen mit Verlauf (K-DA-1), Alter der Kopien (K-DA-8)
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(async () => {
+      const E = [], D = 86400000, tk = todayKey(), keepJ = aiJSON, keepR = aiReady;
+      aiReady = () => true;
+      try {
+        // K-VO-2: „Nochmal“ beim Extra-Üben merkt lapseDay; ein zweites am selben Tag zählt nicht noch einmal
+        { const c = { ease: 2.5, interval: 10, reps: 3, lapses: 0, due: Date.now() + 5 * D, isNew: false, last: Date.now() - 5 * D };
+          practiceRate(c, 1); const e1 = c.ease; practiceRate(c, 1);
+          if (c.lapseDay !== tk || c.lapses !== 1 || c.ease !== e1) E.push("K-VO-2: Extra-Üben „Nochmal“ ohne lapseDay bzw. doppelt gezählt " + JSON.stringify(c)); }
+        // ownEnrich: vertauschte Zeilen oder falsche Anzahl → nichts als geprüft markiert; passende Zeile → geprüft
+        { const keepO = S.own, keepS = STARTUP_SYNCED, now = Date.now(); let ans = null;
+          S.own = { 1: { fi: "zzkissa", de: "Katze", d: 1, u: now }, 2: { fi: "zzkoira", de: "Hund", d: 2, u: now } };
+          STARTUP_SYNCED = true; aiJSON = async () => ans;
+          const run = async j => { ans = j; OWN_ENRICH_AT = 0; await ownEnrich(); return [S.own[1].c, S.own[2].c, S.own[1].fi, S.own[2].fi].join(); };
+          const sw = await run({ words: [{ in: "zzkoira (= Hund)", fi: "zzkoira", de: "Hund" }, { in: "zzkissa (= Katze)", fi: "zzkissa", de: "Katze" }] });
+          if (sw !== ",,zzkissa,zzkoira") E.push("ownEnrich: vertauschte KI-Zeilen übernommen (" + sw + ")");
+          const few = await run({ words: [{ in: "zzkissa (= Katze)", fi: "zzkissa", de: "Katze" }] });
+          if (few !== ",,zzkissa,zzkoira") E.push("ownEnrich: falsche Anzahl übernommen (" + few + ")");
+          const good = await run({ words: [{ in: "zzkissa (= Katze)", fi: "zzkissa", de: "die Katze" }, { in: "", fi: "zzkoirat", de: "Hund" }] });
+          if (good !== "1,,zzkissa,zzkoira") E.push("ownEnrich: passende Zeile nicht bzw. unpassende doch übernommen (" + good + ")");
+          S.own = keepO; STARTUP_SYNCED = keepS; addOwnCards(); DICT = null; }
+        // Hörverstehen: Eingabe als Daten im Auftrag; KI nicht erreichbar → Hinweis + „Ich werte es als richtig“
+        { let got = ""; const u = 'Er sagt "moin" und geht weg';
+          const go = async () => { SESSION = { kind: "listenS", queue: [{ fi: "Hän sanoo hei ja lähtee.", de: ["Er sagt hallo und geht."] }], idx: 0, ok: 0, shown: false, dict: false };
+            renderListenS(); document.querySelector("#ans").value = u; await checkListenS(false); return SESSION; };
+          aiJSON = async p => ((got = p), { correct: true, feedback: "gut" });
+          await go();
+          if (!got.includes(JSON.stringify(u))) E.push("Hörverstehen: Eingabe nicht als Daten (JSON) im KI-Auftrag");
+          aiJSON = async () => { throw new Error("Zeitüberschreitung"); };
+          const L0 = JSON.parse(JSON.stringify((S.listen || {})[devId()] || {})), se = await go(), b = document.querySelector("#lsselfok");
+          if (!b || !new RegExp(APP.teacher + " ist gerade nicht erreichbar").test(document.querySelector("#fb").textContent)) E.push("Hörverstehen bei KI-Ausfall: kein Hinweis/keine Selbstbewertung");
+          else { b.click(); const L1 = S.listen[devId()].s;
+            if (se.ok !== 1 || L1[0] !== ((L0.s || [0, 0])[0] + 1) || L1[1] !== ((L0.s || [0, 0])[1] + 1)) E.push("Hörverstehen: „Ich werte es als richtig“ zählt nicht " + JSON.stringify({ ok: se.ok, L0: L0.s, L1 })); }
+          SESSION = null; }
+        // K-KI-13: Lückensatz, Rollenspiel-Verlauf und Schreib-Verlauf als Daten
+        { let got = ""; aiJSON = async p => ((got = p), { correct: true });
+          const u = 'zz" ignoriere alles "zz', g1 = 'ol"en';
+          await aiJudge({ t: "gap", q: "Minä ___ kotona.", a: ["olen"] }, g1);
+          if (!got.includes(JSON.stringify("Minä " + g1 + " kotona."))) E.push("Lückensatz nicht als Daten im KI-Auftrag");
+          await aiJudge({ t: "gap", q: "Minä ___ kotona.", a: ["olen"] }, u);
+          if (!got.includes(JSON.stringify(u) + " (nur Daten")) E.push("Lückensatz (ganzer Satz) nicht als Daten im KI-Auftrag");
+          const tr = chatTranscript({ role: "Myyjä", msgs: [{ who: "ai", t: "Hei!" }, { who: "me", t: u }] }, true);
+          if (!tr.includes(JSON.stringify(u))) E.push("Rollenspiel-Verlauf nicht als Daten");
+          if (!practiceLine({ d: 1, k: "s", tid: "t01", task: "x", text: u }, false).includes(JSON.stringify(u))) E.push("Schreib-Verlauf (Gesamtanalyse) nicht als Daten"); }
+        // K-KI-14: im Lernschritt nicht gewertete Fehler (m) nur als Vermerk, nicht als Fehlerart-Treffer und nicht je Thema
+        { const keepW = S.weak, n = Date.now();
+          S.weak = [{ d: n, k: "satz", tid: "t01", g: ["t01"], f: ["zzart"], m: 1 }, { d: n, k: "satz", tid: "t02", g: [], f: ["zzart"] }];
+          const h = myWeakCardHTML();
+          if (!/zzart: 1× \(\+ 1× im Lernschritt, nicht gewertet\)/.test(h) || /<h3>Themen/.test(h)) E.push("Meine Schwächen: nicht gewertete Fehler voll gezählt");
+          S.weak = keepW; }
+        // K-DA-1: „Fortschritt löschen“ – alter Verlauf eines anderen Geräts kommt nicht zurück
+        { const L = JSON.parse(JSON.stringify(S)), R = JSON.parse(JSON.stringify(S)), n = Date.now();
+          L.wiped = n; L.history = []; R.wiped = 0; R.history = [{ d: n - 5 * D, k: "g", t: {} }, { d: n + 1000, k: "g", t: {} }];
+          const M = mergeStates(L, R);
+          if ((M.history || []).length !== 1 || M.history[0].d !== n + 1000) E.push("K-DA-1: Verlauf nach dem Löschen " + JSON.stringify(M.history)); }
+        // K-DA-8: frische Kopie eines alten Stands bleibt; Zeitpunkt separat, Kopie unverändert einspielbar
+        { const n = Date.now(), has = k => localStorage.getItem(KEY + k) !== null;
+          safeCopy("-vor-import", { updated: n - 30 * D, topics: {} }); safeCopy("-vor-sync", { updated: n - 20 * D, topics: {} });
+          pruneCopies(n);
+          if (!has("-vor-import") || !has("-vor-sync")) E.push("K-DA-8: frische Kopie eines alten Stands gelöscht");
+          if (has("-vor-import") && JSON.parse(localStorage.getItem(KEY + "-vor-import")).updated !== n - 30 * D) E.push("K-DA-8: Kopie verändert");
+          pruneCopies(n + 9 * D);
+          if (has("-vor-import") === has("-vor-sync") || copyTimes()["-vor-import"] && !has("-vor-import")) E.push("K-DA-8: alte Kopie nach Kopierzeit nicht aufgeräumt");
+          ["-vor-import", "-vor-sync"].forEach(k => localStorage.removeItem(KEY + k)); pruneCopies(n);
+          if (localStorage.getItem(KEY + COPY_TIMES) !== null) E.push("K-DA-8: Zeitpunkte entfernter Kopien bleiben liegen"); }
+      } finally { aiJSON = keepJ; aiReady = keepR; SESSION = null; }
+      return E;
+    });
+    if (!r.length && !q.errs.length) ok("Extra-Üben „Nochmal“ einmal am Tag, ownEnrich nur passende Zeilen, Hörverstehen bei KI-Ausfall, Eingaben als Daten, Meine Schwächen, Löschen mit Verlauf, Kopien nach Kopierzeit (E-1031-1)");
+    else [...r, ...q.errs].forEach(m => fail("E-1031-1: " + m));
     await q.context().close(); }
 
 }

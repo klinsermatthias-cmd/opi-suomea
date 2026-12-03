@@ -291,6 +291,19 @@ const themaSumme = t => crypto.createHash("sha1").update(JSON.stringify(t)).dige
         }
       }
     }
+    /* E-1202-12: Vollständigkeit – jede Einstellung (S.settings.*), jeder App-Schalter (APP.features.*), jeder
+       Umschalter (A.toggle…) und jede Auswahl der Einstellungen (change-Handler auf S.settings/CFG) steht im Verzeichnis */
+    { const doc = fs.readdirSync(dir).filter(f => f.endsWith(".md")).map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n") + fs.readFileSync(path.join(ROOT, "docs/funktionen.md"), "utf8");
+      const src = jsFiles.map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n"), startSrc = fs.readFileSync(path.join(ROOT, "js/start.js"), "utf8");
+      const need = new Set();
+      for (const m of src.matchAll(/S\.settings\.(\w+)/g)) need.add(m[1]);
+      for (const m of src.matchAll(/APP\.features\.(\w+)/g)) need.add(m[1]);
+      Object.keys(REAL.features || {}).forEach(k => need.add(k));
+      for (const m of startSrc.matchAll(/^\s+(toggle\w+)\s*[:(]/gm)) need.add(m[1]);
+      for (const m of startSrc.matchAll(/e\.target\.id === "(\w+)"\)\s*\{\s*(?:S\.settings|CFG)/g)) need.add(m[1]);
+      const fehlt = [...need].filter(w => !new RegExp("\\b" + w + "\\b").test(doc));
+      if (fehlt.length) fail(`Funktionsverzeichnis unvollständig – Einstellungen/Schalter ohne Eintrag (E-1202-12): ${fehlt.join(", ")}`);
+      else ok(`Funktionsverzeichnis vollständig: ${need.size} Einstellungen und Schalter`); }
     if (miss.length) fail(`Funktionsverzeichnis nennt Namen, die es im Code nicht gibt (${miss.length}): ${miss.slice(0, 8).join(", ")}${miss.length > 8 ? " …" : ""}`);
     else ok(`Funktionsverzeichnis: ${n} Namen im Code gefunden`);
     if (basis && !/^0+$/.test(basis)) try {

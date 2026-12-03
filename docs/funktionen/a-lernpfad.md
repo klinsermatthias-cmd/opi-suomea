@@ -133,7 +133,7 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Wo:** `vokabeln.js`: `vocabReady`, `topicVocabIds`, `topicVocabProgress`, `startTopicVocab`, `finishVocab`, `undoCard`; `lernen.js`: `topicVocabPending`; `start.js`: `tvocab`, `tvskip`
 - **Daten:** `S.topics[id].vocabDone`, `S.cards[*].tv`, `S.daily.newCards/newRev`
 - **Schalter:** `APP.features.noTopicWords` (Opi suomea: an = Schritt aktiv; Deutsch-Trainer: kein Schritt)
-- **Hängt zusammen mit:** Lernschritte (danach; `finishVocab` überspringt sie aber, K-LP-1), Vokabel-Tageslimit (verbraucht es), Thema zurücksetzen (`vocabDone` = alter Wert/„reset“ oder gelöscht).
+- **Hängt zusammen mit:** Lernschritte (danach; `finishVocab` führt zum nächsten Schritt, E-1202-10), Vokabel-Tageslimit (verbraucht es), Thema zurücksetzen (`vocabDone` = alter Wert/„reset“ oder gelöscht).
 - **Test:** `tools/pruefen/durchlauf.mjs` („Wörter lernen“, E-1007-59)
 - **Codes:** E-1008-10, E-1007-59
 
@@ -156,11 +156,11 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Codes:** S-1014-1, S-1014-10, S-1014-27
 
 ### Ersatzübung im Lernschritt
-- **Was:** Nach zwei Fehlversuchen derselben Übung kommt statt ihr eine noch nicht verwendete, nicht ausgeblendete Übung desselben Schritts an Position +4 (neuer erster Versuch, zählt ins Ergebnis, Nenner wächst); ist keine mehr da, dieselbe Übung nochmal. Hinweis „andere Übung zur selben Regel“.
+- **Was:** Nach zwei Fehlversuchen derselben Übung kommt statt ihr eine noch nicht verwendete, nicht ausgeblendete Übung desselben Schritts an Position +4 (`a.rt` = 2: zählt wie ein Wiederholungsversuch nicht ins Rundenergebnis, E-1031-1); ist keine mehr da, dieselbe Übung nochmal. Hinweis „andere Übung zur selben Regel“.
 - **Wo:** `uebungen.js`: `stepSwap`, `record`, `showFb`
 - **Daten:** `S.active.gen`, `S.active.gsrc`, `S.active.swaps`
 - **Schalter:** –
-- **Hängt zusammen mit:** Lernschritte; Falsche Übungen wiederholen (ersetzt deren Einreihen); Rundenergebnis; Antwort ändern (`revertRec` nimmt den Ersatz zurück), Selbst als richtig werten (räumt nicht auf, K-RU-4).
+- **Hängt zusammen mit:** Lernschritte; Falsche Übungen wiederholen (ersetzt deren Einreihen); Rundenergebnis; Antwort ändern (`revertRec` nimmt den Ersatz zurück), Selbst als richtig werten (räumt über `swapUndo` auf, E-1031-1).
 - **Test:** `tools/pruefen/befunde.mjs` (S-1014-10)
 - **Codes:** S-1014-10
 
@@ -178,7 +178,7 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Wo:** `uebungen.js`: `startSession`, `startPicked`, `topicPool`, `LEARN_MAX`, `finishTopic`, `rateTopic`
 - **Daten:** `S.active` {id, mode, gen, gsrc, idxs, rt, idx, results, d}, `S.topics[id]`, `S.daily.newTopics`
 - **Schalter:** –
-- **Hängt zusammen mit:** Freischaltung, Tageslimit neue Themen, Lernschritte (`startSession("learn")` prüft keinen offenen Schritt, K-LP-1), Varianten-Rotation (Bereich C).
+- **Hängt zusammen mit:** Freischaltung, Tageslimit neue Themen, Lernschritte (`startSession("learn")` leitet bei offenem Schritt zu `startStep` um, E-1202-10), Varianten-Rotation (Bereich C).
 - **Test:** `tools/pruefen/durchlauf.mjs` („erstes Lernen 15“, Musterlösungen), `tools/pruefen/befunde.mjs` (E-1008-1 gesperrt), `tools/simulation.mjs`
 - **Codes:** S-1014-3, E-1007-14, E-1008-1
 
@@ -321,7 +321,7 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Themenliste `TOPICS`:** BASE_TOPICS → Zwischenspeicher/OFFLINE_LESSONS (`loadRepoCache`) → `S.packs` (Lernstand/Abgleich/Import) → `loadRepoLessons` (ersetzt REPO_PACKS) → `rebuildTopics` (je ID die größere Fassung, Gleichstand: Repo) → `orderTopics`. Gewinnt: größte gültige Fassung; BASE_TOPICS immer.
 - **Freischaltung (`status` locked → new):** `migrate` (Neuanlage `locked`, Reparatur `hist` → `learning`, `refreshUnlocks`) – ausgelöst von Start, Abgleich (`adoptState`/`replaceState`), Lektionen laden, Import → `rateTopic` (setzt `last`, dann `refreshUnlocks`). Eingabe ist allein `last` der Voraussetzungen (aus learn/review/unlock). Gewinnt: „frei“ ist endgültig; nur `resetTopic` setzt das eigene Thema auf `new`.
 - **Thema `new` → `learning`:** `rateTopic` (erste bewertete Runde: learn, theoretisch auch review) → `wordPackTake` (Pakete) → `migrate`-Reparatur. Rückweg nur `resetTopic`. Danach gilt `stepNow = -1` unabhängig von `st`.
-- **Lernschritt `S.topics[id].st`:** `stepFinish` (≥ 80 %, nur vorwärts) → Abgleich (der weitere gewinnt) → `resetTopic` (löscht). Wird umgangen, sobald irgendein `learn` bewertet ist (z. B. aus `finishVocab`, K-LP-1).
+- **Lernschritt `S.topics[id].st`:** `stepFinish` (≥ 80 %, nur vorwärts) → Abgleich (der weitere gewinnt) → `resetTopic` (löscht). `learn` startet bei offenem Schritt den Schritt (E-1202-10).
 - **„Als Nächstes“ (`nextKind`):** `S.active` > Einstufungstest > Kandidatenreihenfolge (`grammarFirst`) > `doneCard`. `capped` (Tageslimit/Rückstand) entfernt „neues Thema“; `blockingReq` nur ohne `nextNewTopic`. Gewinnt: erster Kandidat der Reihenfolge.
 - **Tageszähler `S.daily`:** `renderView` und `migrate` (Tageswechsel: neues Objekt mit `newCards/newTopics/revTopics` = 0) → `rateTopic` (`newTopics` bzw. `revTopics`), `wordPackTake` (`newPacks`), Vokabelbewertung (`newCards/newRev/rev`) → `mergeStates` (gleicher Tag: Max je Feld, seit E-1202-2 auch `revTopics`/`newPacks`; anderer Tag: jüngerer Tag). Gewinnt: Maximum über Geräte.
 - **`vocabDone`:** `startTopicVocab`/`finishVocab` (Zeitstempel) → `tvskip` („skip“) → `undoCard` (null) → `resetTopic` (alter Wert/„reset“ oder weg) → Abgleich (gesetzt gewinnt). Gelesen von `vocabReady`, `topicVocabPending`.
@@ -329,7 +329,7 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Thementermin (nur lesend hier, Regeln: b-termine.md):** `rateTopic`/KI → `blockCap` (≤ 7 Tage bei blockierten Abhängigen) → `topicDue` (Schwächen-Vorzug) → `dueTopicsToday` (Tagesbudget) – Heute liest das Budget, Themenliste und Vorschau `topicDue`.
 
 ## Konflikte und Lücken (A – Lernpfad)
-- **K-LP-1 (hoch):** Lernschritte werden nach „Wörter lernen“ übersprungen. Opi suomea: alle Themen haben `steps` und Themenwörter; nach dem Wörterlernen bietet `finishVocab` als Hauptknopf „Weiter zu den Übungen“ = `data-act="learn"` → `startSession(id,"learn")` startet sofort die Abschlussrunde über das ganze Thema; nach der Bewertung ist das Thema `learning`, alle Schritte entfallen. Nur der Umweg „Zum Thema“ führt zu Schritt 1. `tools/pruefen/durchlauf.mjs` verlangt sogar `data-act="learn"` (Test-Grundthemen ohne `steps`), deshalb fällt es nicht auf. Datei: `vokabeln.js:finishVocab`, `uebungen.js:startSession`. Fix: in `finishVocab` wie bei `again` in `renderTopic` `steplearn` anbieten, solange `stepNow(id)` < Schrittzahl (zusätzlich `startSession("learn")` bei offenem Schritt auf `startStep` umleiten).
+- **K-LP-1 (hoch) ✔ behoben (E-1202-10: `startSession(…, "learn")` beginnt bei offenen Lernschritten mit dem Schritt, `finishVocab` bietet `steplearn`):** Lernschritte werden nach „Wörter lernen“ übersprungen. Opi suomea: alle Themen haben `steps` und Themenwörter; nach dem Wörterlernen bietet `finishVocab` als Hauptknopf „Weiter zu den Übungen“ = `data-act="learn"` → `startSession(id,"learn")` startet sofort die Abschlussrunde über das ganze Thema; nach der Bewertung ist das Thema `learning`, alle Schritte entfallen. Nur der Umweg „Zum Thema“ führt zu Schritt 1. `tools/pruefen/durchlauf.mjs` verlangt sogar `data-act="learn"` (Test-Grundthemen ohne `steps`), deshalb fällt es nicht auf. Datei: `vokabeln.js:finishVocab`, `uebungen.js:startSession`. Fix: in `finishVocab` wie bei `again` in `renderTopic` `steplearn` anbieten, solange `stepNow(id)` < Schrittzahl (zusätzlich `startSession("learn")` bei offenem Schritt auf `startStep` umleiten).
 - **K-LP-2 (mittel) – ✔ behoben (E-1202-9):** Deutsch-Trainer (`noTopicWords`): nach der ersten bewerteten Runde eines Grammatikthemas meldet `rateTopic` „n neue Wörter warten im Bereich Vokabeln“, obwohl `addCards` keine Karten angelegt hat (außerdem fest „Vokabeln“ statt `APP.vocabName`). Datei: `uebungen.js:rateTopic` (`words`). Fix: nur bei `topicWords(t)` anzeigen und `APP.vocabName` nutzen.
 - **K-LP-3 (niedrig) – ✔ behoben (E-1202-2):** `S.daily.newPacks` fehlt im Same-Day-Zweig von `mergeStates` (neues Objekt nur mit `newCards/newTopics/newRev/rev`) → nach einem Abgleich ist die Grenze „1 Wortpaket pro Tag“ zurückgesetzt; wirkt nur, wenn das vorige Paket schon ganz eingeführt ist (`wordPackOpen`). Datei: `daten.js:mergeStates`. Fix: `newPacks: Math.max(…)` ergänzen.
 - **K-LP-4 (niedrig):** Unbekannte `req`-ID (z. B. eine zur Laufzeit als ungültig übersprungene Lektion): `prereqMet` bleibt für immer falsch, aber `reqInfo` filtert die ID weg → Themenliste zeigt „Voraussetzungen erfüllt“ bei gesperrtem Thema, `blockingReq` findet nichts, und `renderTopic` wirft bei `S.topics[r].unlockFails` einen TypeError (Fehlerseite). Vor dem Push verhindert `statisch.mjs` den Fall nur für Dateien, nicht für zur Laufzeit verworfene Lektionen. Datei: `lernen.js:prereqMet`, `ansichten.js:reqInfo`/`renderTopic`. Fix: unbekannte IDs einheitlich behandeln (anzeigen als „fehlt“) und `S.topics[r]` absichern.

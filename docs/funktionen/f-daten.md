@@ -117,13 +117,13 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63
 
 ### Zurücksetzen- und Lösch-Merkzeichen im Abgleich
-- **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt.
+- **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt.
 - **Wo:** `daten.js`: `applyResets`, `applyWipe`, `restoreWins`, `inWins`, `dropOld`, `wdKey`
 - **Daten:** `S.resets`, `S.wiped`, `S.restoreWins` (max. 10), `S.restored`, `S.wipeUndone`
 - **Schalter:** –
 - **Hängt zusammen mit:** Thema zurücksetzen, Fortschritt löschen, Sicherung einspielen/älteren Stand laden (setzen Fenster); läuft als Letztes in `mergeStates` und gewinnt
-- **Test:** `tools/pruefen/sync.mjs` (Löschen/Wiederherstellen über die Cloud), `tools/pruefen/befunde.mjs` (S-1014-25, S-1014-1)
-- **Codes:** E-1007-69, S-1014-25
+- **Test:** `tools/pruefen/sync.mjs` (Löschen/Wiederherstellen über die Cloud), `tools/pruefen/befunde.mjs` (S-1014-25, S-1014-1, E-1031-1)
+- **Codes:** E-1007-69, S-1014-25, E-1031-1
 
 ### Pausierte Runde → c-runden.md
 `S.active` wird synchronisiert; Abgleich: lokale vor Cloud-Runde, nie eine in `activeDone` (max. 20), gleiche Runde → die mit mehr Ergebnissen; `applyWipe` verwirft alte Runden. Beschreibung: c-runden.md „Pause und Fortsetzen“.
@@ -165,13 +165,13 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1008-12, E-1010-6
 
 ### Sicherheitskopien im Gerät
-- **Was:** `safeCopy` legt `<KEY>-vor-sync|-vor-import|-vor-wiederherstellung|-vor-reset|-vor-reset-info|-vor-loeschen` an (Fehler nie werfend, Rückgabe true/false). `pruneCopies` beim Start: neueste allgemeine Kopie bleibt, ältere nach `COPY_DAYS` = 7 Tagen weg; Reset-Kopie bis Rückgängig oder 7 Tage; `-defekt-` 7 Tage; `-vor-loeschen` bleibt.
-- **Wo:** `daten.js`: `safeCopy`, `pruneCopies`, `COPY_DAYS`
-- **Daten:** localStorage `<APP.id>-v1-vor-*`, `-defekt-<ms>`
+- **Was:** `safeCopy` legt `<KEY>-vor-sync|-vor-import|-vor-wiederherstellung|-vor-reset|-vor-reset-info|-vor-loeschen` an (Fehler nie werfend, Rückgabe true/false). Den Zeitpunkt jeder `-vor-`-Kopie merkt sie in `<KEY>-kopien-zeit` (`COPY_TIMES`, `copyTimes`; die Kopie selbst bleibt unverändert einspielbar, E-1031-1). `pruneCopies` beim Start: Alter = Kopierzeitpunkt (ohne Angabe: `updated` des kopierten Stands), neueste allgemeine Kopie bleibt, ältere nach `COPY_DAYS` = 7 Tagen weg, Zeitpunkte entfernter Kopien werden vergessen; Reset-Kopie bis Rückgängig oder 7 Tage; `-defekt-` 7 Tage; `-vor-loeschen` bleibt.
+- **Wo:** `daten.js`: `safeCopy`, `pruneCopies`, `COPY_DAYS`, `COPY_TIMES`, `copyTimes`
+- **Daten:** localStorage `<APP.id>-v1-vor-*`, `-defekt-<ms>`, `-kopien-zeit` ({Name: Zeitpunkt})
 - **Schalter:** `COPY_DAYS`
 - **Hängt zusammen mit:** Speicher voll (opfert sie), Löschen/Zurücksetzen rückgängig, Rettungsansicht (lädt sie mit herunter)
-- **Test:** `tools/pruefen/befunde.mjs` (D-1014-81)
-- **Codes:** D-1014-81, S-1012-126
+- **Test:** `tools/pruefen/befunde.mjs` (D-1014-81, E-1031-1)
+- **Codes:** D-1014-81, S-1012-126, E-1031-1
 
 ### Unlesbarer Speicher und Rettungsansicht
 - **Was:** Unlesbarer Lernstand → `-defekt-<Zeit>`, App startet leer; gesperrter Speicher → Hinweis. Startfehler → Rettungsansicht mit „Rohdaten sichern“ (alle `<id>-v1*` + S, nie CFG) und „Neu laden“; bei Mischversions-Fehlern einmal automatisch neu laden (≤ alle 10 min). Ansichtsfehler → Hinweiskarte.
@@ -404,14 +404,14 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Sicherungserinnerung:** `CFG.lastDevBackup` → `CFG.backupSnooze` → `CFG.autoFile` (schaltet ab) → `cloudOn` (1 bzw. 7 Tage). Gewinnt: `autoFile`.
 
 ## Konflikte und Lücken (F)
-- **K-DA-1 (mittel):** „Fortschritt löschen“ verspricht, auch den Verlauf auf allen Geräten zu löschen, aber `applyWipe` filtert `S.history` nicht (ebenso bleiben `aiAudit`, `aiStats`, `S.created` per Minimum). `daten.js:applyWipe`. Fix: `history` (und `aiAudit`) in die Filterliste aufnehmen, `created` vom löschenden Gerät.
+- **K-DA-1 (mittel) – ✔ behoben (E-1031-1):** `applyWipe` filtert jetzt auch `history` (Feld `d`); offen bleiben `aiAudit`, `aiStats`, `created`. Test `befunde.mjs`. Früher: „Fortschritt löschen“ verspricht, auch den Verlauf auf allen Geräten zu löschen, aber `applyWipe` filtert `S.history` nicht (ebenso bleiben `aiAudit`, `aiStats`, `S.created` per Minimum). `daten.js:applyWipe`. Fix: `history` (und `aiAudit`) in die Filterliste aufnehmen, `created` vom löschenden Gerät.
 - **K-DA-2 (mittel):** Eine eingespielte Sicherung / „Älterer Stand“ wird von einem Gerät mit ungesendeten Änderungen (oder zweitem Tab) wieder überschrieben: `restoreWins` neutralisiert nur Merkzeichen, im Merge gewinnen Themen/Karten mit jüngerer Aktivität. Szenario: PC spielt Sicherung von vor 10 Tagen ein, Handy hat offline geübt → Push führt zusammen → die 10 Tage sind wieder da. `daten.js:replaceState/mergeStates`. Fix: Aktivität im Fenster (from, at] der Gegenseite verwerfen (wie `applyWipe`).
 - **K-DA-3 (mittel):** Engine-Übernahme veröffentlicht bei abweichenden Workflow-Dateien trotzdem (nur Warnung) → neue Engine mit altem Veröffentlichen. `.github/workflows/engine-uebernehmen.yml`. Fix: Lauf rot beenden, bis der Workflow eingetragen ist.
 - **K-DA-4 (niedrig):** NO_CAS ist nicht atomar (holen → mergen → POST): bei zwei Geräten gewinnt der letzte POST; der Verlierer hat `syncedAt = S.updated` gesetzt und übernimmt später den Cloud-Stand ohne Merge. `daten.js:pushCloud/pullCloud`. Fix: nach dem POST erneut lesen bzw. `syncedAt` erst danach setzen.
 - **K-DA-5 (niedrig):** „Fortschritt löschen“ setzt auch alle Einstellungen zurück und verteilt sie mit neuem `settingsAt`; der Dialog sagt es nicht. `ansichten.js:doDeleteAll`. Fix: `S.settings`/`settingsAt` übernehmen.
 - **K-DA-6 (niedrig):** Nach geopfertem Lektions-Zwischenspeicher (`freeRoom`) meldet `loadRepoLessons` alle Lektionen als „neu“; offline ohne SW-Kopie fehlen sie ganz. `verwaltung.js:loadRepoLessons`. Fix: Themen mit Eintrag in `S.topics` als bekannt zählen.
 - **K-DA-7 (niedrig):** `S.lastBackup` wird geschrieben und synchronisiert, aber nie gelesen; „Backup kopieren“ beendet die Erinnerung nicht. `start.js` Aktion `export`, `verwaltung.js:backupDue`. Fix: Feld entfernen oder nutzen.
-- **K-DA-8 (niedrig):** `pruneCopies` altert allgemeine Kopien nach `updated` des gesicherten Stands statt nach Kopierzeit → eine frische `-vor-sync`-Kopie eines lange unbenutzten Geräts verschwindet beim nächsten Start. `daten.js:pruneCopies`. Fix: Kopierzeitpunkt mitspeichern.
+- **K-DA-8 (niedrig) – ✔ behoben (E-1031-1):** `safeCopy` merkt den Kopierzeitpunkt in `-kopien-zeit`, `pruneCopies` misst daran (Rückfall `updated`) und liest Kopien nur noch ohne Zeitangabe. Test `befunde.mjs`. Früher: `pruneCopies` altert allgemeine Kopien nach `updated` des gesicherten Stands statt nach Kopierzeit → eine frische `-vor-sync`-Kopie eines lange unbenutzten Geräts verschwindet beim nächsten Start. `daten.js:pruneCopies`. Fix: Kopierzeitpunkt mitspeichern.
 - **K-DA-9 (niedrig):** Unlesbarer Lernstand: ohne Cloud startet die App leer ohne Hinweis, die `-defekt-`-Kopie verschwindet nach 7 Tagen; Einspielen einer Rohdaten-Datei nimmt `aktuell` (leer). `daten.js:load/pruneCopies`, `verwaltung.js:importText`. Fix: Hinweis + Löschen nur nach Bestätigung.
 - **K-DA-10 (niedrig):** `replaceState` ignoriert das Ergebnis von `safeCopy`, obwohl die Rückfrage eine Kopie verspricht (S-1012-126). Fix: bei fehlgeschlagener Kopie warnen wie `doDeleteAll`.
 - **K-DA-11 (niedrig):** Teilen beide Apps ein Supabase-Konto, überschreiben sich die Tagesstände und `progress` bleibt „Sync-Fehler“; nur ein Hinweistext schützt. `daten.js:cloudSnapshot`, `ansichten.js:loadSnap`. Fix: `firstLink` bricht bei fremdem `app` klar ab; Tagesstand nur bei eigener `progress`-Zeile.

@@ -178,13 +178,13 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Codes:** E-1008-22, S-1008-16, S-1014-7
 
 ### „Meine Schwächen“-Karte
-- **Was:** Unter Fortschritt: Top-5 Fehlerarten (ohne „neu: “-Präfix) und Top-5 Themen der letzten 30 Tage mit Trend ↑/↓/→ und Knopf „Üben“.
+- **Was:** Unter Fortschritt: Top-5 Fehlerarten (ohne „neu: “-Präfix) und Top-5 Themen der letzten 30 Tage mit Trend ↑/↓/→ und Knopf „Üben“. Im Lernschritt nicht gewertete Fehler (`m`) zählen wie im Bericht (`kindSummary`) nur als Vermerk „(+ n× im Lernschritt, nicht gewertet)“ und nicht bei den Themen (E-1031-1).
 - **Wo:** `ueberblick.js`: `myWeakCardHTML`; `verwaltung.js`: `renderProgress`
 - **Daten:** `S.weak`
 - **Schalter:** –
 - **Hängt zusammen mit:** Schwächen nach Thema, Fehlerarten
-- **Test:** `tools/pruefen/befunde.mjs` (D-1025-19)
-- **Codes:** D-1025-19
+- **Test:** `tools/pruefen/befunde.mjs` (D-1025-19, E-1031-1)
+- **Codes:** D-1025-19, E-1031-1
 
 ### Rundenauswertung durch die KI
 - **Was:** Nach einer Themenrunde (außer 100 % + Gut/Einfach oder ohne KI): Feedback (2–3 Sätze), bis 3 Tipps, Termin 1–`topicIvMax` Tage mit Grund (unter 80 % und bei vorgezogenen Runden höchstens der Plan); Prompt mit Fehlern, Verlauf, Theorie 600 Zeichen. Bei Ausfall gilt der Plan. Terminwirkung (`topicAiDays`, `s.aiIv`): b-termine.md.
@@ -268,22 +268,22 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Codes:** E-1007-39, E-1007-53, E-1007-77
 
 ### Rollenspiel
-- **Was:** KI startet Szene (Rolle, Ziel, erste Zeile mit Übersetzung), bis 10 Antworten; jede Antwort wird geprüft/korrigiert, KI antwortet in der Rolle, endet bei Ziel oder letzter Runde; „Gespräch beenden“ wartet ggf. auf laufende Antwort; Abschluss-Rückmeldung (Ziel erreicht, Tipps). Neue Wörter der KI (max. 3) ins Wörterbuch.
+- **Was:** KI startet Szene (Rolle, Ziel, erste Zeile mit Übersetzung), bis 10 Antworten; jede Antwort wird geprüft/korrigiert (Antworten im Auftrag als Daten: `chatTranscript(se, true)`, Abschluss ebenso, E-1031-1), KI antwortet in der Rolle, endet bei Ziel oder letzter Runde; „Gespräch beenden“ wartet ggf. auf laufende Antwort; Abschluss-Rückmeldung (Ziel erreicht, Tipps). Neue Wörter der KI (max. 3) ins Wörterbuch.
 - **Wo:** `ki-ueben.js`: `startChat`, `sendChat`, `endChat`, `renderChat`, `chatBubble`, `chatTranscript`, `practiceNew`, `CHAT_TURNS`, `WORD_RULE`
 - **Daten:** `S.practice`, `S.gloss`, `S.aiAudit` (rollenspiel), `S.weak`
 - **Schalter:** `S.settings.autoplay`, `CHAT_TURNS`
 - **Hängt zusammen mit:** Schwächen, Fehlerarten, Wörterbuch (`S.gloss`)
-- **Test:** `tools/pruefen/ki.mjs` (endChat, „passender Rollenspiel-Einstieg“)
-- **Codes:** E-1007-41, E-1007-77
+- **Test:** `tools/pruefen/ki.mjs` (endChat, „passender Rollenspiel-Einstieg“); `befunde.mjs` (E-1031-1, Verlauf als Daten)
+- **Codes:** E-1007-41, E-1007-77, E-1031-1
 
 ### Ergebnisse von Schreiben und Rollenspiel
-- **Was:** Letzte 20 Ergebnisse {Aufgabe, Text, Korrektur, Fehlerzahl}; kurz in der Gesamtanalyse, ausführlich im Bericht („FREIES SCHREIBEN & ROLLENSPIEL“); Merge per Zeitstempel.
+- **Was:** Letzte 20 Ergebnisse {Aufgabe, Text, Korrektur, Fehlerzahl}; kurz in der Gesamtanalyse (Text als Daten, `JSON.stringify`, E-1031-1), ausführlich im Bericht („FREIES SCHREIBEN & ROLLENSPIEL“); Merge per Zeitstempel.
 - **Wo:** `ki-ueben.js`: `practiceLog`, `practiceLine`, `mergePractice`, `practiceReport`
 - **Daten:** `S.practice`
 - **Schalter:** –
 - **Hängt zusammen mit:** Gesamtanalyse, `practiceRecent`
-- **Test:** `tools/pruefen/ki.mjs` (Freies Üben)
-- **Codes:** –
+- **Test:** `tools/pruefen/ki.mjs` (Freies Üben); `befunde.mjs` (E-1031-1)
+- **Codes:** E-1031-1
 
 ### Einstufungstest: Ablauf und Ansicht (nur Deutsch-Trainer)
 - **Was:** Teile → Abschnitte → Aufgaben (Typen b, r, rf, s, w), Eingaben sofort gespeichert, „?“ für unsicher, Sonderzeichen-Tasten; Karte auf „Heute“ bis abgeschlossen, Zeile unter Themen, Karte unter Fortschritt.
@@ -363,7 +363,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **K-KI-10 (niedrig):** Einstufungstest: KI-Korrekturen haben kein „KI lag falsch?“ (`aiAudit`-ID verworfen, kein `ok` → nicht in „Urteile je Modell“); scheitert die Gesamtauswertung in `ptFinish`, gibt es keinen Knopf zum Wiederholen (`done` ist schon gesetzt). `einstufung.js`: `ptAIGrade`, `ptFinish`, `renderPlacement`. Fix: `flagLink` je Ergebnis und Knopf „Auswertung nachholen“.
 - **K-KI-11 (niedrig):** Modell-Qualitätsstatistik mischt Bedeutungen: Selbstwertungen erscheinen als Modell „selbst gewertet“, `ok` steht auch für „Ziel erreicht“ (`endChat`) und „alle Übungen gültig“ (`aiGenerate`). `ki.js`: `aiAudit`/`aiModelStat`; `uebungen.js`: `selfJudge`. Fix: `aiModelStat` nur für echte Urteile und echte Modelle.
 - **K-KI-12 (niedrig):** `aiJudge` (Lücke/Übersetzung) bekommt kein `STEP_RULE`: im Lernschritt zählt eine Übersetzung mit themenfremdem Fehler als falsch, eine Schreibaufgabe nicht (unsicher, ob gewollt; S-1014-10 nennt nur Schreibaufgaben). `ki.js`: `aiJudge`. Fix: Entscheidung festhalten bzw. `STEP_RULE()` ergänzen.
-- **K-KI-13 (niedrig):** „Eingaben als Daten“ (D-1025-17) nur teilweise: in `aiJudge`, `schJudge`, `checkWrite`, `sendChat` per `JSON.stringify`, roh dagegen in `dlgJudge` (Gesprächszeilen), `chatTranscript`/`endChat`, `ptAIWriting` (`"""…"""`), Lückensatz in `aiJudge`, `askExercise` (letzte Antwort). Fix: überall `JSON.stringify` verwenden.
-- **K-KI-14 (niedrig):** „Meine Schwächen“ zählt im Lernschritt nicht gewertete Fehler (`m: 1`) wie normale Fehlerarten, der Bericht weist sie getrennt aus. `ueberblick.js`: `myWeakCardHTML`. Fix: `m`-Einträge ausblenden oder markieren.
+- **K-KI-13 (niedrig) – teilweise ✔ behoben (E-1031-1):** jetzt als Daten auch Lückensatz in `aiJudge`, `chatTranscript`/`endChat`, `practiceLine` (Gesamtanalyse) und Hörverstehen (`checkListenS`); offen: `dlgJudge`, `ptAIWriting`, `askExercise`. Früher: „Eingaben als Daten“ (D-1025-17) nur teilweise: in `aiJudge`, `schJudge`, `checkWrite`, `sendChat` per `JSON.stringify`, roh dagegen in `dlgJudge` (Gesprächszeilen), `chatTranscript`/`endChat`, `ptAIWriting` (`"""…"""`), Lückensatz in `aiJudge`, `askExercise` (letzte Antwort). Fix: überall `JSON.stringify` verwenden.
+- **K-KI-14 (niedrig) – ✔ behoben (E-1031-1):** `myWeakCardHTML` zählt `m`-Einträge nur als Vermerk und nicht je Thema; Test `befunde.mjs`. Früher: „Meine Schwächen“ zählt im Lernschritt nicht gewertete Fehler (`m: 1`) wie normale Fehlerarten, der Bericht weist sie getrennt aus. `ueberblick.js`: `myWeakCardHTML`. Fix: `m`-Einträge ausblenden oder markieren.
 - **K-KI-15 (niedrig, unsicher):** `genUnlockedFor` prüft `t.wort` nur über `genWeak`; mit globalem `genUnlock` (oder `basicSolid`) könnten Wortpakete (DT w01–w06) KI-Grammatikübungen bekommen (`genAutoStock`, Knopf). Unsicher, ob Pakete `status: learning` mit `last`/`reps` erreichen. `ki.js`: `genUnlockedFor`. Fix: `!T(id).wort` in `genUnlockedFor`.
 - **K-KI-16 (niedrig):** `loadGenVerdicts` läuft nur beim Start; per Abgleich später ankommende KI-Übungen eines anderen Geräts bleiben bis zum nächsten Start ungeprüft markiert und gestrichene Fehler offen. `start.js`/`ki-auswertung.js`: `loadGenVerdicts`. Fix: nach `pullCloud` erneut anwenden (Datei zwischenspeichern).

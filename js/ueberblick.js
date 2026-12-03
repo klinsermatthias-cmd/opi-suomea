@@ -76,10 +76,14 @@ function myWeakCardHTML() {
     (Array.isArray(x.f) ? x.f : []).forEach(k =>
       (byK[String(k).replace(/^neu: /, "")] = byK[String(k).replace(/^neu: /, "")] || []).push(x)
     );
-    new Set(Array.isArray(x.g) ? x.g : []).forEach(id => T(id) && S.topics[id] && (byT[id] = byT[id] || []).push(x));
+    /* E-1031-1 (K-KI-14): im Lernschritt nicht gewertete Fehler (m) zählen wie im Bericht (kindSummary) nur als
+       Vermerk bei der Fehlerart, nicht als volle Fehlerart und nicht für die Themen (sie ziehen nichts vor) */
+    if (!x.m)
+      new Set(Array.isArray(x.g) ? x.g : []).forEach(id => T(id) && S.topics[id] && (byT[id] = byT[id] || []).push(x));
   });
-  const ks = Object.keys(byK)
-      .sort((a, b) => byK[b].length - byK[a].length)
+  const full = L => L.filter(x => !x.m).length,
+    ks = Object.keys(byK)
+      .sort((a, b) => full(byK[b]) - full(byK[a]) || byK[b].length - byK[a].length)
       .slice(0, 5),
     ts = Object.keys(byT)
       .sort((a, b) => byT[b].length - byT[a].length)
@@ -87,7 +91,13 @@ function myWeakCardHTML() {
   if (!ks.length && !ts.length) return "";
   return `<div class="card"><div class="label">Meine Schwächen · letzte 30 Tage</div>${
     ks.length
-      ? `<h3>Fehlerarten</h3><ul>${ks.map(k => `<li>${esc(k)}: ${byK[k].length}× ${tr(byK[k])}</li>`).join("")}</ul>`
+      ? `<h3>Fehlerarten</h3><ul>${ks
+          .map(k => {
+            const n = full(byK[k]),
+              mi = byK[k].length - n;
+            return `<li>${esc(k)}: ${n}×${mi ? ` (+ ${mi}× im Lernschritt, nicht gewertet)` : ""} ${tr(byK[k])}</li>`;
+          })
+          .join("")}</ul>`
       : ""
   }${
     ts.length

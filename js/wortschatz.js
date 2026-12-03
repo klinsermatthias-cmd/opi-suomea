@@ -238,11 +238,14 @@ async function ownEnrich() {
       q: `Eigene Wörter nachträglich prüfen: ${L.join(", ")}`,
       r: W.map(w => (w ? `${w.fi} = ${w.de}${w.f.length ? " [" + w.f.join(" · ") + "]" : ""}` : "–")).join("; ")
     });
+    /* E-1031-1: nur nach Position zuordnen, wenn die Anzahl stimmt und die Zeile zum eigenen Wort passt – sonst bleibt
+       das Wort ungeprüft (kein c) und kommt beim nächsten Mal wieder dran */
+    if (W.length !== ks.length) return;
     let n = 0;
     ks.forEach((k, i) => {
       const w = W[i],
         o = S.own[k];
-      if (!w || !o || o.del || o.u !== u0[i]) return;
+      if (!w || !o || o.del || o.u !== u0[i] || !ownRowFits(w, o, L[i])) return;
       const dup = ownKeys().some(x => x !== k && norm(S.own[x].fi) === norm(w.fi));
       S.own[k] = { ...o, ...(dup ? {} : { fi: w.fi, de: w.de }), f: w.f.length ? w.f : undefined, c: 1, u: now };
       n++;
@@ -252,6 +255,15 @@ async function ownEnrich() {
     DICT = null;
     save();
   } catch (e) {}
+}
+/* E-1031-1: passt die KI-Zeile zum eigenen Wort? Eingabe-Echo („in“) = Zeile bzw. enthält das Wort, oder die neue
+   Grundform enthält das Wort als ganzes Wort („Markt“ → „der Markt, die Märkte“) bzw. umgekehrt (norm-Vergleich) */
+function ownRowFits(w, o, line) {
+  const f = norm(o.fi),
+    src = norm(w.src),
+    fi = norm(w.fi),
+    has = (a, b) => !!a && !!b && (" " + a + " ").includes(" " + b + " ");
+  return src === norm(line) || has(src, f) || has(fi, f) || has(f, fi);
 }
 function ownBulkSave() {
   document.querySelectorAll(".ownbfi").forEach(el => (OWN_BULK[+el.dataset.k].fi = el.value.trim()));

@@ -122,12 +122,12 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** E-1007-71, E-1008-1, E-1008-10, D-1020-48
 
 ### Zusätzlich Vokabeln lernen / Extra-Üben
-- **Was:** Anzahl = `extraCards` (5–50, Standard 10). Reihenfolge: offene „Nochmal“-Karten (normale Bewertung) → neue Wörter über das Tageslimit (normale Bewertung) → gelernte Wörter extra üben (zuerst heute noch nicht extra geübte). Extra-Üben wirkt vorsichtig (`practiceRate`, nur erste Antwort je Karte): Nochmal = Vergessen, morgen fällig; Schwer = halbe Restzeit, Ease bleibt; Gut/Einfach = normale Wiederholung bei Fälligkeit ≤ 2 Tage, sonst Pause × Ease (Einfach × 1,3) nur wenn später; am selben Tag keine Verlängerung. Schild „heute schon N× geübt“.
+- **Was:** Anzahl = `extraCards` (5–50, Standard 10). Reihenfolge: offene „Nochmal“-Karten (normale Bewertung) → neue Wörter über das Tageslimit (normale Bewertung) → gelernte Wörter extra üben (zuerst heute noch nicht extra geübte). Extra-Üben wirkt vorsichtig (`practiceRate`, nur erste Antwort je Karte): Nochmal = Vergessen, morgen fällig – wie in `rateCard` höchstens einmal am Tag (`c.lapseDay`, E-1031-1); Schwer = halbe Restzeit, Ease bleibt; Gut/Einfach = normale Wiederholung bei Fälligkeit ≤ 2 Tage, sonst Pause × Ease (Einfach × 1,3) nur wenn später; am selben Tag keine Verlängerung. Schild „heute schon N× geübt“.
 - **Wo:** `vokabeln.js`: `startExtraVocab`, `extraNewCards`, `extraVocabText`, `allPracticedToday`, `learnedCardIds`, `practiceRate`, `practiceDue`, `rateCard` (Zweig `extra === "practice"`); `ansichten.js`: Zeile in „Mehr üben“
-- **Daten:** `c.xp`, `c.xpd`, `c.xpn`, `c.ag`, `S.settings.extraCards`, `SESSION.extra`, `SESSION.seen`
+- **Daten:** `c.xp`, `c.xpd`, `c.xpn`, `c.ag`, `c.lapseDay`, `S.settings.extraCards`, `SESSION.extra`, `SESSION.seen`
 - **Schalter:** `S.settings.extraCards`
 - **Hängt zusammen mit:** „Nochmal“ (setzt `ag`), Problemwörter (gleiche Bewertung), Tageslimit neue Wörter (Extra-Neue zählen mit)
-- **Test:** `durchlauf.mjs` („Zusätzliche Vokabeln“, „Extra-Üben wirkt auf den Plan“, „Keine Dauerschleife“, „Extra-Üben: heute schon wiederholt“)
+- **Test:** `durchlauf.mjs` („Zusätzliche Vokabeln“, „Extra-Üben wirkt auf den Plan“, „Keine Dauerschleife“, „Extra-Üben: heute schon wiederholt“); `befunde.mjs` (E-1031-1, `lapseDay`)
 - **Codes:** E-1007-60, D-1019-9
 
 ### Problemwörter (⚠) und „Problemwörter üben“
@@ -176,13 +176,13 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** D-1020-29, D-1020-48
 
 ### Wörter antippen (Wörterbuch)
-- **Was:** Jedes Wort in Übungen/Feedback ist antippbar; Nachschlagen ohne KI in dieser Reihenfolge (erster Eintrag gewinnt): `GLOSS_EXTRA` → Kurswörter → DT-Einzelwort/Plural aus Nomenkarten → Formzeilen/Stammformen → eigene Wörter → Verneinungsformen (fi) → Tabellenformen; danach KI-Cache, Zahlen (fi), Endungs-Heuristik („vermutlich von“), Ortsnamen (fi), Teil einer Wendung. Wendungen aus mehreren Wörtern werden nur im passenden Satz gezeigt. Fenster mit Vorlesen.
+- **Was:** Jedes Wort in Übungen/Feedback ist antippbar; Nachschlagen ohne KI in dieser Reihenfolge (erster Eintrag gewinnt): `GLOSS_EXTRA` → Kurswörter → DT-Einzelwort/Plural aus Nomenkarten (mit `card` = Kurskarte, für Merken, E-1031-1) → Formzeilen/Stammformen → eigene Wörter → Verneinungsformen (fi) → Tabellenformen; danach KI-Cache, Zahlen (fi), Endungs-Heuristik („vermutlich von“), Ortsnamen (fi), Teil einer Wendung. Wendungen aus mehreren Wörtern werden nur im passenden Satz gezeigt. Fenster mit Vorlesen.
 - **Wo:** `woerterbuch.js`: `buildDict`, `gkey`, `glossPhrase`, `glossLocal`, `glossWords`, `glossQuoted`, `showGloss`, `closeGloss`; `sprache.js`: `SP.ends`, `SP.derive`, `SP.number`, `SP.place`, `SP.vocabForms`; `inhalte.js` (beide): `GLOSS_EXTRA` (`{wort: {de, base?, note?}}`)
 - **Daten:** `DICT`, `DICT_N`, `PHRASES` (im Speicher)
 - **Schalter:** Sprachmodul je `APP.target.code`
 - **Hängt zusammen mit:** KI-Nachschlagen, Merken, Vokabelhilfe, Inhaltsprüfung „jedes Wort ohne KI erklärbar“
 - **Test:** `durchlauf.mjs` („Wörter antippen“); `sprachen.mjs`, `hilfen.mjs`, `inhalte.mjs`, `ki.mjs` (`glossLocal`/`buildDict`)
-- **Codes:** S-1012-102, E-1013-4, D-1020-29
+- **Codes:** S-1012-102, E-1013-4, D-1020-29, E-1031-1
 
 ### KI-Nachschlagen beim Antippen
 - **Was:** Ohne lokalen Treffer fragt die KI Bedeutung, Grundform, Form im Satz (max. 200 Zeichen Kontext) und speichert sie dauerhaft; KI-Übungen legen „neue Wörter“ ebenfalls dort ab. Anzeige „Erklärt von …“ mit ⚑.
@@ -194,13 +194,13 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** –
 
 ### ＋ Merken (angetipptes Wort übernehmen)
-- **Was:** Wort, das weder im Kurs noch unter den eigenen Wörtern steht → eigenes Wort (Grundform `bf`) mit zwei Karten, später von `ownEnrich` geprüft. DT: Wort aus der Wortliste eines Themas ohne Wortkarten → genau diese Kurskarte (mit Formen) wird angelegt und kommt in die normale Runde.
+- **Was:** Wort, das weder im Kurs noch unter den eigenen Wörtern steht → eigenes Wort (Grundform `bf`) mit zwei Karten, später von `ownEnrich` geprüft. DT: Wort aus der Wortliste eines Themas ohne Wortkarten → genau diese Kurskarte (mit Formen) wird angelegt und kommt in die normale Runde; auch für angetippte Einzelwörter/Plurale von Nomenkarten („Markt“ → „der Markt, die Märkte“ über `card` aus `buildDict`, E-1031-1).
 - **Wo:** `woerterbuch.js`: `glossMerkHTML`, `glossMerk`, `GLOSS_MERK`; `wortschatz.js`: `ownInCourse`, `ownHave`; `start.js`: Aktion `glossmerk`
 - **Daten:** `S.own`, `S.cards`
 - **Schalter:** `APP.features.noTopicWords` (Kurskarte statt eigenes Wort)
 - **Hängt zusammen mit:** eigene Wörter, `ownEnrich`, Tageslimit neue Wörter, Wörterbuch (`DICT` neu)
-- **Test:** `befunde.mjs` (D-1014-45, D-1020-48)
-- **Codes:** D-1014-45, D-1020-48
+- **Test:** `befunde.mjs` (D-1014-45, D-1020-48); `sprachen.mjs` (K-VO-1, angetipptes Nomen)
+- **Codes:** D-1014-45, D-1020-48, E-1031-1
 
 ### Vokabelhilfe (💡 bei Übersetzungen in die Lernsprache)
 - **Was:** Zeigt alphabetisch die Grundformen der Wörter der Musterlösung aus dem Kurswortschatz (aktuelles Thema hat Vorrang; mehrwortige Wendungen zuerst; fi: Verneinung als „ei (Verb)“, unregelmäßige Formen → Grundform); nicht angeboten, wenn sie die Lösung verraten würde. Übung zählt normal, Vermerk „Mit Vokabelhilfe gelöst“; je Wort einmal am Tag: Basis→Lern-Karte halbe Restzeit, Abstand halbiert, Ease −0,15.
@@ -230,13 +230,13 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** S-1013-49, S-1014-50
 
 ### Eigene Wörter nachträglich prüfen (ownEnrich) und Prüfung im Bericht
-- **Was:** Beim Start (nach dem ersten Abgleich) und beim Rendern prüft die KI bis 20 ungeprüfte eigene Wörter (aus Merken, von Hand ohne KI, Altbestand) und schreibt `fi/de/f` (fi nur ohne Dublette), `c: 1`; nur wenn das Wort seither unverändert ist; frühestens alle 30 min. Bericht „EIGENE WÖRTER“ mit „(ungeprüft)“ für Claude.
-- **Wo:** `wortschatz.js`: `ownEnrich`, `OWN_ENRICH_AT`, `ownReport`; `daten.js`/`ansichten.js`: Aufrufe; `verwaltung.js`: Bericht
+- **Was:** Beim Start (nach dem ersten Abgleich) und beim Rendern prüft die KI bis 20 ungeprüfte eigene Wörter (aus Merken, von Hand ohne KI, Altbestand) und schreibt `fi/de/f` (fi nur ohne Dublette), `c: 1`; nur wenn das Wort seither unverändert ist, die KI genauso viele Zeilen liefert und die Zeile zum Wort passt (`ownRowFits`: Eingabe-Echo bzw. Grundform enthält das Wort, norm-Vergleich; sonst bleibt es ungeprüft, E-1031-1); frühestens alle 30 min. Bericht „EIGENE WÖRTER“ mit „(ungeprüft)“ für Claude.
+- **Wo:** `wortschatz.js`: `ownEnrich`, `ownRowFits`, `OWN_ENRICH_AT`, `ownReport`; `daten.js`/`ansichten.js`: Aufrufe; `verwaltung.js`: Bericht
 - **Daten:** `S.own[n].c`, `S.own[n].u`
 - **Schalter:** `STARTUP_SYNCED`, `aiReady()`
 - **Hängt zusammen mit:** Merken, eigene Wörter (überschreibt Felder), Abgleich (`u` = jetzt gewinnt)
-- **Test:** `befunde.mjs` (S-1014-50/-51)
-- **Codes:** S-1014-50, S-1014-51
+- **Test:** `befunde.mjs` (S-1014-50/-51, E-1031-1)
+- **Codes:** S-1014-50, S-1014-51, E-1031-1
 
 ### Paare zuordnen
 - **Was:** Spiel mit 5 gelernten Wörtern (eindeutiges Wort und Bedeutung, mind. 3), ändert den Lernplan nicht; Zeit und Fehlgriffe am Ende; zählt für die Lernserie.
@@ -266,13 +266,13 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** E-1007-31, E-1007-75
 
 ### Hörverstehen: Sätze verstehen
-- **Was:** 8 Sätze aus Übungen (`tr`, `ord`, ohne `aus`) laufender Themen (mind. 2 Wörter, ab 3 Sätzen) hören, Bedeutung in der Basissprache schreiben; lokal, sonst KI prüft die Bedeutung.
-- **Wo:** `vokabeln.js`: `listenSentences`, `startListenS`, `renderListenS`, `checkListenS`
+- **Was:** 8 Sätze aus Übungen (`tr`, `ord`, ohne `aus`) laufender Themen (mind. 2 Wörter, ab 3 Sätzen) hören, Bedeutung in der Basissprache schreiben; lokal, sonst KI prüft die Bedeutung (Eingabe als Daten, `JSON.stringify`). KI nicht erreichbar: Hinweis und Selbstbewertung „Ich werte es als richtig“ (wie `showOffline`, E-1031-1).
+- **Wo:** `vokabeln.js`: `listenSentences`, `startListenS`, `renderListenS`, `checkListenS`, `listenSelfOk`
 - **Daten:** `S.listen[devId].s`; KI-Protokoll Art `hoeren`
 - **Schalter:** wie Hörtraining; `aiReady()`
 - **Hängt zusammen mit:** Wörter antippen (Lösung antippbar), Sprachausgabe
-- **Test:** `durchlauf.mjs` (`startListenS`/`checkListenS`)
-- **Codes:** –
+- **Test:** `durchlauf.mjs` (`startListenS`/`checkListenS`); `befunde.mjs` (E-1031-1, KI-Ausfall)
+- **Codes:** E-1031-1
 
 ### Satzdiktat
 - **Was:** Gleiche Sätze, aber in der Lernsprache aufschreiben; nur lokal geprüft (Satzzeichen/Groß egal, Tippfehler tolerant), keine KI; „Text zeigen“.
@@ -324,8 +324,8 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 
 ## Konflikte und Lücken (E – Vokabeln)
 
-- **K-VO-1 (hoch, nur DT):** „＋ Merken“ übernimmt bei angetippten Nomen nicht die Kurskarte, sondern legt ein eigenes Wort ohne Artikel an. Szenario: DT-Übung enthält „Markt“, Karte heißt „der Markt, die Märkte“; `buildDict` legt „markt“ über `SP.vocabForms` ohne `base` an → `glossMerkHTML` nimmt `fi = "Markt"` → `ownInCourse` vergleicht `gkey` der ganzen Karte („der markt, die märkte“) und findet nichts → `S.own` bekommt „Markt = market“ (später von `ownEnrich` zu „der Markt, die Märkte“ – Dublette der Kurskarte), die Kurskarte selbst ist per Merken nie erreichbar. Gilt für fast alle DT-Nomen (Kernweg von D-1020-48). Der Test in `befunde.mjs` übergibt den ganzen Kartentext und sieht das nicht. `woerterbuch.js:glossMerkHTML`, `buildDict`; `wortschatz.js:ownInCourse`. Fix: `vocabForms`-Einträgen `base: w[0]` mitgeben bzw. `ownInCourse` auch über `SP.vocabForms` vergleichen.
-- **K-VO-2 (mittel):** „Nochmal“ beim Extra-Üben/Problemwörter-Üben kann am selben Tag doppelt als Vergessen zählen. `practiceRate` (q<3) zählt `lapses+1`, Ease −0,2, setzt aber kein `c.lapseDay`; der Extra-Zweig in `rateCard` setzt `c.ag`. Bricht man die Runde ab, bevor die Karte gewusst wurde, kommt sie als fällig in die normale Runde bzw. in „Zusätzlich“ (normale Bewertung) – ein weiteres „Nochmal“ dort zählt erneut (`lapses+1`, Ease −0,2), entgegen E-1007-58; außerdem zählt sie gegen `maxReviews`. `vokabeln.js:practiceRate`, `rateCard`. Fix: in `practiceRate` bei q<3 `c.lapseDay = todayKey()` setzen.
+- **K-VO-1 (hoch, nur DT) – ✔ behoben (E-1031-1):** `buildDict` gibt den `SP.vocabForms`-Einträgen `card` (die Kurskarte) mit, `glossMerkHTML` nimmt sie zuerst; Test `sprachen.mjs`. Früher: „＋ Merken“ übernimmt bei angetippten Nomen nicht die Kurskarte, sondern legt ein eigenes Wort ohne Artikel an. Szenario: DT-Übung enthält „Markt“, Karte heißt „der Markt, die Märkte“; `buildDict` legt „markt“ über `SP.vocabForms` ohne `base` an → `glossMerkHTML` nimmt `fi = "Markt"` → `ownInCourse` vergleicht `gkey` der ganzen Karte („der markt, die märkte“) und findet nichts → `S.own` bekommt „Markt = market“ (später von `ownEnrich` zu „der Markt, die Märkte“ – Dublette der Kurskarte), die Kurskarte selbst ist per Merken nie erreichbar. Gilt für fast alle DT-Nomen (Kernweg von D-1020-48). Der Test in `befunde.mjs` übergibt den ganzen Kartentext und sieht das nicht. `woerterbuch.js:glossMerkHTML`, `buildDict`; `wortschatz.js:ownInCourse`. Fix: `vocabForms`-Einträgen `base: w[0]` mitgeben bzw. `ownInCourse` auch über `SP.vocabForms` vergleichen.
+- **K-VO-2 (mittel) – ✔ behoben (E-1031-1):** `practiceRate` setzt bei q<3 `c.lapseDay` und zählt wie `rateCard` höchstens ein Vergessen am Tag; Test `befunde.mjs`. Früher: „Nochmal“ beim Extra-Üben/Problemwörter-Üben kann am selben Tag doppelt als Vergessen zählen. `practiceRate` (q<3) zählt `lapses+1`, Ease −0,2, setzt aber kein `c.lapseDay`; der Extra-Zweig in `rateCard` setzt `c.ag`. Bricht man die Runde ab, bevor die Karte gewusst wurde, kommt sie als fällig in die normale Runde bzw. in „Zusätzlich“ (normale Bewertung) – ein weiteres „Nochmal“ dort zählt erneut (`lapses+1`, Ease −0,2), entgegen E-1007-58; außerdem zählt sie gegen `maxReviews`. `vokabeln.js:practiceRate`, `rateCard`. Fix: in `practiceRate` bei q<3 `c.lapseDay = todayKey()` setzen.
 - **K-VO-3 (mittel):** Kartenänderungen ohne `c.last` gehen beim Zusammenführen verloren. `mergeStates` übernimmt die lokale Karte nur bei größerem `last`, bei Gleichstand gewinnt die Cloud. Ohne `last` ändern: `vhintPenalty` (due, interval, Ease, `hintd`), Extra-Zweig von `rateCard` bei Folgeantworten (`delete c.ag`, `leechTick`), `practiceRate` ohne Verlängerung (`xp`, `xpn`). Szenario: Handy nutzt die Vokabelhilfe, PC hat inzwischen gespeichert → Merge → Strafe weg; oder ein gelöschtes `ag` kommt zurück und die Karte ist wieder „Nochmal“-fällig. `daten.js:mergeStates`; `woerterbuch.js:vhintPenalty`; `vokabeln.js:rateCard`. Fix: jede Kartenänderung mit Änderungsstempel versehen und danach zusammenführen.
 - **K-VO-4 (mittel):** Falsche KI-Erklärungen beim Antippen bleiben dauerhaft. ⚑ (`aiflag`) markiert nur den Protokolleintrag (und `vocAlt`), `S.gloss[k]` bleibt und wird weiter ohne KI angezeigt; es gibt keinen Berichtsabschnitt und kein Claude-Urteil (anders als `va:`), keine Obergrenze, und der Abgleich vereinigt nur (Löschen unmöglich). `woerterbuch.js:showGloss`; `start.js`: Aktion `aiflag`; `daten.js:mergeStates`. Fix: beim ⚑ den Eintrag mit passendem `aid` verwerfen und ungeprüfte Glossen im Bericht listen.
 - **K-VO-5 (niedrig):** Pausiertes Wörterlernen eines Themas: Karten mit „Nochmal“ (`ag`, nicht mehr `isNew`) erscheinen in der normalen Runde (`dueCards`); dort richtig beantwortet setzt `rateCard` kein `c.tv` (nur bei `se.topicVocab`), sie zählen also nicht für die Freigabe und kommen im Wörterlernen erneut. `vokabeln.js:rateCard`; `lernen.js:dueCards`. Fix: `tv` setzen, wenn das Thema noch Wörterlernen hat und q ≥ 3.

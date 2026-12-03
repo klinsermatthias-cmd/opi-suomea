@@ -85,3 +85,8 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - E-1202-8: `docs/funktionen.md` (Index: 233 Funktionen, Knotenpunkte, Konflikte, App-Unterschiede) + `docs/funktionen/a–f`; Regel in CLAUDE.md beider Repos, `pruefen` prüft die Namen und mahnt bei Code ohne Verzeichnis. `architektur.md` ohne „Lernlogik“, Doku-Abweichungen korrigiert.
 - E-1202-9: alle Termin-Regeln der Themen in `js/termine.js` (feste Reihenfolge im Dateikopf). E-1202-1: unter 80 % halber Abstand (2–7 Tage), KI darf dann und bei vorgezogenen Runden nur verkürzen, Wiederlernen nach Rückfall mit 20 % des alten Abstands, erste Lernrunde < 60 % kein Rückfall, 30-Tage-Deckel nur mit „Schwächen vorziehen“.
 - E-1202-2: Tagesbudget „Themen-Wiederholungen pro Tag“ (Standard 2, dringendste zuerst, Rest unter „Mehr üben“), Wiederholung 15 statt 20 Übungen bei ≥ 2 fälligen Themen. Sicherungs-Branch `sicherung/vor-termine`.
+
+## 3.12.2026 – Fehlerpaket, Lernschritte, Vollständigkeitsprüfung (E-1031-1, E-1202-10, E-1202-12)
+- E-1031-1: Ersatzübung zählt nicht ins Ergebnis, Teilpunkte ungerundet (79,5 % bleibt unter 80), Antwort ändern/Wiederholungsversuch ohne doppelte Schwächen, Merken von Nomen nimmt die Kurskarte (K-VO-1), „Nochmal“ beim Extra-Üben zählt nicht doppelt, ownEnrich nur bei passender Zeile, let's = let us, Eingaben als Daten, Hörverstehen offline mit Selbstbewertung, „Meine Schwächen“ ohne nicht gewertete Fehler, Löschen leert den Verlauf, Kopien altern nach Kopierzeit.
+- E-1202-10: `learn` beginnt bei offenen Lernschritten mit dem Schritt (Opi übersprang sie nach dem Wörterlernen, K-LP-1).
+- E-1202-12: `pruefen` verlangt jede Einstellung, jeden App-Schalter und jeden Umschalter im Funktionsverzeichnis.

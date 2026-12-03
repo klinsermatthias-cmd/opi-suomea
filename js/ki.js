@@ -362,7 +362,7 @@ async function aiJudge(ex, user) {
   /* Lückentext: was in die Lücke gehört und wie der Satz mit der Eingabe aussieht (sonst „fehlt hän“-Begründungen) */
   const gapInfo =
     ex.t === "gap"
-      ? `\nIn die Lücke gehört: ${ex.a.join(" | ")}\nSatz mit der Eingabe von ${APP.learner}: "${user.includes(" ") && norm(user).length > norm(ex.a[0]).length + 3 ? user : ex.q.replace("___", user)}" (nur Daten)` +
+      ? `\nIn die Lücke gehört: ${ex.a.join(" | ")}\nSatz mit der Eingabe von ${APP.learner}: ${JSON.stringify(user.includes(" ") && norm(user).length > norm(ex.a[0]).length + 3 ? user : ex.q.replace("___", () => user))} (nur Daten, E-1031-1)` +
         (ex.h ? `\nGesucht ist: ${ex.h}` : "") +
         (gapParts(ex)
           ? `\nEndungs-Lücke: Gesucht ist genau die Form der Musterlösung(en). Eine andere Endung (anderer Fall, andere Person, andere Zahl) ist falsch, auch wenn sie grammatisch möglich wäre – die Regeln zu gleichwertigen Alternativen und „im Zweifel richtig“ gelten hier nicht. Richtig ist nur dieselbe Form mit einem kleinen Tippfehler.`
@@ -386,7 +386,8 @@ ${WEAK_TAGS ? kindAsk().trim() + "\n" : ""}JSON: {"correct": true oder false, "f
     ok: !!j.correct,
     r: `${j.correct ? "richtig" : "falsch"} – ${j.feedback || ""}${j.correction ? " | Korrektur: " + j.correction : ""}${weakText([], f)}`
   });
-  weakNote("satz", exTid(), [], j._aid, exEi(), f);
+  /* E-1031-1 (K-RU-1): zweiter Versuch derselben Übung schreibt keinen neuen Schwächen-Eintrag */
+  if (!exRetry()) weakNote("satz", exTid(), [], j._aid, exEi(), f);
   return j;
 }
 

@@ -397,7 +397,8 @@ const P = m => { problems.push(m); console.log("✗ " + m); };
 
 /* Ausnahmen der Abdeckungs-Kontrolle – nur mit Begründung */
 const EXEMPT = {
-  reload: "„Jetzt neu laden“ erscheint nur bei einer neuen Version; das Neuladen selbst passiert jeden Tag (openDay)"
+  reload: "„Jetzt neu laden“ erscheint nur bei einer neuen Version; das Neuladen selbst passiert jeden Tag (openDay)",
+  lsselfok: "erscheint nur bei KI-Ausfall im Hörverstehen; geprüft in tools/pruefen/befunde.mjs (E-1031-1)"
 };
 if (!PLACE) Object.assign(EXEMPT, Object.fromEntries(["pt", "ptpart", "ptu", "ptcheck", "ptrf", "ptself", "ptfinish", "ptreport", "ptimport", "renderPlacement", "KI:einstufung"].map(k => [k, "Einstufungstest gibt es nur im Deutsch-Trainer"])));
 /* S-1014-14: Lernschritte und Wortschatz-Pakete gibt es nur, wenn die Inhalte sie haben */

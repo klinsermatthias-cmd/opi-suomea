@@ -495,16 +495,34 @@ function storeWarn() {
     ? `Gerätespeicher fast voll: ${fmtMio(n)} Mio. Zeichen belegt (Grenze etwa 5 Mio.). Wird er voll, entfernt die App zuerst die Sicherheitskopien.`
     : "";
 }
+/* E-1031-1: Zeitpunkte der Sicherheitskopien {"-vor-sync": ms, …} in einem eigenen kleinen Schlüssel (kein „-vor-“,
+   damit ihn weder pruneCopies noch freeRoom für eine Kopie halten); fehlt ein Eintrag, gilt „updated“ der Kopie */
+const COPY_TIMES = "-kopien-zeit";
+function copyTimes() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY + COPY_TIMES));
+    return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+  } catch (e) {
+    return {};
+  }
+}
 /* Sicherheitskopie (z. B. "-vor-sync"); darf nie einen Fehler auslösen */
 /* true = Kopie gespeichert (S-1012-126: Aufrufer, die ein Rückgängig versprechen, prüfen das) */
 function safeCopy(name, obj) {
   try {
     localStorage.setItem(KEY + name, JSON.stringify(obj));
-    return true;
   } catch (e) {
     appErrLog("Sicherheitskopie " + name, e);
     return false;
   }
+  /* E-1031-1 (K-DA-8): Zeitpunkt der Kopie merken – die Kopie selbst bleibt unverändert einspielbar */
+  if (String(name).startsWith("-vor-"))
+    try {
+      const t = copyTimes();
+      t[name] = Date.now();
+      localStorage.setItem(KEY + COPY_TIMES, JSON.stringify(t));
+    } catch (e) {}
+  return true;
 }
 /* D-1014-81: Sicherheitskopien im Gerätespeicher klein halten (Simulation: nach einem Jahr ~1 MB nur Kopien). Von den
    allgemeinen Kopien („-vor-sync“, „-vor-import“, „-vor-wiederherstellung“ …) bleibt die neueste immer, ältere nur
@@ -516,17 +534,27 @@ function pruneCopies(now = Date.now()) {
     const old = t => !(t > now - COPY_DAYS * DAY),
       pre = KEY + "-vor-",
       keys = Object.keys(localStorage),
+      at = copyTimes(),
       gen = keys
         .filter(k => k.startsWith(pre) && !/-vor-(loeschen|reset|reset-info)$/.test(k))
         .map(k => {
-          let t = 0;
-          try {
-            t = JSON.parse(localStorage.getItem(k)).updated || 0;
-          } catch (e) {}
+          /* E-1031-1 (K-DA-8): Alter = Zeitpunkt der Kopie; nur ohne Angabe (ältere Kopien) „updated“ des Stands */
+          let t = at[k.slice(KEY.length)] || 0;
+          if (!t)
+            try {
+              t = JSON.parse(localStorage.getItem(k)).updated || 0;
+            } catch (e) {}
           return { k, t };
         })
         .sort((a, b) => b.t - a.t);
     gen.slice(1).forEach(c => old(c.t) && localStorage.removeItem(c.k));
+    /* Zeitpunkte entfernter Kopien vergessen */
+    const live = Object.keys(at).filter(n => localStorage.getItem(KEY + n) !== null);
+    if (live.length !== Object.keys(at).length) {
+      if (live.length)
+        localStorage.setItem(KEY + COPY_TIMES, JSON.stringify(Object.fromEntries(live.map(n => [n, at[n]]))));
+      else localStorage.removeItem(KEY + COPY_TIMES);
+    }
     keys
       .filter(k => k.startsWith(KEY + "-defekt-") && old(+k.slice((KEY + "-defekt-").length)))
       .forEach(k => localStorage.removeItem(k));
@@ -1213,7 +1241,8 @@ function applyWipe(M, L, R) {
     "unlearned",
     "exFlags",
     "checkLog",
-    "mixLog"
+    "mixLog",
+    "history" /* E-1031-1 (K-DA-1): Verlauf der Analysen, sonst kommt er per Abgleich zurück */
   ].forEach(k => (M[k] = (M[k] || []).filter(x => !old(x.d))));
   M.own = Object.fromEntries(Object.entries(M.own || {}).filter(([n, w]) => !old(w.u) || (src.own && src.own[n])));
   M.exLog = Object.fromEntries(Object.entries(M.exLog || {}).filter(([, l]) => !old(l.s)));

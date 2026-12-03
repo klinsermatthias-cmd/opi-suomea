@@ -424,6 +424,9 @@ function stepFinish(se, score) {
    Lese-/Schreib-/Dialogart nur eine Variante – der Reihe nach über die Runden des Themas (auf allen Geräten gleich).
    Wiederholung und Extra-Üben: ROUND_N aus Lektion + geprüften KI-Übungen. */
 function startSession(id, mode) {
+  /* E-1202-10 (K-LP-1): Hat das neue Thema noch offene Lernschritte, beginnt „Übungen“ mit dem nächsten Schritt –
+     sonst übersprang z. B. „Weiter zu den Übungen“ nach dem Wörterlernen alle Schritte */
+  if (mode === "learn" && stepNow(id) >= 0 && stepNow(id) < (topicSteps(T(id)) || []).length) return startStep(id);
   const t = T(id),
     all = mode === "learn" || mode === "unlock";
   /* Gesperrte Themen nie lernen (E-1008-1) – sonst würden ihre Unterthemen frei, obwohl das Thema selbst gesperrt bleibt */
@@ -514,6 +517,19 @@ function srcOf(a, j) {
   const v = a.idxs[j];
   return a.gsrc ? a.gsrc[v] || { tid: a.id, ei: -1 } : { tid: a.id, ei: v };
 }
+/* a.rt je Position: 0 = erster Versuch, 1 = Wiederholung derselben Übung, 2 = Ersatzübung im Lernschritt (E-1031-1:
+   zählt wie ein Wiederholungsversuch nicht ins Rundenergebnis, sonst wie ein erster Versuch) */
+const isRetryAt = (a, j) => !!(a && a.rt && a.rt[j] === 1);
+const isSwapAt = (a, j) => !!(a && a.rt && a.rt[j] === 2);
+/* Ersatzübung zurücknehmen (Antwort ändern, Selbst als richtig): Zähler und angehängte Übung (S-1014-10, E-1031-1) */
+function swapUndo(a, alt) {
+  if (!a || alt < 0) return;
+  a.swaps = Math.max(0, (a.swaps || 0) - 1);
+  if (a.gen && alt === a.gen.length - 1) {
+    a.gen.pop();
+    if (a.gsrc) a.gsrc.pop();
+  }
+}
 function activeTitle(a) {
   return a.title || (T(a.id) || {}).title || "Übung";
 }
@@ -569,7 +585,7 @@ function renderEx() {
   se.locked = false;
   se.hint = null;
   se.inVals = null;
-  const isRetry = !!(S.active && S.active.rt && S.active.rt[se.idx]);
+  const isRetry = isRetryAt(S.active, se.idx);
   let h = `<div class="smode">${esc(roundLabel(se))}</div><div class="sbar"><div class="prog"><i style="width:${(se.idx / se.items.length) * 100}%"></i></div><small>${se.idx + 1}/${se.items.length}</small>${prevOk(se) ? '<button class="xbtn" data-act="prevex" title="Zur vorigen Übung – Antwort ändern">← Vorige</button>' : ""}<button class="xbtn" data-act="abort">Pause</button></div><div class="card">${isRetry ? '<span class="badge" style="margin-bottom:8px;display:inline-block">Nochmal üben</span> ' : ""}${ex.gid ? genBadge(ex.gid) : ""}`;
   h += FMT[ex.t].render(ex, se);
   h += `<div id="peek">${peekHTML(se)}</div><div id="fb"></div><div id="askex"><p class="aiflagp"><a href="#" class="aiflag" data-act="askex">❓ Frag ${APP.teacher}</a></p></div>${unlearnedLink(se)}${exFlagLinkFor(se)}</div>`;
@@ -586,7 +602,7 @@ function renderEx() {
 function peekAllowed(se) {
   const a = S.active;
   if (!se || se.kind !== "topic" || !a || a.id !== se.id || !T(se.id)) return false;
-  if (a.rt && a.rt[se.idx]) return false;
+  if (isRetryAt(a, se.idx)) return false;
   return se.mode === "step" || (se.mode === "learn" && (S.topics[se.id] || {}).status !== "learning");
 }
 const peekOn = se => !!(se && S.active && S.active.id === se.id && S.active.pk === se.idx);
@@ -725,8 +741,10 @@ function selfTypoAccept(silent) {
       a.rt.splice(u.pos, 1);
       se.items.splice(u.pos, 1);
     }
+    /* E-1031-1 (K-RU-4): angehängte Ersatzübung ganz zurücknehmen wie in revertRec */
+    swapUndo(a, u.swap);
     const rv = se.rev && se.rev.si === u.si ? se.rev : null;
-    if (rv) rv.pos = -1;
+    if (rv) rv.pos = rv.swap = -1;
     if (u.src.ei >= 0) {
       const dt = exDoneToday(),
         dk = u.src.tid + ":" + u.src.ei;
@@ -897,7 +915,7 @@ function record(ex, user, res) {
     exp = expectedText(ex),
     fix = res.correction && norm(res.correction) !== norm(exp) ? String(res.correction) : "";
   const a = S.active && S.active.id === se.id ? S.active : null,
-    retry = !!(a && a.rt && a.rt[se.idx]);
+    retry = isRetryAt(a, se.idx);
   const src = a ? srcOf(a, se.idx) : { tid: se.id, ei: -1 },
     /* S-1014-54: nachgeschaut – zählt wie ein Fehlversuch, ohne Fehlerliste und Statistik */
     peek = !retry && peekOn(se);
@@ -911,8 +929,10 @@ function record(ex, user, res) {
     fix,
     correct: peek ? false : res.correct,
     /* D-1025-18: Teilpunkte – Anteil richtiger Felder (Tabelle, Lückentext, Zuordnen, Dialog, Lesetext); gelöst bleibt nur ganz richtig */
-    ...(!peek && !res.correct && res.pt > 0 ? { pt: Math.round(res.pt * 100) / 100 } : {}),
-    retry,
+    /* E-1031-1: ungerundet speichern – gerundete Teilpunkte konnten das Ergebnis über 80 % heben */
+    ...(!peek && !res.correct && res.pt > 0 ? { pt: res.pt } : {}),
+    /* E-1031-1: Ersatzübung im Lernschritt zählt wie ein Wiederholungsversuch nicht ins Rundenergebnis */
+    retry: retry || isSwapAt(a, se.idx),
     hint: se.hint || null,
     tid: src.tid,
     ei: src.ei,
@@ -931,7 +951,8 @@ function record(ex, user, res) {
           aid: !!res.aid,
           logPrev: null,
           errD: 0,
-          pos: -1
+          pos: -1,
+          swap: -1
         };
   if (!retry && !res.dunno && !peek) exStatAdd(ex.t, !!res.correct, !!res.aid);
   const rv = se.rev;
@@ -991,11 +1012,12 @@ function record(ex, user, res) {
       if (alt >= 0) {
         /* S-1014-10: im Lernschritt nach dem zweiten Fehlversuch eine andere Übung desselben Schritts */
         a.idxs.splice(pos, 0, alt);
-        a.rt.splice(pos, 0, 0);
+        a.rt.splice(pos, 0, 2);
         se.items.splice(pos, 0, a.gen[alt]);
         a.swaps = (a.swaps || 0) + 1;
         res.swapped = true;
         rv.swap = alt;
+        if (se.lastRec) se.lastRec.swap = alt;
       } else {
         a.idxs.splice(pos, 0, exi);
         a.rt.splice(pos, 0, 1);
@@ -1154,6 +1176,7 @@ function revStart(se, a, src, ex, user, res, peek) {
     logK,
     logPrev: lp ? { ...lp } : null,
     tid: src.tid,
+    ei: src.ei,
     chk: c ? [...c] : null,
     gen: null,
     errD: 0,
@@ -1200,16 +1223,13 @@ function revertRec(rv) {
       a.rt.splice(rv.pos, 1);
       se.items.splice(rv.pos, 1);
     }
-    if (rv.swap >= 0) {
-      a.swaps = Math.max(0, (a.swaps || 0) - 1);
-      if (a.gen && rv.swap === a.gen.length - 1) {
-        a.gen.pop();
-        if (a.gsrc) a.gsrc.pop();
-      }
-    }
+    swapUndo(a, rv.swap);
     if (rv.pk === undefined) delete a.pk;
     else a.pk = rv.pk;
   }
+  /* E-1031-1 (K-RU-1): Schwächen-Einträge der zurückgenommenen KI-Prüfung (gleiche Übung, ab Beginn der Prüfung) */
+  if (Array.isArray(S.weak))
+    S.weak = S.weak.filter(x => !(x.d >= rv.t0 && x.tid === rv.tid && (x.ei >= 0 ? x.ei : -1) === rv.ei));
   /* Ausrutscher dieser Antwort (Sonderzeichen, „Nur vertippt“, Selbstwertung) zählen nicht mehr */
   if (Array.isArray(S.slips)) S.slips = S.slips.filter(x => x.k === "edit" || x.d < rv.t0);
   se.results.length = rv.ri;
@@ -1337,12 +1357,15 @@ function finishTopic() {
     first = se.results.filter(r => !r.retry),
     res = first.filter(r => !unlearnedOn(r.tid, r.ei)),
     skipped = first.length - res.length,
-    ok = Math.round(res.reduce((s, r) => s + (r.correct ? 1 : r.pt || 0), 0) * 10) / 10,
-    score = res.length ? ok / res.length : skipped ? 0 : 1;
+    /* E-1031-1: Ergebnis aus der ungerundeten Summe, gerundet wird nur die Anzeige (abgerundet: 79,5 % zeigt nie 80 %) */
+    sum = res.reduce((s, r) => s + (r.correct ? 1 : r.pt || 0), 0),
+    ok = Math.round(sum * 100) / 100,
+    score = res.length ? sum / res.length : skipped ? 0 : 1,
+    pct = Math.floor(score * 100 + 1e-9);
   se.score = score;
   const retries = se.results.length - first.length;
   const wrong = res.filter(r => !r.correct);
-  let h = `<div class="card center"><div class="label">${esc(se.title || t.title)}</div><div class="ring" style="--p:${Math.round(score * 100)}"><span>${Math.round(score * 100)}%</span></div><p>${String(ok).replace(".", ",")} von ${res.length} beim ersten Versuch richtig${res.some(r => r.pt) ? " (mit Teilpunkten)" : ""}</p>${skipped ? `<p class="muted">${skipped === 1 ? "1 Übung" : skipped + " Übungen"} als „Noch nicht gelernt“ gemeldet – zählt nicht</p>` : ""}${retries ? `<p class="muted">${retries}× nochmal geübt${S.active && S.active.swaps ? "" : " – am Ende hattest du alles richtig ✓"}</p>` : ""}</div>`;
+  let h = `<div class="card center"><div class="label">${esc(se.title || t.title)}</div><div class="ring" style="--p:${pct}"><span>${pct}%</span></div><p>${String(ok).replace(".", ",")} von ${res.length} beim ersten Versuch richtig${res.some(r => r.pt) ? " (mit Teilpunkten)" : ""}</p>${skipped ? `<p class="muted">${skipped === 1 ? "1 Übung" : skipped + " Übungen"} als „Noch nicht gelernt“ gemeldet – zählt nicht</p>` : ""}${retries ? `<p class="muted">${retries}× nochmal geübt${S.active && S.active.swaps ? "" : " – am Ende hattest du alles richtig ✓"}</p>` : ""}</div>`;
   const helped = res.filter(r => r.hint && r.correct);
   if (helped.length)
     h += `<div class="card"><h3 style="margin-top:0">Mit Vokabelhilfe gelöst</h3><p class="muted">Die Grammatik hast du selbst gebildet – diese Wörter kommen in deinen Vokabeln (${APP.base.name} → ${APP.target.name}) früher wieder:</p>${helped.map(r => `<div class="err"><div>${esc(r.q)}</div><div class="u">💡 ${esc(r.hint.join(", "))}</div></div>`).join("")}</div>`;

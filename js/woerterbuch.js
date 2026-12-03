@@ -33,8 +33,12 @@ function buildDict() {
     })
   );
   // Einzelwörter aus Wortkarten mit Artikel/Plural (Deutsch: „das Ei, die Eier“ → „Ei“, „Eier“; S-1012-102)
+  /* E-1031-1 (K-VO-1): card = die Kurskarte – „＋ Merken“ von „Markt“ übernimmt „der Markt, die Märkte“ statt eines
+     eigenen Worts ohne Artikel (base bleibt leer, die Anzeige nennt die Karte schon in note) */
   if (SP.vocabForms)
-    TOPICS.forEach(t => t.v.forEach(([fi, de]) => SP.vocabForms(fi).forEach(([f, note]) => add(f, { de, note }))));
+    TOPICS.forEach(t =>
+      t.v.forEach(([fi, de]) => SP.vocabForms(fi).forEach(([f, note]) => add(f, { de, note, card: fi })))
+    );
   // Verbformen einer Vokabel (E-1013-4, D-1020-29): aus Formzeilen „Präsens: ich fahre · du fährst …“ und Stammformen
   // „fährt · fuhr · ist gefahren“ – „ich habe vereinbart“ → „vereinbart“, „er rief an“ → „rief“
   const AUX = new Set([
@@ -221,7 +225,7 @@ JSON: {"de":"${APP.base.adj}e Bedeutung, max. 6 Wörter","base":"Grundform (Wör
    eigenes Wort in den Vokabeltrainer übernehmen (Grundform, wie geschrieben; bf = Grundform mit Großschreibung) */
 let GLOSS_MERK = null;
 function glossMerkHTML(w, g) {
-  const fi = g.bf || (g.base && g.base !== gkey(w) ? g.base : String(w).trim());
+  const fi = g.card || g.bf || (g.base && g.base !== gkey(w) ? g.base : String(w).trim());
   /* D-1020-48: Wort aus der Wortliste eines Themas ohne eigene Wortkarten → diese Karte (mit Formen) übernehmen */
   const t = fi && ownInCourse(fi);
   if (t && !topicWords(t)) {

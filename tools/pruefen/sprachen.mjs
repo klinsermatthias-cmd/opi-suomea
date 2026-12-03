@@ -82,6 +82,21 @@ export default async function sprachen(P) {
       if (/Groß-\/Kleinschreibung zählt/.test(JUDGE_RULES(false, baseAnswer({ t: "tr", dir: "fi" })))) E.push("KI-Regel zur Großschreibung auch bei englischer Antwort");
       const it = { t: "Ich habe ___. ___ ist nett.", s: ["Hunger", "Sie"] };
       if (gapOk(it, 0, "hunger") || !gapOk(it, 0, "Hunger") || !gapOk(it, 1, "sie")) E.push("Einstufungstest: Groß-/Kleinschreibung");
+      /* E-1031-1: „let's“ = „let us“ (nicht „let is“) */
+      if (!localCheck("Let us go", ["Let's go."], false, null, true).correct || !localCheck("Let's go", ["Let us go."], false, null, true).correct || localCheck("Let is go", ["Let's go."], false, null, true).correct) E.push("englische Kurzform „let's“");
+      /* E-1031-1 (K-VO-1): „＋ Merken“ eines angetippten Nomens („Zzmarkt“) übernimmt die Kurskarte mit Artikel, kein eigenes Wort */
+      { const F = (APP.features = APP.features || {}), keepF = F.noTopicWords, t0 = TOPICS[0], own0 = JSON.stringify(S.own || {});
+        F.noTopicWords = true; t0.v.push(["der Zzmarkt, die Zzmärkte", "zz market"]); DICT = null;
+        const id = t0.id + "-" + (t0.v.length - 1);
+        try {
+          ["Zzmarkt", "Zzmärkte"].forEach(w => {
+            GLOSS_MERK = null; const h = glossMerkHTML(w, glossLocal(w)), m = GLOSS_MERK;
+            if (!/glossmerk/.test(h) || !m || m.card !== id) E.push("K-VO-1: Merken von „" + w + "“ nimmt nicht die Kurskarte (" + JSON.stringify(m) + ")");
+          });
+          glossMerk(null);
+          if (!S.cards[id] || !S.cards[id + "-r"] || JSON.stringify(S.own || {}) !== own0) E.push("K-VO-1: Kurskarte nicht angelegt bzw. eigenes Wort angelegt");
+        } finally { delete S.cards[id]; delete S.cards[id + "-r"]; t0.v.pop(); F.noTopicWords = keepF; DICT = null; }
+      }
       return E;
     });
     if (!r.length && !g.errs.length) ok("Deutsch als Lernsprache: Umlaute, ß, Groß-/Kleinschreibung, Einstufungstest (E-1008-9)");

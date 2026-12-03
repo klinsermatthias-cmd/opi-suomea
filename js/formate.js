@@ -363,6 +363,11 @@ function exEi() {
   const se = SESSION;
   return se && S.active && S.active.id === se.id ? srcOf(S.active, se.idx).ei : -1;
 }
+/* E-1031-1 (K-RU-1): zweiter Versuch derselben Übung in der Runde – schreibt keinen neuen Schwächen-Eintrag */
+function exRetry() {
+  const se = SESSION;
+  return !!se && !!S.active && S.active.id === se.id && isRetryAt(S.active, se.idx);
+}
 async function schJudge(ex, user) {
   const p = `Thema: ${topicTitleNow() || ""}
 Aufgabentyp: Schreibaufgabe (freier Text auf ${APP.target.name})
@@ -385,7 +390,7 @@ JSON: {"correct": true oder false, "feedback": "1–3 kurze Sätze auf ${APP.exp
     ok: !!j.correct,
     r: `${j.correct ? "richtig" : "falsch"} – ${j.feedback || ""}${j.correction ? " | Korrektur: " + j.correction : ""}${weakText(g, f)}`
   });
-  weakNote("schreibaufgabe", exTid(), g, j._aid, exEi(), f, !!j.correct);
+  if (!exRetry()) weakNote("schreibaufgabe", exTid(), g, j._aid, exEi(), f, !!j.correct);
   return j;
 }
 
@@ -442,7 +447,8 @@ async function dlgJudge(ex, lines) {
       const g = tabGap(row[1]);
       if (!g) return `${row[0]}: ${row[1]}`;
       const l = lines.find(x => x.row === row);
-      return `${row[0]} (${APP.learner}${row[2] ? ", Aufgabe: " + row[2] : ""}): ${l ? `„${l.user}“ [ZEILE ${l.n}]` : g[0]}`;
+      /* E-1031-1: Eingabe als Daten (D-1025-17) – als JSON-Text wie in den übrigen KI-Aufträgen */
+      return `${row[0]} (${APP.learner}${row[2] ? ", Aufgabe: " + row[2] : ""}): ${l ? `${JSON.stringify(l.user)} [ZEILE ${l.n}]` : g[0]}`;
     })
     .join("\n");
   const p = `Thema: ${topicTitleNow() || ""}
@@ -468,15 +474,16 @@ JSON: {"lines": [{"n": Zeilennummer, "correct": true oder false, "correction": "
     ok: lines.every(l => okN.has(l.n)),
     r: `${j.feedback || ""} | ${(j.lines || []).map(x => `${x.n}: ${x.correct ? "richtig" : "falsch – " + (x.correction || "")}`).join("; ")}${weakText(g, f)}`
   });
-  weakNote(
-    "dialog",
-    exTid(),
-    g,
-    j._aid,
-    exEi(),
-    f,
-    lines.every(l => okN.has(l.n))
-  );
+  if (!exRetry())
+    weakNote(
+      "dialog",
+      exTid(),
+      g,
+      j._aid,
+      exEi(),
+      f,
+      lines.every(l => okN.has(l.n))
+    );
   return j;
 }
 async function dlgCheck(se, ex) {
