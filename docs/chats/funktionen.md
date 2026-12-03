@@ -28,18 +28,19 @@ Stand: 2.12.2026 (Generation 4; seit 31.10. wieder **Hauptchat**: Engine beider 
 - HTML-Überblick für Matthias (Deutsch-Trainer, mit Notizfeld; Notizen per `ArtifactData` `list` Sammlung `notizen` lesen, Antwort ins Feld `antwort`, Status `erledigt`): https://claude.ai/artifact/Ma5t9dHLH8BztZHs9y81KC
 
 ## Offene Codes (warten auf Matthias)
-- E-1031-1 Fehlerpaket (Teilpunkte-Rundung, Ersatzübung zählt, revertRec/S.weak, ownEnrich, practiceRate lapseDay, selfTypoAccept, let's, Eingaben als Daten, Hörmodus offline, Meine Schwächen x.m, pruneCopies, applyWipe history) · E-1031-2 schneller Offline-Modus · E-1031-3 Lernzahlen aus öffentlichen Dateien · E-1031-4 CLAUDE.md/Startdateien auf getrennte Chats.
-- E-1202-3 Schwächen genauer · E-1202-4 App-KI-Übungen im DT aus · E-1202-5 Langzeit-Verlauf · E-1202-6 Pronomen früher (DT-Inhalte) · E-1202-7 mehr lange Lesetexte (DT-Inhalte).
-- Älter: E-1013-3 IndexedDB (Speicher reicht ~24 Monate, auf Ideenliste lassen), E-1013-5 Schreibfehler getrennt (F-1010-10), E-1008-40 / KI-Test E-1008-42 (Bericht Phase B nie ausgewertet), D-1025-7 Auroras Bericht.
-- Offene Konflikte aus dem Funktionsverzeichnis: Liste im Index `docs/funktionen.md`.
+- Erledigt 2./3.12.: E-1202-1, -2, -8, -9, -10, -12, E-1031-1.
+- Engine: E-1031-2 schneller Offline-Modus · E-1202-3 Schwächen genauer (K-RU-1 Rest, K-KI-5) · E-1202-4 App-KI-Übungen im DT aus · E-1202-5 Langzeit-Verlauf · E-1202-11 Zeitmodell in der Simulation (K-TE-17) · E-1203-1 KI-Ausweiche robuster (K-KI-1/-2/-3) · E-1203-2 Abgleich-Lücken (K-VO-3, K-VO-4, K-DA-2) · E-1203-3 Runden-Feinheiten (K-TE-4, K-TE-7, K-RU-2) · E-1203-4 Workflow-Abweichung stoppt die Engine-Übernahme (K-DA-3).
+- Inhalte DT: E-1202-6 Pronomen früher · E-1202-7 mehr lange Lesetexte. Verwaltung: E-1031-3 Lernzahlen aus öffentlichen Dateien · E-1031-4 CLAUDE.md auf getrennte Chats.
+- Älter: E-1013-3 IndexedDB (Empfehlung: Ideenliste), E-1013-5 Schreibfehler getrennt (F-1010-10), E-1008-40 Ausweichmodell / KI-Test E-1008-42 (Bericht Phase B nie ausgewertet), S-1012-130 schwächere Phasen; D-1025-7 wartet auf Auroras Bericht.
+- Offene Konflikte: Index `docs/funktionen.md` (3.12.: 0 hoch, 13 mittel, 49 niedrig).
 
 ## Letzter Code
-**E-1202-9** (2.12.2026). Nächster Code am selben Tag E-1202-10, sonst `E-<MMTT>-1`.
+**E-1203-4** (3.12.2026). Nächster Code am selben Tag E-1203-5, sonst `E-<MMTT>-1`.
 
 ## Routinen (claude.ai)
 - `trig_01NChVTCCFQF9114Ne3DYSK2` wöchentlich So 18:41 Wien: Wochenbericht (in diesen Chat).
 - `trig_01QiB344yM72FseB5okxUT5q` 30.3.2027: OpenRouter-Schlüssel erneuern.
-- `trig_017egwKCE1f16VFA7RKui3rX` stündlicher Wecker (Matthias 2.12.), nach Abschluss der E-1202-Arbeiten abschalten.
+- `trig_017egwKCE1f16VFA7RKui3rX` stündlicher Wecker (Matthias 2.12.), seit 3.12. aus; bei Bedarf wieder einschalten.
 - Fremde Routinen (Bewerbungen, Jobsuche) nie anfassen.
 
 ## KI-Anbieter
