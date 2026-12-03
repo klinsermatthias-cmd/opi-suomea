@@ -29,7 +29,7 @@ function renderSetup() {
   h += `</div><div class="card"><div class="label">2 · ${esc(APP.teacherRole || "KI-Lehrkraft")} ${APP.teacher}</div>
   <select id="aiprov" class="inp" style="margin-bottom:8px"><option value="gemini" ${a.provider !== "openai" && a.provider !== "none" ? "selected" : ""}>Google Gemini (kostenlos)</option><option value="openai" ${a.provider === "openai" ? "selected" : ""}>Anderer Anbieter (OpenAI-kompatibel, z. B. Groq)</option><option value="none" ${a.provider === "none" ? "selected" : ""}>Ohne KI</option></select>
   <input id="aikey" class="inp" type="password" placeholder="API-Schlüssel (von aistudio.google.com)" value="${esc(a.key || "")}" autocapitalize="off" autocorrect="off" spellcheck="false" style="margin-bottom:8px">
-  <details><summary class="muted">Erweitert</summary><input id="aimodel" class="inp" placeholder="Modell (leer = automatisch)" value="${esc(a.model || "")}" autocapitalize="off" style="margin:8px 0"><input id="aibase" class="inp" placeholder="Basis-URL (nur anderer Anbieter)" value="${esc(a.baseUrl || "")}" autocapitalize="off"></details>
+  <details><summary class="muted">Erweitert</summary><input id="aimodel" class="inp" placeholder="Modell (leer = automatisch)" value="${esc(a.model || "")}" autocapitalize="off" style="margin:8px 0"><input id="aibase" class="inp" placeholder="Basis-URL (nur anderer Anbieter)" value="${esc(a.baseUrl || "")}" autocapitalize="off"><input id="aifb" class="inp" placeholder="Ausweich-Modelle, mit Komma getrennt (nur anderer Anbieter)" value="${esc(a.fallback || "")}" autocapitalize="off" style="margin-top:8px"></details>
   <div class="btnrow"><button class="btn" data-act="aisave">Speichern & testen</button></div><div id="aimsg"></div></div>
   <div class="btnrow"><button class="btn" data-act="setupdone">${CFG.setupDone ? "Fertig" : "Los geht’s"}</button></div>
 `;
@@ -90,7 +90,8 @@ async function aiSave() {
     provider: $("#aiprov").value,
     key: $("#aikey").value.trim(),
     model: $("#aimodel").value.trim(),
-    baseUrl: $("#aibase").value.trim()
+    baseUrl: $("#aibase").value.trim(),
+    fallback: (($("#aifb") || {}).value || "").trim()
   };
   saveCfg();
   const m = $("#aimsg");
@@ -196,9 +197,11 @@ function renderToday() {
     /* großer Rückstand (mehr fällig als das Tageslimit): erst abbauen, dann neue Themen (E-1007-59); mit
        grammarFirst blockieren Vokabeln nie ein Grammatikthema (D-1014-44) */
     backlog =
-      !(APP.features && APP.features.grammarFirst) &&
-      (S.settings.maxReviews ?? 150) > 0 &&
-      dueCards().length > (S.settings.maxReviews ?? 150),
+      (!(APP.features && APP.features.grammarFirst) &&
+        (S.settings.maxReviews ?? 150) > 0 &&
+        dueCards().length > (S.settings.maxReviews ?? 150)) ||
+      /* E-1202-11 (K-TE-17): auch ein Themen-Rückstand pausiert neue Themen (in beiden Apps) */
+      topicBacklog(dueAll),
     capped = S.daily.newTopics >= S.settings.newTopicsPerDay || backlog;
   const dc = dueToday().length,
     nc = newCardsAvail().length,

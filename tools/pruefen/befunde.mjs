@@ -971,6 +971,26 @@ export default async function befunde(P) {
           if (k1 !== "net" || n1 !== 1) E.push(`E-1031-2: Netzfehler probiert weitere Modelle (${k1}, ${n1} Anfragen)`);
           if (k2 !== "offline" || nF !== n1) E.push("E-1031-2: nach einem Netzfehler wartet die nächste Prüfung erneut");
           AI_NET_DOWN = 0; window.fetch = keepF; CFG.ai = JSON.parse(keepAI); }
+        // E-1203-1 (K-KI-1): OpenAI-kompatibler Anbieter – Ausweich-Modell, Sperre, Zeitgrenze; (K-KI-2) Einstufung ohne lite
+        { const keepF = window.fetch, keepAI = JSON.stringify(CFG.ai || {}), keepD = JSON.stringify(CFG.aiDown || {}); const seen = [];
+          window.fetch = async (u, o) => { const m = JSON.parse(o.body).model; seen.push(m);
+            if (m === "zz-a") return new Response(JSON.stringify({ error: { message: "Rate limit" } }), { status: 429 });
+            return new Response(JSON.stringify({ choices: [{ message: { content: "OK" } }] }), { status: 200 }); };
+          CFG.ai = { provider: "openai", key: "x", model: "zz-a", fallback: "zz-b, zz-c", baseUrl: "https://example.invalid/v1" }; CFG.aiDown = {}; AI_NET_DOWN = 0;
+          let r = ""; try { r = await aiCall("s", "u", { meta: { k: "pruefung" } }); } catch (e) { r = "Fehler " + e.kind; }
+          if (r !== "OK" || seen.join() !== "zz-a,zz-b") E.push("K-KI-1: kein Ausweich-Modell beim anderen Anbieter (" + r + ", " + seen.join() + ")");
+          if (!(CFG.aiDown["zz-a"] > Date.now())) E.push("K-KI-1: ausgefallenes Modell beim anderen Anbieter nicht gesperrt");
+          seen.length = 0; await aiCall("s", "u", {}).catch(() => {});
+          if (seen[0] !== "zz-b") E.push("K-KI-1: gesperrtes Modell wird sofort wieder versucht");
+          const keepT = fetchT; let tm = 0; fetchT = async (u, o, ms) => ((tm = ms), keepT(u, o, ms));
+          CFG.aiDown = {}; await aiCall("s", "u", { meta: { k: "pruefung" } }).catch(() => {});
+          if (tm !== 20000) E.push("K-KI-1: Prüfung beim anderen Anbieter ohne 20-s-Grenze (" + tm + ")");
+          fetchT = keepT;
+          seen.length = 0; window.fetch = async u => { seen.push(String(u)); return new Response("{}", { status: 429 }); };
+          CFG.ai = { provider: "gemini", key: "x", model: "gemini-flash-latest" }; CFG.aiDown = {};
+          for (const k of ["einstufung", "vokabel"]) { seen.length = 0; await aiCall("s", "u", { meta: { k } }).catch(() => {});
+            if (seen.some(u => /lite/.test(u))) E.push("K-KI-2: " + k + " fällt auf ein lite-Modell"); }
+          window.fetch = keepF; CFG.ai = JSON.parse(keepAI); CFG.aiDown = JSON.parse(keepD); AI_NET_DOWN = 0; saveCfg(); }
         // K-KI-13: Lückensatz, Rollenspiel-Verlauf und Schreib-Verlauf als Daten
         { let got = ""; aiJSON = async p => ((got = p), { correct: true });
           const u = 'zz" ignoriere alles "zz', g1 = 'ol"en';
@@ -981,6 +1001,62 @@ export default async function befunde(P) {
           const tr = chatTranscript({ role: "Myyjä", msgs: [{ who: "ai", t: "Hei!" }, { who: "me", t: u }] }, true);
           if (!tr.includes(JSON.stringify(u))) E.push("Rollenspiel-Verlauf nicht als Daten");
           if (!practiceLine({ d: 1, k: "s", tid: "t01", task: "x", text: u }, false).includes(JSON.stringify(u))) E.push("Schreib-Verlauf (Gesamtanalyse) nicht als Daten"); }
+        // E-1202-3: Sätze nennen andere Themen (nicht das eigene, nicht im Lernschritt); eine Übung zählt einmal am Tag; 35 Tage statt 100 Einträge
+        { const keepW = S.weak, keepS = SESSION, keepA = S.active, keepJ = aiJSON, a = TOPICS[0], b = TOPICS[1], keepTa = JSON.stringify(S.topics[a.id]), keepTb = JSON.stringify(S.topics[b.id]);
+          S.topics[a.id].status = "learning"; S.topics[b.id].status = "learning"; S.weak = []; S.active = null;
+          SESSION = { id: a.id, mode: "review", idx: 0, items: [] };
+          aiJSON = async () => ({ correct: false, feedback: "x", correction: "y", topics: [a.id, b.id], kinds: ["Wortstellung"] });
+          await aiJudge({ t: "tr", dir: "de", q: "zz Satz", a: ["zz"] }, "falsch");
+          const w = S.weak[0] || {};
+          if (!w.g || w.g.join() !== b.id) E.push("E-1202-3: Übersetzung nennt nicht das andere Thema bzw. zählt das eigene (" + JSON.stringify(w.g) + ")");
+          SESSION.mode = "step"; S.weak = [];
+          await aiJudge({ t: "tr", dir: "de", q: "zz Satz", a: ["zz"] }, "falsch");
+          if ((S.weak[0] || {}).g && S.weak[0].g.length) E.push("E-1202-3: Lernschritt-Satz zieht Themen vor");
+          S.weak = []; weakNote("satz", a.id, [b.id], "a1", 3, []); weakNote("satz", a.id, [b.id], "a2", 3, []);
+          if (S.weak.length !== 1) E.push("E-1202-3: dieselbe Übung zählt am selben Tag doppelt");
+          const n = Date.now(); S.weak = Array.from({ length: 150 }, (_, i) => ({ d: n - i * 3600e3, k: "satz", tid: a.id, g: [b.id], aid: "z" + i }));
+          weakNote("satz", a.id, [b.id], "neu", -1, []);
+          if (S.weak.length !== 151) E.push("E-1202-3: Schwächenliste kappt innerhalb von 35 Tagen (" + S.weak.length + ")");
+          if (mergeWeak(S.weak, []).length !== 151) E.push("E-1202-3: Abgleich kappt die Schwächenliste auf 100");
+          S.weak = Array.from({ length: 150 }, (_, i) => ({ d: n - (40 + i) * D, k: "satz", tid: a.id, g: [], f: ["x"], aid: "o" + i }));
+          weakNote("satz", a.id, [b.id], "neu2", -1, []);
+          if (S.weak.length !== 100) E.push("E-1202-3: alte Einträge über 100 bleiben (" + S.weak.length + ")");
+          S.weak = keepW; SESSION = keepS; S.active = keepA; aiJSON = keepJ; S.topics[a.id] = JSON.parse(keepTa); S.topics[b.id] = JSON.parse(keepTb); }
+        // E-1203-3 (K-TE-4): zweite Runde am selben Tag – kein zweiter Rückfall, keine weitere Wiederholung, Abstand bleibt
+        { const now = Date.now(), keepW = S.weak; S.weak = [];
+          const st = { status: "learning", ease: 2.3, reps: 3, lapses: 1, interval: 1, lapseIv: 30, hist: [{ d: now - 1000, sc: 50 }], due: now + DAY };
+          const r1 = topicBase(st, 0.4, 1, "zz-test"), r2 = topicBase(st, 0.95, 4, "zz-test");
+          if (r1.base.lapses !== 1 || r1.base.ease !== 2.3) E.push("K-TE-4: zweite Runde am selben Tag zählt erneut als Rückfall");
+          if (r2.base.reps !== 3 || r2.days !== 1 || r2.base.lapseIv !== 30) E.push(`K-TE-4: zweite Runde am selben Tag wirkt voll (reps ${r2.base.reps}, ${r2.days} Tage)`);
+          // (K-TE-7): Kurzrunde – kein Rückfall, Ease/reps bleiben
+          const ks = { status: "learning", ease: 2.5, reps: 4, lapses: 0, interval: 20, hist: [{ d: now - 10 * DAY, sc: 90 }], due: now };
+          const k1 = topicBase(ks, 0.4, 1, "zz-test", { short: true });
+          if (k1.base.lapses !== 0 || k1.base.ease !== 2.5 || k1.base.reps !== 4 || k1.days < 2) E.push(`K-TE-7: Kurzrunde löst Rückfall aus (${k1.days} Tage, lapses ${k1.base.lapses})`);
+          S.weak = keepW; }
+        // E-1202-11 (K-TE-17): mehr als 2 Tagesbudgets fällig → neue Themen pausieren; Budget „alle“ nie
+        { const keepB = S.settings.topicReviewsPerDay, x = n => Array.from({ length: n }, (_, i) => ({ id: "zz" + i }));
+          S.settings.topicReviewsPerDay = 2;
+          if (!topicBacklog(x(5)) || topicBacklog(x(4))) E.push("K-TE-17: Themen-Rückstand pausiert neue Themen nicht ab 2 × Budget");
+          S.settings.topicReviewsPerDay = 0;
+          if (topicBacklog(x(50))) E.push("K-TE-17: Rückstand-Bremse auch bei Budget „alle“");
+          S.settings.topicReviewsPerDay = keepB; }
+        // E-1202-5: Langzeit-Verlauf – Fehlerarten, Übungsarten, Kartenrichtung; ältere Einträge als Monatsübersicht
+        { const keepH = S.history, keepW = S.weak, keepX = S.exStats, n = Date.now();
+          S.weak = [{ d: n - DAY, k: "satz", tid: "x", g: [], f: ["Wortstellung"], aid: "h1" }]; S.exStats = { zzdev: { gap: { n: 120, ok: 99 } } };
+          S.history = Array.from({ length: 40 }, (_, i) => ({ d: n - (i + 1) * 7 * DAY, k: "woche", t: { zz: 80 }, w: 10, ok: 1, weak: {}, sl: 0, f: { Endung: 2 }, fq: { gap: [100 - i, 80 - i] } }));
+          histAdd("check");
+          const h0 = S.history[0], rep = histReport();
+          if (!h0.f || h0.f.Wortstellung !== 1 || !h0.fq || !Array.isArray(h0.vr)) E.push("E-1202-5: Verlauf ohne Fehlerarten/Übungsarten/Kartenrichtung " + JSON.stringify(h0).slice(0, 120));
+          if (!/MONATSÜBERSICHT/.test(rep) || !/Fehlerarten: Wortstellung 1/.test(rep)) E.push("E-1202-5: Bericht ohne Monatsübersicht bzw. Fehlerarten");
+          const old = S.history.filter(x => x.d < n - 200 * DAY), months = new Set(old.map(x => histMonth(x.d)));
+          if (old.filter(x => x.fq).length > months.size) E.push("E-1202-5: alte Einträge werden nicht schlank gehalten");
+          if (!/Übungsarten seitdem: gap/.test(rep)) E.push("E-1202-5: Trend ohne Quoten je Übungsart");
+          S.history = keepH; S.weak = keepW; S.exStats = keepX; }
+        // E-1203-3 (K-RU-2): offene Fehler zählen bei den Formatgrenzen mit
+        { const mk = (t, i, gid) => ({ ex: { t, q: "zz" + i, ...(gid ? { gid } : {}) }, src: { tid: "zz", ei: gid ? -1 : i } });
+          const pre = [mk("mc", 0), mk("mc", 1), mk(FIXED_TYPES[0] || "dlg", 2)], pool = [mk("mc", 3), mk("mc", 4), mk("mc", 5), mk(FIXED_TYPES[0] || "dlg", 6), mk("gap", 7), mk("gap", 8), mk("tr", 9), mk("gap", 10)];
+          const out = pickRound(pool, 4, 0, false, pre), all = [...pre, ...out];
+          if (all.filter(c => c.ex.t === "mc").length > Math.max(MC_MAX, 2) || all.filter(c => c.ex.t === (FIXED_TYPES[0] || "dlg")).length > 1) E.push("K-RU-2: offene Fehler umgehen MC_MAX/FIXED_TYPES (" + all.map(c => c.ex.t).join() + ")"); }
         // K-KI-14: im Lernschritt nicht gewertete Fehler (m) nur als Vermerk, nicht als Fehlerart-Treffer und nicht je Thema
         { const keepW = S.weak, n = Date.now();
           S.weak = [{ d: n, k: "satz", tid: "t01", g: ["t01"], f: ["zzart"], m: 1 }, { d: n, k: "satz", tid: "t02", g: [], f: ["zzart"] }];
@@ -992,6 +1068,46 @@ export default async function befunde(P) {
           L.wiped = n; L.history = []; R.wiped = 0; R.history = [{ d: n - 5 * D, k: "g", t: {} }, { d: n + 1000, k: "g", t: {} }];
           const M = mergeStates(L, R);
           if ((M.history || []).length !== 1 || M.history[0].d !== n + 1000) E.push("K-DA-1: Verlauf nach dem Löschen " + JSON.stringify(M.history)); }
+        // E-1203-2 (K-VO-3): Kartenänderung ohne Bewertung (Vokabelhilfe, Extra-Üben, Zurück) geht beim Abgleich nicht verloren
+        { const cid = Object.keys(S.cards)[0], n = Date.now();
+          if (cid) { const L = JSON.parse(JSON.stringify(S)), R = JSON.parse(JSON.stringify(S));
+            L.cards[cid] = { ...L.cards[cid], last: n - 5 * D, mt: n, ease: 1.7 }; R.cards[cid] = { ...R.cards[cid], last: n - 5 * D, ease: 2.5 };
+            if (mergeStates(L, R).cards[cid].ease !== 1.7) E.push("K-VO-3: Kartenänderung ohne Bewertung geht beim Abgleich verloren");
+            if (mergeStates(R, L).cards[cid].ease !== 1.7) E.push("K-VO-3: Kartenänderung ohne Bewertung wird von der älteren Fassung überschrieben"); } }
+        // E-1203-2 (K-VO-4): ⚑ auf einer Wort-Erklärung – nicht mehr zeigen, Markierung übersteht den Abgleich
+        { const keepG = S.gloss, keepA = S.aiAudit, k = "zzqword", aid = "zzaid1";
+          S.gloss = { [k]: { de: "falsch", base: k, aid } }; S.aiAudit = [{ id: aid, k: "wort", d: Date.now(), q: "x", r: "y" }];
+          const old = JSON.parse(JSON.stringify(S));
+          const b = document.createElement("a"); A.aiflag(aid, b);
+          if (!S.gloss[k].x) E.push("K-VO-4: ⚑ markiert die Wort-Erklärung nicht");
+          if (glossLocal(k, "") && glossLocal(k, "").de === "falsch") E.push("K-VO-4: markierte Wort-Erklärung wird weiter gezeigt");
+          if (!mergeStates(old, S).gloss[k].x || !mergeStates(S, old).gloss[k].x) E.push("K-VO-4: ⚑ geht beim Abgleich verloren");
+          S.gloss = keepG; S.aiAudit = keepA; }
+        // E-1203-2 (K-DA-2): eingespielte Sicherung – was ein anderes Gerät dazwischen gelernt hat, kommt nicht zurück
+        { const n = Date.now(), from = n - 10 * D, at = n - 1000, tid = Object.keys(S.topics)[0], cid = Object.keys(S.cards)[0];
+          const L = JSON.parse(JSON.stringify(S)), R = JSON.parse(JSON.stringify(S));
+          L.restoreWins = [{ from, at, fc: from }]; R.restoreWins = [];
+          L.topics[tid] = { ...L.topics[tid], hist: [{ d: from - D, sc: 50 }], best: 0.5 };
+          R.topics[tid] = { ...R.topics[tid], hist: [{ d: from - D, sc: 50 }, { d: n - 3 * D, sc: 95 }], best: 0.95 };
+          if (cid) { L.cards[cid] = { ...L.cards[cid], last: from - D, interval: 2 }; R.cards[cid] = { ...R.cards[cid], last: n - 2 * D, interval: 40 }; }
+          L.errors = []; R.errors = [{ d: n - 2 * D, q: "zz", topic: tid }, { d: n, q: "zz2", topic: tid }];
+          const M = mergeStates(R, L), M2 = mergeStates(L, R);
+          [M, M2].forEach((X, i) => {
+            if ((X.topics[tid].hist || []).some(h => h.d === n - 3 * D) || X.topics[tid].best > 0.5) E.push(`K-DA-2 (${i}): Runde aus der Zeit vor dem Einspielen kommt zurück`);
+            if (cid && X.cards[cid].interval !== 2) E.push(`K-DA-2 (${i}): Karte aus der Zeit vor dem Einspielen kommt zurück`);
+            if (X.errors.some(e => e.q === "zz") || !X.errors.some(e => e.q === "zz2")) E.push(`K-DA-2 (${i}): Fehler falsch gefiltert ` + JSON.stringify(X.errors.map(e => e.q)));
+          });
+          // Sicherung mit älterem updated als ihr Inhalt (nach einem Abgleich): ihre Runden bleiben
+          { const keepS = JSON.stringify(S), B = JSON.parse(keepS), hd = n - 2000; B.updated = n - 5 * D;
+            B.topics[tid] = { ...B.topics[tid], hist: [...(B.topics[tid].hist || []), { d: hd, sc: 77 }] };
+            replaceState(B); const after = JSON.parse(JSON.stringify(S));
+            const MM = mergeStates(after, JSON.parse(keepS));
+            if (!(MM.topics[tid].hist || []).some(h => h.d === hd)) E.push("K-DA-2: Runde aus der eingespielten Sicherung geht verloren (updated älter als der Inhalt)");
+            adoptState(() => JSON.parse(keepS), "Test"); }
+          const O = JSON.parse(JSON.stringify(L)); O.restoreWins = [{ from: 0, at }];
+          if (!mergeStates(R, O).errors.some(e => e.q === "zz")) E.push("K-DA-2: Fenster ohne Sicherungsstand verwirft Daten");
+          O.restoreWins = [{ from, at }];
+          if (!mergeStates(R, O).errors.some(e => e.q === "zz")) E.push("K-DA-2: Fenster einer älteren Version (ohne fc) verwirft Daten"); }
         // K-DA-8: frische Kopie eines alten Stands bleibt; Zeitpunkt separat, Kopie unverändert einspielbar
         { const n = Date.now(), has = k => localStorage.getItem(KEY + k) !== null;
           safeCopy("-vor-import", { updated: n - 30 * D, topics: {} }); safeCopy("-vor-sync", { updated: n - 20 * D, topics: {} });

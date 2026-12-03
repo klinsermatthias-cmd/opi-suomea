@@ -950,7 +950,12 @@ function replaceState(o, copyName) {
      die Sicherung enthält sie bereits, ein veraltetes Gerät soll sie nicht rückgängig machen.
      restoreWins = Liste solcher Zeitfenster; restored/wipeUndone (Zahlen) bleiben für ältere App-Versionen erhalten. */
   const now = Date.now();
-  n.restoreWins = [...((prev && prev.restoreWins) || []), { from: o.updated || 0, at: now }].slice(-10);
+  /* fc = jüngster Inhalt der Sicherung: nach einem Abgleich kann updated älter sein als enthaltene Runden –
+     applyRestore (E-1203-2) verwirft erst ab fc; from bleibt updated (Merkzeichen wie bisher) */
+  n.restoreWins = [
+    ...((prev && prev.restoreWins) || []),
+    { from: o.updated || 0, at: now, fc: Math.max(o.updated || 0, stateLatest(o)) }
+  ].slice(-10);
   n.restored = now;
   n.wipeUndone = now;
   S = n;
@@ -966,6 +971,20 @@ function replaceState(o, copyName) {
   applyTheme();
   save();
 }
+/* Wort-Erklärungen des Coachs (S.gloss): lokale Fassung gewinnt; dieselbe Erklärung (gleiche aid) mit ⚑ auf einem Gerät –
+   die jüngere Markierung (xt) gilt, damit „KI lag falsch?“ beim Abgleich nicht verloren geht (E-1203-2, K-VO-4) */
+function mergeGloss(L, R) {
+  const M = { ...(R || {}) };
+  for (const k in L || {}) {
+    const l = L[k],
+      r = M[k];
+    M[k] = r && l && r.aid && r.aid === l.aid && (r.xt || 0) > (l.xt || 0) ? r : l;
+  }
+  return M;
+}
+/* Letzte Änderung einer Wortkarte (E-1203-2, K-VO-3): Bewertung (last), Extra-Üben (xp) oder Änderung ohne Bewertung
+   (mt: Vokabelhilfe, Folgeantwort beim Extra-Üben, „↶ Zurück“) – sonst ginge sie beim Abgleich verloren */
+const cardMod = c => (c ? Math.max(c.last || 0, c.mt || 0, c.xp || 0) : 0);
 /* Zeitpunkt der letzten Runde eines Themas (0 = noch nie geübt) */
 const topicAct = t => (t && t.hist && t.hist.length ? Math.max(...t.hist.map(h => h.d || 0)) : 0);
 function mergeStates(L, R) {
@@ -1006,7 +1025,7 @@ function mergeStates(L, R) {
   for (const id in L.cards || {}) {
     const lc = L.cards[id],
       rc = M.cards[id];
-    if (!rc || (lc.last || 0) > (rc.last || 0)) M.cards[id] = lc;
+    if (!rc || cardMod(lc) > cardMod(rc)) M.cards[id] = lc;
   }
   const uniq = (a, k) => {
     const seen = new Set();
@@ -1070,7 +1089,7 @@ function mergeStates(L, R) {
     done = a => ((a && a.results) || []).length;
   /* dieselbe Runde auf zwei Geräten pausiert: die weiter fortgeschrittene gilt (D-1025-22, F1) */
   M.active = la && ra && la.d === ra.d && done(ra) > done(la) ? ra : la || ra;
-  M.gloss = { ...(M.gloss || {}), ...(L.gloss || {}) };
+  M.gloss = mergeGloss(L.gloss, M.gloss);
   M.own = mergeOwn(L.own, M.own);
   M.days = mergeDays(L.days, M.days);
   M.practice = mergePractice(L.practice, M.practice);
@@ -1142,6 +1161,7 @@ function mergeStates(L, R) {
   M.created = Math.min(L.created || Date.now(), M.created || Date.now());
   applyResets(M, L, R);
   applyWipe(M, L, R);
+  applyRestore(M, L, R);
   return M;
 }
 /* „Thema zurücksetzen“ (S.resets[id] = {at, voc}): Ergebnisse des Themas aus der Zeit vor dem Zurücksetzen, die ein
@@ -1180,7 +1200,7 @@ function restoreWins(L, R) {
   [L, R].forEach(x => {
     if (!x) return;
     (Array.isArray(x.restoreWins) ? x.restoreWins : []).forEach(
-      w => w && w.at && list.push({ from: w.from || 0, at: w.at })
+      w => w && w.at && list.push({ from: w.from || 0, at: w.at, ...(w.fc ? { fc: w.fc } : {}) })
     );
     const legacy = Math.max(typeof x.restored === "number" ? x.restored : 0, x.wipeUndone || 0);
     if (legacy && !list.some(w => w.at === legacy)) list.push({ from: 0, at: legacy });
@@ -1200,6 +1220,69 @@ function dropOld(M, src, match, at) {
     if (sc) M.cards[cid] = sc;
     else delete M.cards[cid];
   });
+}
+/* Jüngster Zeitstempel im Stand – über alles, was applyRestore prüft (Runden, Karten, Listen, eigene Wörter, exLog) */
+const RESTORE_LISTS = [
+  "errors",
+  "reports",
+  "vhelp",
+  "practice",
+  "weak",
+  "slips",
+  "vocAlt",
+  "unlearned",
+  "exFlags",
+  "checkLog",
+  "mixLog",
+  "history"
+];
+function stateLatest(o) {
+  let m = 0;
+  const up = t => (t > m ? (m = t) : 0);
+  Object.values(o.topics || {}).forEach(t => up(topicAct(t)));
+  Object.values(o.cards || {}).forEach(c => up(cardMod(c)));
+  RESTORE_LISTS.forEach(k => Array.isArray(o[k]) && o[k].forEach(x => x && up(x.d || 0)));
+  Object.values(o.own || {}).forEach(w => w && up(w.u || 0));
+  Object.values(o.exLog || {}).forEach(l => l && up(l.s || 0));
+  if (o.active) up(o.active.d || 0);
+  return m;
+}
+/* Eingespielte Sicherung / „Älterer Stand“ (E-1203-2, K-DA-2): Was ein anderes Gerät im Fenster (from, at] gelernt hat –
+   nach dem Stand der Sicherung und vor dem Einspielen –, kann im eingespielten Stand nicht stehen und fällt weg, sonst
+   holte der Abgleich die verworfenen Tage zurück. Themen und Karten aus dem Fenster nimmt die App von der Seite, deren
+   Fassung nicht im Fenster liegt (sonst neu). Nur Fenster mit bekanntem Sicherungsstand (from > 0): alte Zahlenfelder
+   (restored, wipeUndone) wirken wie bisher nur auf Merkzeichen. */
+function applyRestore(M, L, R) {
+  const wins = restoreWins(L, R)
+    /* nur Fenster dieser Version (mit fc): ältere kennen den Inhalt der Sicherung nicht und wirken wie bisher nur auf Merkzeichen */
+    .filter(w => w.from > 0 && w.fc > 0)
+    .map(w => ({ from: Math.max(w.from, w.fc), at: w.at }))
+    .filter(w => w.at > w.from);
+  if (!wins.length) return;
+  const inW = t => !!t && inWins(wins, t);
+  Object.keys(M.topics || {}).forEach(id => {
+    const pick = [L, R].map(x => x.topics && x.topics[id]).find(t => t && !inW(topicAct(t)));
+    let t = M.topics[id];
+    if (inW(topicAct(t))) {
+      if (pick) t = M.topics[id] = JSON.parse(JSON.stringify(pick));
+      else return delete M.topics[id];
+    }
+    const h = (t.hist || []).filter(x => x && !inW(x.d));
+    if (h.length !== (t.hist || []).length) {
+      t = M.topics[id] = { ...t, hist: h };
+      t.best = Math.max((pick && pick.best) || 0, ...h.map(x => (x.sc || 0) / 100));
+    }
+  });
+  Object.keys(M.cards || {}).forEach(cid => {
+    if (!inW(cardMod(M.cards[cid]))) return;
+    const sc = [L, R].map(x => x.cards && x.cards[cid]).find(c => c && !inW(cardMod(c)));
+    if (sc) M.cards[cid] = sc;
+    else delete M.cards[cid];
+  });
+  RESTORE_LISTS.forEach(k => Array.isArray(M[k]) && (M[k] = M[k].filter(x => !x || !inW(x.d))));
+  M.own = Object.fromEntries(Object.entries(M.own || {}).filter(([, w]) => !w || !inW(w.u)));
+  M.exLog = Object.fromEntries(Object.entries(M.exLog || {}).filter(([, l]) => !l || !inW(l.s)));
+  if (M.active && inW(M.active.d)) M.active = null;
 }
 /* „Fortschritt löschen“ (S.wiped = Zeitpunkt): alles aus der Zeit davor, das ein anderes Gerät noch hat, fällt weg –
    Themen, Karten, Fehler, Analysen, eigene Wörter, Lerntage, Zähler. Was danach entstanden ist, bleibt.

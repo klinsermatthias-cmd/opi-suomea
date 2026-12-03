@@ -156,8 +156,8 @@
 |---|---|---|
 | KI einrichten und ein-/ausschalten | d | `aiSave`, `aiReady`, `toggleai` |
 | Gemini mit vorübergehender Modell-Ausweiche | d | `geminiCall`, `aiDownMark`, `fetchT` |
-| OpenAI-kompatibler Anbieter (OpenRouter, Groq, …) | d | `openaiCall`, `aiProvName` |
-| Strenge Aufgaben: kein Lite-Modell, kürzere Zeitgrenze | d | `aiCall`, `STRICT_KINDS` |
+| OpenAI-kompatibler Anbieter (OpenRouter, Groq, …) | d | `openaiCall`, `openaiModels`, `aiProvName` |
+| Strenge Aufgaben: kein Lite-Modell, kürzere Zeitgrenze | d | `aiCall`, `STRICT_KINDS`, `NO_LITE_KINDS` |
 | Fehlermeldungen, Offline und Fehlerprotokoll | d | `aiErr`, `aiErrText`, `aiErrShort` |
 | Verbindung prüfen | d | `aiDiagnose`, `aiLogHTML`, `aidiag` |
 | Robuste JSON-Antworten | d | `aiJSON`, `parseJSON`, `aiBools` |
@@ -170,7 +170,7 @@
 | KI-Protokoll (Antworten mit Inhalt) | d | `aiAudit`, `auditCap`, `cut` |
 | KI-Statistik je Funktion und Modell | d | `aiStat`, `aiModelStat`, `aiDev` |
 | „KI lag falsch?“ | d | `flagLink`, `aiflag` |
-| Schwächen nach Thema | d | `weakAsk`, `weakTags`, `weakNote` |
+| Schwächen nach Thema | d | `weakAsk`, `weakTags`, `weakNote`, `weakCap` |
 | Fehlerarten (WIEDERKEHRENDE FEHLERARTEN) | d | `errKinds`, `kindAsk`, `weakKinds` |
 | Schwächen ziehen Themen vor | d | `weakPlan`, `weakPlanOn`, `topicDue` |
 | „Meine Schwächen“-Karte | d | `myWeakCardHTML`, `renderProgress` |
@@ -267,7 +267,7 @@
 | Notfall-Version | f | `buildOfflineHTML`, `downloadOffline` |
 | Bericht für Claude | f | `buildReport`, `report`, `reportnow` |
 | Bericht in die Cloud | f | `reportUpload`, `reportHash`, `pushDone` |
-| Verlauf | f | `histAdd`, `histTick`, `histWeak` |
+| Verlauf (mit Monatsübersicht, E-1202-5) | f | `histAdd`, `histTick`, `histWeak`, `histMonths` |
 | App-Fehler-Protokoll | f | `appErrLog`, `mergeAppErr`, `error` |
 | Nutzungsstatistik | f | `usageAdd`, `mergeUsage`, `click` |
 | Einstellungen-Seite und Lernplan-Einstellungen | f | `renderSettings`, `newper` |
@@ -297,11 +297,11 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **Runde `S.active`** (c, f): `guardActive` → `record` → `revertRec` → Pause/`endActive` → Abgleich. Gewinnt: `activeDone`, sonst die weitere Runde.
 - **Übungsprotokoll `S.exLog`** (c): `exLogAdd` → `selfTypoAccept`/`revertRec` → `mergeExLog`; Leser `pickRound`, `weakStep`, `genStock`.
 - **Fehlerliste `S.errors`** (c, d): `record` → `revertRec` → `capErrors` → `loadGenVerdicts` → Abgleich (gelöst gewinnt) → `openErrors`.
-- **Schwächenliste `S.weak`** (d): KI-Prüfungen schreiben → `mergeWeak` → Kappe 100 → `weakCounts`; Leser `weakPlan`, `topicCap`, `weakStep`, Bericht. Gewinnt: die neuesten 100.
+- **Schwächenliste `S.weak`** (d): KI-Prüfungen schreiben (`weakNote`, einmal je Übung und Tag) → `mergeWeak` → `weakCap` (35 Tage, mind. 100) → `weakCounts`; Leser `weakPlan`, `topicCap`, `weakStep`, Bericht.
 - **KI-Übungen frei** (d): `genUnlock` ODER `basicSolid` ODER `genWeak` → `genUnlockedFor` → `genAutoStock` → `loadGenVerdicts` → `approvedGen`.
 - **KI-Modell und Kontingent** (d): `aiSave` → `aiModelFix` → `aiDiagnose` (letzter gewinnt); Vorder- und Hintergrundaufrufe teilen `CFG.aiDown`.
 - **Einstufungsstand `S.placement`** (d, DT): Eingabe → `ptCheckSection` → `ptAIGrade` → `ptImport` → `mergePlacement` (geprüft vor ungeprüft).
-- **Kartenplan `S.cards`** (e): `rateCard` → `practiceRate` → `markKnown` → `vhintPenalty` → `undoCard` → Abgleich (größeres `c.last`, K-VO-3).
+- **Kartenplan `S.cards`** (e): `rateCard` → `practiceRate` → `markKnown` → `vhintPenalty` → `undoCard` → Abgleich (jüngste Änderung `cardMod` = max(`last`, `xp`, `mt`), E-1203-2).
 - **„Nochmal“ `c.ag`, Problemwort** (e): `rateCard`/`practiceRate`, `leechTick`. Gewinnt: letzte lokale Bewertung.
 - **Wörterbuch `DICT`** (e): `GLOSS_EXTRA` > Kurs > Formen > eigene Wörter > Ableitungen; dann `S.gloss` > Heuristiken. Erster Treffer gewinnt.
 - **Eigene Wörter `S.own`** (e): Speichern, Merken, `ownEnrich`, Löschen → `mergeOwn`. Gewinnt: höheres `u`.
@@ -311,23 +311,10 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **Kopien und Sicherungserinnerung** (f): `safeCopy` → `freeRoom` → `pruneCopies`; `autoFile` schaltet die Erinnerung ab.
 
 ## Konflikte
-Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 13 mittel, 49 niedrig; behoben 17.
+Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 49 niedrig; behoben 30.
 
 | ID | Schwere | Status | Kurz |
 |---|---|---|---|
-| K-TE-4 | mittel | offen | Jede Freischalt-Runde am selben Tag wirkt voll (Rückfall bzw. `reps`, Budget). |
-| K-TE-7 | mittel | offen | Kurzrunde der schwachen Teilregel wird wie eine volle Wiederholung gewertet (`last`, Rückfall). |
-| K-TE-17 | mittel | offen | Themen-Rückstand bremst neue Themen nicht – der Rückstand kann wachsen. |
-| K-RU-1 | mittel | teilweise behoben (E-1031-1: Antwort ändern, Wiederholungsversuch; offen: Pause während der KI-Prüfung) | Schwächen-Treffer werden mehrfach gezählt → unnötiges Vorziehen. |
-| K-RU-2 | mittel | offen | Offene Fehler in der Wiederholung umgehen `MC_MAX`, `FIXED_TYPES`, `GEN_MAX`. |
-| K-KI-1 | mittel | offen | OpenAI-kompatibler Weg ohne Ausweiche, Sperre und kürzere Zeitgrenze. |
-| K-KI-2 | mittel | offen | Einstufung und Vokabelprüfung dürfen auf Lite-Modelle fallen (fehlen in `STRICT_KINDS`). |
-| K-KI-3 | mittel | offen | „Verbindung prüfen“ kann ein Lite-Modell dauerhaft als Vorgabe speichern. |
-| K-KI-5 | mittel | offen | `S.weak` auf 100 Einträge gekappt – deckt bei vielen Satzfehlern keine 30 Tage ab. |
-| K-VO-3 | mittel | offen | Kartenänderungen ohne `c.last` (Vokabelhilfe, Extra-Zweig) gehen beim Abgleich verloren. |
-| K-VO-4 | mittel | offen | Falsche KI-Erklärungen beim Antippen bleiben dauerhaft in `S.gloss` (⚑ wirkt nicht). |
-| K-DA-2 | mittel | offen | Eingespielte Sicherung wird von einem Gerät mit ungesendeten Änderungen wieder überschrieben. |
-| K-DA-3 | mittel | offen | Engine-Übernahme veröffentlicht trotz abweichender Workflow-Dateien. |
 | K-LP-4 | niedrig | offen | Unbekannte `req`-ID: gesperrt, Anzeige „erfüllt“, `renderTopic` kann abstürzen. |
 | K-LP-5 | niedrig | offen | Grammatik-Übersicht zeigt gesperrte Abschnitte späterer Lernschritte. |
 | K-LP-6 | niedrig | offen | Tageslimits gelten nur für „Heute“, nicht über die Themenliste. |
@@ -394,6 +381,19 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 13 mittel, 49 nie
 | K-RU-4 | niedrig | behoben (E-1031-1) | „Selbst als richtig“ nach Ersatzübung räumt `gen`/`swaps` nicht auf. |
 | K-KI-14 | niedrig | behoben (E-1031-1) | „Meine Schwächen“ zählt nicht gewertete Fehler (`m: 1`) mit. |
 | K-DA-8 | niedrig | behoben (E-1031-1) | `pruneCopies` altert Kopien nach Stand- statt Kopierzeit. |
+| K-VO-3 | mittel | behoben (E-1203-2) | Kartenänderungen ohne `c.last` gingen beim Abgleich verloren → `c.mt`, `cardMod`. |
+| K-VO-4 | mittel | behoben (E-1203-2) | ⚑ auf einer Wort-Erklärung wirkte nicht → `g.x`/`g.xt`, `glossFlag`, `mergeGloss`. |
+| K-DA-2 | mittel | behoben (E-1203-2) | Eingespielte Sicherung wurde von einem zweiten Gerät wieder überschrieben → `applyRestore`. |
+| K-KI-1 | mittel | behoben (E-1203-1) | OpenAI-kompatibler Weg ohne Ausweiche/Sperre/Zeitgrenze → `openaiModels`, `CFG.ai.fallback`. |
+| K-KI-2 | mittel | behoben (E-1203-1) | Einstufung und Vokabelprüfung auf lite → `NO_LITE_KINDS`. |
+| K-KI-3 | mittel | behoben (E-1203-1) | „Verbindung prüfen“ speicherte lite als Vorgabe → nur nicht-lite. |
+| K-RU-1 | mittel | behoben (E-1031-1, E-1202-3) | Schwächen-Treffer mehrfach gezählt → `exRetry`, `revertRec`, einmal je Übung und Tag in `weakNote`. |
+| K-KI-5 | mittel | behoben (E-1202-3) | `S.weak` auf 100 gekappt → `weakCap` (35 Tage, mind. 100). |
+| K-DA-3 | mittel | behoben (E-1203-4) | Engine-Übernahme veröffentlichte trotz abweichender Workflows → Lauf endet rot. |
+| K-TE-4 | mittel | behoben (E-1203-3) | Jede Runde am selben Tag wirkte voll → Regel h in `topicBase`. |
+| K-TE-7 | mittel | behoben (E-1203-3) | Kurzrunde wie volle Wiederholung gewertet → nur Termin (`short`). |
+| K-RU-2 | mittel | behoben (E-1203-3) | Offene Fehler umgingen die Formatgrenzen → `pickRound(…, pre)`. |
+| K-TE-17 | mittel | behoben (E-1202-11) | Themen-Rückstand bremste neue Themen nicht → `topicBacklog`; Zeitmodell in der Simulation. |
 
 ## App-Unterschiede
 Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte.js`, `lektionen/` und das Sprachmodul je `APP.target.code`.

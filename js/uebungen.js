@@ -214,7 +214,8 @@ function exScore(c, done, noRest) {
 }
 /* n Übungen auswählen: zuerst die beste je Übungsart (Vielfalt), dann nach Punkten auffüllen; höchstens eine
    Lese-/Schreib-/Dialogaufgabe je Art, höchstens GEN_MAX KI-Übungen, höchstens perTopic je Thema */
-function pickRound(pool, n, perTopic, noRest) {
+/* pre = schon gesetzte Einträge (offene Fehler, E-1203-3): zählen für die Grenzen mit, stehen aber nicht in der Rückgabe */
+function pickRound(pool, n, perTopic, noRest, pre) {
   const done = new Set(exDoneToday().k),
     scored = pool.map(c => ({ ...c, sc: exScore(c, done, noRest) })).sort((a, b) => b.sc - a.sc);
   const out = [],
@@ -222,11 +223,15 @@ function pickRound(pool, n, perTopic, noRest) {
     per = {};
   let gen = 0,
     mcCap = true;
+  /* Grenzen gelten für vorgegebene Einträge mit; die Formatvielfalt (types) nicht, damit die Auswahl weiter streut */
+  const P = pre || [],
+    mcPre = P.filter(o => o.ex.t === "mc").length,
+    genPre = P.filter(o => o.ex.gid && o.src.ei < 0).length;
   const fits = c =>
     !out.includes(c) &&
-    !(mcCap && c.ex.t === "mc" && out.filter(o => o.ex.t === "mc").length >= MC_MAX) &&
-    !(FIXED_TYPES.includes(c.ex.t) && out.some(o => o.ex.t === c.ex.t)) &&
-    !(c.ex.gid && c.src.ei < 0 && gen >= GEN_MAX) &&
+    !(mcCap && c.ex.t === "mc" && mcPre + out.filter(o => o.ex.t === "mc").length >= MC_MAX) &&
+    !(FIXED_TYPES.includes(c.ex.t) && [...P, ...out].some(o => o.ex.t === c.ex.t)) &&
+    !(c.ex.gid && c.src.ei < 0 && genPre + gen >= GEN_MAX) &&
     !(perTopic && (per[c.src.tid] || 0) >= perTopic);
   const take = c => {
     out.push(c);
@@ -341,16 +346,23 @@ function reviewList(id, mode) {
       e1 = errs.filter(e => inS.has(e.src.ei)).slice(0, STEP_SHORT_N),
       a = pickRound(
         pool.filter(c => c.src.ei >= 0 && inS.has(c.src.ei)),
-        STEP_SHORT_N - e1.length
+        STEP_SHORT_N - e1.length,
+        0,
+        false,
+        e1
       ),
       b = pickRound(
         pool.filter(c => !(c.src.ei >= 0 && inS.has(c.src.ei))),
-        STEP_SHORT_MIX
+        STEP_SHORT_MIX,
+        0,
+        false,
+        [...e1, ...a]
       );
-    return { list: shuffle([...e1, ...a, ...b]), title: `${t.title} · Kurzrunde: ${s.t}` };
+    return { list: shuffle([...e1, ...a, ...b]), title: `${t.title} · Kurzrunde: ${s.t}`, short: true };
   }
   const n = mode === "review" && dueTopics().length >= 2 ? ROUND_MANY : ROUND_N;
-  return { list: shuffle([...errs, ...pickRound(pool, n - errs.length)]) };
+  /* E-1203-3 (K-RU-2): offene Fehler zählen bei den Formatgrenzen (MC_MAX, FIXED_TYPES, GEN_MAX) mit */
+  return { list: shuffle([...errs, ...pickRound(pool, n - errs.length, 0, false, errs)]) };
 }
 /* aktueller Schritt (0 … n-1), n = alle Schritte geschafft, -1 = keine Lernschritte (mehr) */
 function stepNow(id) {
@@ -436,7 +448,7 @@ function startSession(id, mode) {
   }
   if (!all) {
     const r = reviewList(id, mode);
-    return startPicked(id, mode, r.list, r.title ? { title: r.title } : null);
+    return startPicked(id, mode, r.list, r.title ? { title: r.title, ...(r.short ? { short: 1 } : {}) } : null);
   }
   const rot = ((S.topics[id] || {}).hist || []).length,
     pool = topicPool(id, false),
@@ -567,6 +579,7 @@ function openSession() {
     id: a.id,
     mode: a.mode,
     title: activeTitle(a),
+    short: !!a.short,
     items: a.idxs.map((_, j) => exOf(a, j)),
     idx: Math.min(a.idx, a.idxs.length),
     results: (a.results || []).slice(),
@@ -1411,7 +1424,7 @@ function finishTopic() {
         : `${stepMsg}<button class="btn" data-act="topic" data-id="${esc(t.id)}">Zurück zum Thema</button>`;
     }
   } else
-    h += `<div class="card" id="ratebox"><h3 style="margin-top:0">Wie sicher fühlst du dich?</h3><p class="muted">Deine Einschätzung und dein Ergebnis fließen in den Plan ein. ${se.score >= 1 ? "" : `Danach prüft ${APP.teacher}, wann das Thema wiederkommt.`}</p><div class="rates">${RATINGS.map(r => `<button class="rate ${r.k}" data-act="rate" data-id="${r.k}"><b>${r.l}</b><small>${relDays(addDays(topicBase(S.topics[t.id], se.score, r.q, t.id).days))}</small></button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:12px">Unter den Knöpfen steht, wann das Thema nach dem Plan wiederkommt${aiReady() ? ` – ${APP.teacher} kann den Termin danach noch etwas anpassen` : ""}.${se.score < 0.8 ? ` Unter 80 % zählt höchstens „${RATINGS[se.score < 0.6 ? 0 : 1].l}“, damit das Thema bald wiederkommt.` : ""}</p></div>`;
+    h += `<div class="card" id="ratebox"><h3 style="margin-top:0">Wie sicher fühlst du dich?</h3><p class="muted">Deine Einschätzung und dein Ergebnis fließen in den Plan ein. ${se.score >= 1 ? "" : `Danach prüft ${APP.teacher}, wann das Thema wiederkommt.`}</p><div class="rates">${RATINGS.map(r => `<button class="rate ${r.k}" data-act="rate" data-id="${r.k}"><b>${r.l}</b><small>${relDays(addDays(topicBase(S.topics[t.id], se.score, r.q, t.id, { short: se.short }).days))}</small></button>`).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:12px">Unter den Knöpfen steht, wann das Thema nach dem Plan wiederkommt${aiReady() ? ` – ${APP.teacher} kann den Termin danach noch etwas anpassen` : ""}.${se.score < 0.8 ? ` Unter 80 % zählt höchstens „${RATINGS[se.score < 0.6 ? 0 : 1].l}“, damit das Thema bald wiederkommt.` : ""}</p></div>`;
   app().innerHTML = h;
   scrollTo(0, 0);
 }
@@ -1427,10 +1440,14 @@ async function rateTopic(k) {
   if (score >= 0.8) s.unlockFails = 0;
   else if (se.mode === "unlock") s.unlockFails = (s.unlockFails || 0) + 1;
   /* Termin nach Plan (js/termine.js, E-1202-9) */
-  const { days: baseDays, pulled } = topicRate(s, score, RQ[k], se.id);
-  s.last = score;
-  s.best = Math.max(s.best || 0, score);
-  s.hist.push({ d: Date.now(), sc: Math.round(score * 100), r: k });
+  const { days: baseDays, pulled } = topicRate(s, score, RQ[k], se.id, { short: se.short });
+  /* E-1203-3 (K-TE-7): die Kurzrunde wirkt nur auf den Termin – nicht auf das letzte/beste Ergebnis (Freischaltung,
+     blockCap); im Verlauf mit kz markiert */
+  if (!se.short) {
+    s.last = score;
+    s.best = Math.max(s.best || 0, score);
+  }
+  s.hist.push({ d: Date.now(), sc: Math.round(score * 100), r: k, ...(se.short ? { kz: 1 } : {}) });
   s.hist = s.hist.slice(-30);
   histTick();
   const wasNew = s.status === "new";

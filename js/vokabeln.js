@@ -511,6 +511,7 @@ function rateCard(k) {
       delete S.cards[id].ag;
       se.done++;
     }
+    S.cards[id].mt = Date.now(); /* E-1203-2 (K-VO-3): auch Folgeantworten gehen beim Abgleich nicht verloren */
     save();
     return renderCard();
   }
@@ -647,8 +648,10 @@ function undoCard() {
   const se = SESSION;
   if (!se || se.kind !== "vocab" || !se.hist || !se.hist.length) return;
   const x = se.hist.pop();
-  S.cards[x.id] = JSON.parse(x.card);
-  if (x.sib && x.sibCard) S.cards[x.sib] = JSON.parse(x.sibCard);
+  /* E-1203-2 (K-VO-3): die zurückgenommene Fassung ist die neueste – sonst holte der Abgleich die Bewertung zurück */
+  const now = Date.now();
+  S.cards[x.id] = { ...JSON.parse(x.card), mt: now };
+  if (x.sib && x.sibCard) S.cards[x.sib] = { ...JSON.parse(x.sibCard), mt: now };
   if (se.topicVocab && S.topics[se.topicVocab]) S.topics[se.topicVocab].vocabDone = null;
   S.daily.newCards = x.newCards;
   S.daily.rev = x.rev || 0;

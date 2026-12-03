@@ -70,6 +70,8 @@ function aiErrShort() {
 /* Prüfen, Korrigieren und Übungen erzeugen nie mit den schwächeren „lite“-Modellen (E-1007-54) – fällt das gute
    Modell aus, gilt nur der Vergleich mit der Musterlösung */
 const STRICT_KINDS = ["pruefung", "schreibaufgabe", "dialog", "uebungen", "schreiben", "rollenspiel", "hoeren"];
+/* E-1203-1 (K-KI-2): auch Einstufungstest und Vokabelprüfung nie mit „lite“ (Zeitgrenze dort wie bisher) */
+const NO_LITE_KINDS = [...STRICT_KINDS, "einstufung", "vokabel"];
 /* E-1031-2 (Matthias, Aurora im Flugzeug): In einem Netz ohne Internet (Bord-WLAN, Hotel-Anmeldeseite) meldet das
    Gerät „online“, jede Anfrage wartet aber bis zur Zeitgrenze. Schlägt ein Aufruf mit Netzfehler oder Zeitüberschreitung
    fehl, gilt die KI AI_NET_PAUSE lang als offline: Prüfungen gehen sofort zur Selbstbewertung, die Rundenauswertung zum
@@ -77,8 +79,8 @@ const STRICT_KINDS = ["pruefung", "schreibaufgabe", "dialog", "uebungen", "schre
 const AI_NET_PAUSE = 120000;
 let AI_NET_DOWN = 0;
 async function aiCall(system, user, opt = {}) {
+  if (opt.meta && NO_LITE_KINDS.includes(opt.meta.k)) opt.noLite = true;
   if (opt.meta && STRICT_KINDS.includes(opt.meta.k)) {
-    opt.noLite = true;
     /* Prüfungen: 20 s je Versuch (2 Modelle, bei leerer Antwort je 2 Versuche – keine Gesamtfrist, K-KI-6), dann gilt der Vergleich mit der Musterlösung */
     if (!opt.timeout) opt.timeout = 20000;
   }
@@ -258,48 +260,95 @@ async function geminiCall(system, user, a, opt = {}) {
   }
   throw worst || aiErr("unknown", "Kein Modell verfügbar");
 }
+/* OpenAI-kompatible Anbieter (Groq, OpenRouter …), E-1203-1 (K-KI-1): wie bei Gemini mit Ausweich-Modellen (CFG.ai.fallback,
+   durch Komma getrennt), Sperre ausgefallener Modelle (aiDownMark) und der Zeitgrenze des Aufrufs (Prüfungen 20 s) */
+const OPENAI_DEFAULT = "llama-3.3-70b-versatile";
+const openaiModels = a =>
+  [a.model || OPENAI_DEFAULT, ...String(a.fallback || "").split(",")]
+    .map(m => m.trim())
+    .filter((m, i, arr) => m && arr.indexOf(m) === i);
 async function openaiCall(system, user, a, opt = {}) {
-  const res = await fetchT(
-    (a.baseUrl || "https://api.groq.com/openai/v1").replace(/\/+$/, "") + "/chat/completions",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.key },
-      body: JSON.stringify({
-        model: a.model || "llama-3.3-70b-versatile",
-        temperature: opt.temp || 0.3,
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: user }
-        ]
-      })
-    },
-    30000
-  );
-  if (!res.ok) {
-    /* Originalmeldung des Dienstes behalten (E-1008-35) */
-    let om = "";
-    try {
-      const j = await res.json();
-      om = (j && j.error && (j.error.message || j.error)) || "";
-    } catch (e) {}
-    const det = res.status + (om ? ": " + String(om).slice(0, 70) : ""),
-      ex = k => Object.assign(aiErr(k, "HTTP " + det, a.model), { detail: det });
-    if (res.status === 429) throw ex("quota-min");
-    if (res.status === 401 || res.status === 403) throw ex("key");
-    if (res.status >= 500) throw ex("overload");
-    throw ex("unknown");
-  }
-  const d = await res.json();
-  const t = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "").trim();
-  if (!t) throw aiErr("empty", "Leere Antwort");
-  const us = d.usage || {};
-  opt.usage = {
-    model: a.model || "llama-3.3-70b-versatile",
-    i: us.prompt_tokens || 0,
-    o: us.completion_tokens || 0,
-    t: 0
+  const down = CFG.aiDown || {},
+    all = opt.only ? [a.model || OPENAI_DEFAULT] : openaiModels(a),
+    up = all.filter(m => !(down[m] > Date.now())),
+    models = up.length ? up : all;
+  const rank = { "quota-day": 5, "quota-min": 4, overload: 3, timeout: 2, empty: 1, unknown: 0 };
+  let worst = null;
+  const keep = e => {
+    if (!worst || (rank[e.kind] || 0) >= (rank[worst.kind] || 0)) worst = e;
   };
-  return t;
+  for (const m of models) {
+    const t0 = Date.now();
+    let res;
+    try {
+      res = await fetchT(
+        (a.baseUrl || "https://api.groq.com/openai/v1").replace(/\/+$/, "") + "/chat/completions",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + a.key },
+          body: JSON.stringify({
+            model: m,
+            temperature: opt.temp || 0.3,
+            messages: [
+              { role: "system", content: system },
+              { role: "user", content: user }
+            ]
+          })
+        },
+        opt.timeout || 30000
+      );
+    } catch (e) {
+      e.model = m;
+      /* Netzfehler betreffen alle Modelle gleich (E-1031-2) */
+      if (e.kind === "offline" || e.kind === "net") throw e;
+      keep(e);
+      if (!opt.only) aiDownMark(m, e.kind);
+      continue;
+    }
+    if (!res.ok) {
+      /* Originalmeldung des Dienstes behalten (E-1008-35) */
+      let om = "";
+      try {
+        const j = await res.json();
+        om = (j && j.error && (j.error.message || j.error)) || "";
+      } catch (e) {}
+      const det = res.status + (om ? ": " + String(om).slice(0, 70) : ""),
+        ex = k => Object.assign(aiErr(k, "HTTP " + det, m), { detail: det });
+      if (res.status === 401 || res.status === 403) throw ex("key");
+      const k =
+        res.status === 429
+          ? /per ?day|daily|PerDay/i.test(String(om))
+            ? "quota-day"
+            : "quota-min"
+          : res.status >= 500
+            ? "overload"
+            : "unknown";
+      keep(ex(k));
+      if (!opt.only) aiDownMark(m, k);
+      continue;
+    }
+    const d = await res.json().catch(() => ({}));
+    const t = ((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "").trim();
+    if (!t) {
+      keep(aiErr("empty", "Leere Antwort", m));
+      continue;
+    }
+    if (down[m]) {
+      delete down[m];
+      saveCfg();
+    }
+    aiLog("ok", m, "", Date.now() - t0);
+    const us = d.usage || {};
+    opt.usage = {
+      model: m,
+      fb: m !== (a.model || OPENAI_DEFAULT),
+      i: us.prompt_tokens || 0,
+      o: us.completion_tokens || 0,
+      t: 0
+    };
+    return t;
+  }
+  throw worst || aiErr("unknown", "Kein Modell verfügbar");
 }
 /* Urteile nur als echtes Ja werten (S-1012-125): "false", "no" o. Ä. als Text zählten sonst als richtig.
    Listenfelder immer als Liste: ein Text statt Liste ließ Ansichten abstürzen (D-1025-21) */
@@ -383,19 +432,22 @@ Musterlösung(en): ${sol}
 Antwort von ${APP.learner}: ${JSON.stringify(user)}${gapInfo}
 
 ${JUDGE_RULES(exStrict(ex), baseAnswer(ex))} ${EXPLAIN_RULE()}
-${WEAK_TAGS ? kindAsk().trim() + "\n" : ""}JSON: {"correct": true oder false, "feedback": "1–2 kurze Sätze auf ${APP.explain}: warum richtig/falsch", "correction": "die richtige Lösung"${WEAK_TAGS ? ", " + KIND_FIELD : ""}}`;
+${WEAK_TAGS ? (inStep() ? kindAsk() : weakAsk()).trim() + "\n" : ""}JSON: {"correct": true oder false, "feedback": "1–2 kurze Sätze auf ${APP.explain}: warum richtig/falsch", "correction": "die richtige Lösung"${WEAK_TAGS ? ", " + (inStep() ? KIND_FIELD : WEAK_FIELD) : ""}}`;
   const meta = { k: "pruefung" },
     j = await aiJSON(p, meta),
-    f = !WEAK_TAGS || j.correct ? [] : weakKinds(j);
+    f = !WEAK_TAGS || j.correct ? [] : weakKinds(j),
+    /* E-1202-3: auch Sätze nennen das Thema, dessen Regel verletzt wurde – nur andere Themen als das der Übung (das bewertet
+       die Runde selbst) und nicht im Lernschritt */
+    g = !WEAK_TAGS || j.correct || inStep() ? [] : weakTags(j).filter(id => id !== exTid());
   j._aid = aiAudit("pruefung", meta, {
     q: `[${kind}] ${promptText(ex)}`,
     sol,
     u: user,
     ok: !!j.correct,
-    r: `${j.correct ? "richtig" : "falsch"} – ${j.feedback || ""}${j.correction ? " | Korrektur: " + j.correction : ""}${weakText([], f)}`
+    r: `${j.correct ? "richtig" : "falsch"} – ${j.feedback || ""}${j.correction ? " | Korrektur: " + j.correction : ""}${weakText(g, f)}`
   });
   /* E-1031-1 (K-RU-1): zweiter Versuch derselben Übung schreibt keinen neuen Schwächen-Eintrag */
-  if (!exRetry()) weakNote("satz", exTid(), [], j._aid, exEi(), f);
+  if (!exRetry()) weakNote("satz", exTid(), g, j._aid, exEi(), f);
   return j;
 }
 
@@ -497,7 +549,7 @@ function aiAudit(k, meta, f) {
 }
 /* Schwächen nach Grammatikthema (E-1007-6): Beim Prüfen freier Antworten (Schreibaufgabe, Dialog, freies Schreiben,
    Rollenspiel) nennt die KI zu Fehlern die gelernten Themen, deren Regel verletzt wurde (z. B. Verneinung).
-   Gesammelt in S.weak (max. 100, synchronisiert), sichtbar im KI-Protokoll und im Bericht, damit Claude die Zuordnung
+   Gesammelt in S.weak (35 Tage, mind. 100 Einträge, E-1202-3; synchronisiert), sichtbar im KI-Protokoll und im Bericht, damit Claude die Zuordnung
    prüfen kann. Wiederholte Treffer ziehen das Thema vor (weakPlan, E-1008-22). Abschalten: WEAK_TAGS = false –
    gesammelte Einträge bleiben erhalten. */
 const WEAK_TAGS = true;
@@ -568,16 +620,34 @@ function weakNote(k, tid, g, aid, ei, f, minor) {
   /* S-1014-20: im Lernschritt nicht gewerteter Fehler (Antwort zählte als richtig) – nur Fehlerart, kein Vorziehen */
   if (minor) x.m = 1;
   if (ei >= 0) x.ei = ei;
-  S.weak = [x, ...(S.weak || [])].slice(0, 100);
+  /* E-1202-3 (K-RU-1 Rest): dieselbe Übung zählt höchstens einmal am Tag – z. B. nach einer Pause während der KI-Prüfung
+     wird sie beim Fortsetzen erneut geprüft */
+  const day = todayKey();
+  if (
+    ei >= 0 &&
+    (S.weak || []).some(w => w && w.k === k && w.tid === x.tid && w.ei === ei && todayKey(new Date(w.d)) === day)
+  )
+    return;
+  S.weak = weakCap([x, ...(S.weak || [])]);
+}
+/* E-1202-3 (K-KI-5): Schwächen nach Zeit statt nach Anzahl – alles der letzten WEAK_KEEP_DAYS Tage (bis WEAK_MAX Einträge),
+   mindestens die 100 jüngsten; so decken Bericht, „Meine Schwächen“, topicCap und weakPlan immer volle 30 Tage ab */
+const WEAK_KEEP_DAYS = 35,
+  WEAK_MAX = 600;
+function weakCap(list) {
+  const since = Date.now() - WEAK_KEEP_DAYS * DAY;
+  return list
+    .filter(Boolean)
+    .sort((a, b) => b.d - a.d)
+    .filter((x, i) => i < 100 || (x.d >= since && i < WEAK_MAX));
 }
 /* Treffer aus Übungen, die als „Noch nicht gelernt?“ gemeldet sind, zählen nicht (E-1009-3) */
 const weakCounts = x => !(x.ei >= 0 && unlearnedOn(x.tid, x.ei));
 function mergeWeak(L, R) {
   const seen = new Set();
-  return [...(L || []), ...(R || [])]
-    .filter(x => x && (seen.has(x.d + "|" + x.aid) ? false : seen.add(x.d + "|" + x.aid)))
-    .sort((a, b) => b.d - a.d)
-    .slice(0, 100);
+  return weakCap(
+    [...(L || []), ...(R || [])].filter(x => x && (seen.has(x.d + "|" + x.aid) ? false : seen.add(x.d + "|" + x.aid)))
+  );
 }
 /* Zählung je Thema der letzten 30 Tage; full = mit Beispielen aus dem KI-Protokoll (für den Bericht) */
 function weakSummary(full) {
@@ -854,13 +924,18 @@ async function aiDiagnose() {
     return;
   }
   if (a.provider === "openai") {
-    try {
+    /* E-1203-1 (K-KI-1): jedes Modell einzeln, mit Protokolleintrag */
+    for (const m of openaiModels(a)) {
       const t0 = Date.now();
-      await openaiCall("Antworte mit OK.", "Test", a);
-      box.innerHTML = h + row(true, "Anbieter", `antwortet (${Date.now() - t0} ms)`);
-    } catch (e) {
-      box.innerHTML = h + row(false, "Anbieter", aiErrText(e));
+      try {
+        await openaiCall("Antworte mit OK.", "Test", { ...a, model: m }, { timeout: 20000, only: true });
+        put(row(true, m, `antwortet (${Date.now() - t0} ms)`));
+      } catch (e) {
+        aiLog(e.kind || "unknown", m, e.message);
+        put(row(false, m, aiErrText(e)));
+      }
     }
+    box.innerHTML = h;
     return;
   }
   // Schlüssel + verfügbare Modelle
@@ -918,10 +993,14 @@ async function aiDiagnose() {
     .filter(r => r.ok)
     .sort((x, y) => /lite/.test(x.m) - /lite/.test(y.m) || cands.indexOf(x.m) - cands.indexOf(y.m));
   if (good.length) {
-    CFG.ai.model = good[0].m;
+    /* E-1203-1 (K-KI-3): ein „lite“-Modell wird nie Einstellung – es springt nur vorübergehend ein (E-1007-38) */
+    const best = good.find(r => !/lite/.test(r.m));
+    if (best) CFG.ai.model = best.m;
     saveCfg();
     LAST_AI_ERR = null;
-    h += `<p style="color:var(--kuusi);margin-top:10px">✓ ${APP.teacher} ist erreichbar. Eingestellt: <b>${esc(good[0].m)}</b> (bestes erreichbares Modell). Fällt es aus, springen die anderen automatisch ein.</p>`;
+    h += best
+      ? `<p style="color:var(--kuusi);margin-top:10px">✓ ${APP.teacher} ist erreichbar. Eingestellt: <b>${esc(best.m)}</b> (bestes erreichbares Modell). Fällt es aus, springen die anderen automatisch ein.</p>`
+      : `<p style="color:var(--kuusi);margin-top:10px">✓ ${APP.teacher} ist erreichbar, gerade aber nur mit <b>${esc(good[0].m)}</b> (schwächeres Modell, springt vorübergehend ein; Prüfungen vergleichen bis dahin mit der Musterlösung). Die Einstellung bleibt beim besten Modell.</p>`;
   } else {
     const kinds = results.map(r => r.err && r.err.kind);
     const tip = kinds.includes("quota-day")

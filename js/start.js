@@ -280,6 +280,16 @@ const A = {
     if (!e) {
       /* anerkannte Vokabel-Antwort, deren Protokolleintrag schon weggefallen ist (E-1008-59) */
       const va = (S.vocAlt || []).find(x => x.aid === id);
+      /* Wort-Erklärung, deren Protokolleintrag schon weggefallen ist (E-1203-2, K-VO-4) */
+      const gl = !va && Object.values(S.gloss || {}).find(g => g && g.aid === id);
+      if (gl) {
+        glossFlag(id, !gl.x);
+        save();
+        b.textContent = gl.x
+          ? "✓ markiert – wird nicht mehr gezeigt (nochmal tippen = zurücknehmen)"
+          : "KI lag falsch?";
+        return;
+      }
       if (va) {
         vocAltFlag(id, !va.x);
         save();
@@ -292,6 +302,7 @@ const A = {
     e.flag = !e.flag;
     aiModelStat(e.m, "flag", e.flag ? 1 : -1);
     vocAltFlag(id, e.flag);
+    glossFlag(id, e.flag);
     S.aiAudit = auditCap(S.aiAudit);
     save();
     b.textContent = e.flag

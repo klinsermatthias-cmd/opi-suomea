@@ -95,3 +95,9 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - E-1031-2: Nach einem Netzfehler oder einer Zeitüberschreitung gilt die KI 2 Minuten als offline – freie Antworten sofort selbst bewerten statt bis zu einer Minute warten (Flugzeug, Hotel); Netzfehler sperren kein Modell.
 - E-1202-4: Schalter `APP.features.noAiGen` (Deutsch-Trainer an): die App-KI erzeugt keine Übungen mehr, neue Übungen schreibt Claude aus den Berichten.
 - E-1031-3: Lernergebnisse aus `lehrplan.md`, `chats/inhalte.md`, `archiv/lehrplan-verlauf.md` entfernt (nur noch privat). E-1031-4: CLAUDE.md beider Repos beschreiben wieder Hauptchat + zwei Inhalts-Chats mit E-/F-/D-Codes.
+
+## 3.12.2026 – Abgleich, KI-Ausweiche, Schwächen, Runden, Rückstand, Verlauf (E-1203-1 bis -5, E-1202-3, -5, -11)
+- E-1203-5: „Notfall-Version ohne Lektionen“ im DT war ein falscher Alarm der Simulation (Probe aus einer zurückgehaltenen Lektion). E-1203-4: Engine-Übernahme endet rot bei abweichenden Workflows.
+- E-1203-2: Abgleich verliert keine Kartenänderung ohne Bewertung (`mt`), ⚑ auf Wort-Erklärungen wirkt (`x`), eingespielte Sicherung wird nicht mehr von einem zweiten Gerät überschrieben (`applyRestore`). E-1203-1: OpenRouter-Weg mit Ausweich-Modellen, Sperre, Zeitgrenze; nie „lite“ für Einstufung/Vokabelprüfung/Vorgabe. E-1008-40 damit geschlossen.
+- E-1202-3: Schwächen auch aus Übersetzung/Lücke (andere Themen), einmal je Übung und Tag, 35 Tage statt 100 Einträge. E-1203-3: zweite Runde am Tag und Kurzrunde ohne Rückfall/reps, Fehler zählen bei Formatgrenzen mit.
+- E-1202-11: Themen-Rückstand > 2 Budgets pausiert neue Themen; Zeitmodell in der Simulation. E-1202-5: Verlauf mit Fehlerarten, Übungsarten-Quoten, Kartenrichtung und Monatsübersicht.

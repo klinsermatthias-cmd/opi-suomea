@@ -51,6 +51,7 @@
 //      Notfall-Version (E-1008-7), fremdes Lektionspaket und an Tag BAD_DAY (11) eine manipulierte lektionen.json
 //      (E-1008-12), automatische Gesamtanalyse höchstens alle 3 Tage und erst nach 5 Runden (E-1008-13),
 //      Deutsch-Trainer: Groß-/Kleinschreibung im Einstufungstest (E-1008-9)
+//  E-1202-11: Zeitmodell (TIME_MODEL) – Pflicht-Minuten je Morgen und Themen-Rückstand (K-TE-17) in der Auswertung
 //  Seit 12.10.2026 (Simulation an die Funktionen bis E-1010-6 angepasst):
 //  W15 Cloud wie die echte Supabase (Mikrosekunden, Vergleiche gte/lt, E-1010-3); an CAS_DAY (13) übernimmt sie PATCH still
 //      nicht → Ausweichweg per POST, am Tagesende hat die Cloud den Stand des PCs (E-1010-4)
@@ -389,9 +390,10 @@ let LESSONS = [];
 try { LESSONS = JSON.parse(fs.readFileSync(path.join(ROOT, "lektionen/lektionen.json"), "utf8")); } catch (e) {}
 /* Textstellen aus der Theorie einiger Lektionen (nur Buchstaben und Leerzeichen): dürfen nie im Lernstand, in der Cloud,
    in Tagesständen oder Sicherungsdateien stehen, wohl aber in der Notfall-Version (E-1008-7). Nicht die ersten Lektionen –
-   die erste spielt der Rundgang als Lektionspaket ein, die ersten drei manipuliert BAD_DAY. */
+   die erste spielt der Rundgang als Lektionspaket ein, die ersten drei manipuliert BAD_DAY. Auch nicht die letzten zwei –
+   die hält W8 bis REVEAL_DAY zurück (im Deutsch-Trainer war Lektion 31 sonst eine Probe: falscher Alarm, E-1203-5). */
 const snipOf = t => { const m = String((t && t.th) || "").split(/<[^>]*>/).flatMap(x => x.match(/[A-Za-zÄÖÜäöüß ]{34,}/g) || []); const s = m.sort((a, b) => b.length - a.length)[0]; return s ? s.trim().slice(0, 30) : null; };
-const SNIPS = [10, 20, 30].map(i => snipOf(LESSONS[i])).filter(s => s && s.length >= 25);
+const SNIPS = [...new Set([10, 20, 30].map(i => Math.max(3, Math.min(i, LESSONS.length - 3))))].map(i => snipOf(LESSONS[i])).filter(s => s && s.length >= 25);
 const log = [], problems = [];
 const P = m => { problems.push(m); console.log("✗ " + m); };
 
@@ -613,6 +615,9 @@ async function makeDevice(name) {
   return page;
 }
 const downloads = [];
+/* E-1202-11: öffentliches Zeitmodell (Sekunden) – Übung im Mittel aller Formate, Wortkarte, Theorie eines neuen Themas */
+const TIME_MODEL = { ex: 30, card: 8, theory: 300 };
+const timePlan = [];
 
 async function openDay(page, day, flags = {}) {
   // Uhr auf einer leeren Seite derselben Adresse umstellen – sonst liefe die App kurz mit der Uhr des Vortags
@@ -1790,6 +1795,15 @@ for (let day = 0; day < DAYS; day++) {
   await openDay(A, day, flags);
   if (AURP) await aurInject(A, day);
   await A.evaluate(p => (window.__simPBase = p), P_BASE).catch(() => {}); // W21
+  // E-1202-11: Zeitmodell – Pflicht des Tages am Morgen, geschätzt nach TIME_MODEL (öffentlich, grobe Mittelwerte)
+  { const pl = await A.evaluate(TM => { try {
+      const all = dueTopics(), today = dueTopicsToday().length, round = all.length >= 2 ? ROUND_MANY : ROUND_N,
+        newT = !!nextNewTopic() && S.daily.newTopics < S.settings.newTopicsPerDay && !topicBacklog(all),
+        cards = dueToday().length + newCardsAvail().length, wp = dueWordPacks().length;
+      const sec = today * round * TM.ex + (newT ? TM.theory + LEARN_MAX * TM.ex : 0) + cards * TM.card + wp * ROUND_N * TM.ex;
+      return { all: all.length, today, newT, cards, min: Math.round(sec / 60) };
+    } catch (e) { return null; } }, TIME_MODEL).catch(() => null);
+    if (pl) timePlan.push({ day, ...pl }); }
   // W20: Speicher voll – am Morgen danach muss die Arbeit des Tages noch da sein (aus der Cloud oder lokal)
   if (quota && quota.day === day - 1) {
     const kept = await A.evaluate(q => Object.values(S.cards).filter(c => c.last && c.last >= q.start && c.last < q.start + 86400000).length, quota).catch(() => -1);
@@ -1966,6 +1980,13 @@ dlOff.filter(d => !d.emb || d.snips < SNIPS.length).forEach(d => P(`Tag ${d.day}
 downloads.filter(d => d.err).forEach(d => P(`Tag ${d.day}: Download ${d.file} nicht lesbar: ${d.err}`));
 if (!dlOff.length && DAYS > 10) say("Notfall-Version nie heruntergeladen");
 console.log(`Downloads: ${downloads.length} (Notfall-Version ${dlOff.length}, Sicherungen/Rohdaten ${dlOther.length}); Lektionstext-Proben: ${SNIPS.length}`);
+// E-1202-11: Zeitmodell und Themen-Rückstand (K-TE-17) – geschätzte Pflicht-Minuten am Morgen, wartende Themen
+if (timePlan.length) {
+  const mins = timePlan.map(x => x.min), avg = mins.reduce((a, b) => a + b, 0) / mins.length, mx = Math.max(...mins),
+    maxAll = Math.max(...timePlan.map(x => x.all)), last = timePlan.slice(-7);
+  console.log(`Zeitmodell (${TIME_MODEL.ex} s je Übung, ${TIME_MODEL.card} s je Karte, ${TIME_MODEL.theory / 60} min Theorie): Pflicht Ø ${avg.toFixed(0)} min, höchstens ${mx} min (Tag ${timePlan[mins.indexOf(mx)].day}); fällige Themen höchstens ${maxAll}, an ${timePlan.filter(x => x.all > x.today).length} Tagen warten Themen, neue Themen pausiert an ${timePlan.filter(x => !x.newT && x.all > x.today).length} Tagen`);
+  if (last.length >= 7 && last.every((x, i) => !i || x.all > last[i - 1].all) && last[last.length - 1].all > 6) P(`Themen-Rückstand wächst seit 7 Tagen (${last.map(x => x.all).join(" → ")}, K-TE-17)`);
+}
 // E-1008-13: automatische Gesamtanalyse höchstens alle 3 Tage und erst nach 5 Runden (nach 7 Tagen nach 1 Runde).
 // Alle Zeitpunkte aus S.reports (auch Analysen beim App-Start, bevor die Simulation mitschreibt); „von Hand“ und die
 // Rundenzahl kennt nur der Mitschnitt (runGlobal).

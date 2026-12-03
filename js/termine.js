@@ -6,13 +6,15 @@
       a) erste Lernrunde unter 60 % ist kein Rückfall,  b) Wachstumsbremse (× TOPIC_GROW),
       c) unter 80 %: kürzer statt länger (LOW_MAX),     d) Wiederlernen nach Rückfall (RELEARN_SHARE),
       e) vorgezogen → höchstens gleich,                 f) Deckel topicCap (60 bzw. 30 Tage bei Schwächen),
-      g) blockCap (7 Tage, wenn ein gesperrtes Folgethema wartet).
+      g) blockCap (7 Tage, wenn ein gesperrtes Folgethema wartet),
+      h) zweite Runde am selben Tag / Kurzrunde: Ease, Wiederholungen, Rückfälle bleiben (E-1203-3).
    2. KI-Rundenauswertung (topicAiDays): darf innerhalb topicIvMax abweichen; unter 80 % und bei vorgezogenen
       Runden nur verkürzen. Setzt nur den Termin, der Abstand des Plans bleibt.
    3. Vorziehen ohne Bewertung (früherer Termin gewinnt, Abstand bleibt): Gesamtanalyse (applyReschedule),
       gemischte Runde und Langzeit-Check (pullTopics), Schwächen-Vorzug (weakPlan, wirkt beim Lesen über topicDue).
    4. Tagesbudget (dueTopicsToday): höchstens topicBudget() Wiederholungen am Tag, dringendste zuerst; der Rest
-      bleibt fällig und kommt an den Folgetagen.
+      bleibt fällig und kommt an den Folgetagen. Warten mehr als TOPIC_BACKLOG_X Budgets, pausieren neue Themen
+      (topicBacklog, E-1202-11).
    5. Außerhalb dieser Datei: Abgleich (mergeStates: jüngere Runde gewinnt, bei Gleichstand der frühere Termin),
       Zurücksetzen/Löschen (ansichten.js, daten.js).
    ============================================================ */
@@ -58,9 +60,13 @@ function topicAiDays(id, aiDays, score, baseDays, reps, pulled) {
    springen): gerechnet wird mit der seit der letzten Runde vergangenen Zeit, nicht mit dem geplanten Abstand. Wurde
    das Thema wegen Schwächen vorgezogen (Schwächen-Vorzug, gemischte Runde, Langzeit-Check, Gesamtanalyse), bleibt der
    Abstand höchstens gleich. Reihenfolge der Regeln: siehe Kopf dieser Datei. */
-function topicBase(s, score, q, id) {
+function topicBase(s, score, q, id, opt = {}) {
+  /* E-1203-3 (K-TE-7): die Kurzrunde der schwachen Teilregel prüft nur einen Teil – kein Rückfall des ganzen Themas */
+  const short = !!opt.short;
+  if (short) q = Math.max(q, 3);
   if (score < 0.6) q = Math.min(q, 2);
   else if (score < 0.8) q = Math.min(q, 3);
+  if (short) q = Math.max(q, 3);
   s = s || {};
   const iv = s.interval || 0,
     lastD = ((s.hist || []).slice(-1)[0] || {}).d || 0,
@@ -89,12 +95,22 @@ function topicBase(s, score, q, id) {
   }
   /* e) vorgezogen */
   if (pulled) days = Math.min(days, iv);
+  /* h) E-1203-3 (K-TE-4): zweite Runde am selben Tag und Kurzrunde ändern Ease, Wiederholungen und Rückfälle nicht
+     (höchstens eine Änderung je Thema und Tag); am selben Tag bleibt der Abstand – ein schlechteres Ergebnis verkürzt ihn */
+  const sameDay = !fresh && lastD >= startOfDay();
+  if (sameDay || short) {
+    base.ease = s.ease ?? 2.5;
+    base.reps = s.reps || 0;
+    base.lapses = s.lapses || 0;
+    base.lapseIv = s.lapseIv || 0;
+    if (sameDay && iv > 0) days = score < 0.8 ? Math.min(iv, days) : iv;
+  }
   /* f), g) Deckel */
   return { base, days: Math.max(1, Math.min(days, topicCap(id), blockCap(id, score))), pulled };
 }
 /* Bewertung übernehmen: Ease, Wiederholungen, Fehlschläge, Abstand und Termin nach Plan (rateTopic) */
-function topicRate(s, score, q, id) {
-  const r = topicBase(s, score, q, id);
+function topicRate(s, score, q, id, opt) {
+  const r = topicBase(s, score, q, id, opt);
   s.ease = r.base.ease;
   s.reps = r.base.reps;
   s.lapses = r.base.lapses;
@@ -240,7 +256,7 @@ function topicDue(id, wp) {
 function weakPlanText(id, wp) {
   const w = (wp || weakPlan())[id];
   return w && w.moved
-    ? `Vorgezogen: In freien Antworten (Schreiben, Dialog, Rollenspiel) hast du seit der letzten Runde ${w.n}× Fehler zu diesem Thema gemacht.`
+    ? `Vorgezogen: In anderen Übungen (Schreiben, Dialog, Übersetzungen …) hast du seit der letzten Runde ${w.n}× Fehler zu diesem Thema gemacht.`
     : "";
 }
 /* fällige Themen; der Termin berücksichtigt den Schwächen-Vorzug (topicDue, E-1008-22). Wortschatz-Pakete sind keine
@@ -262,6 +278,13 @@ const TOPIC_DAY_DEFAULT = 2;
 function topicBudget() {
   const n = S.settings.topicReviewsPerDay;
   return n === 0 ? Infinity : n > 0 ? n : TOPIC_DAY_DEFAULT;
+}
+/* E-1202-11 (K-TE-17): Warten mehr als TOPIC_BACKLOG_X Tagesbudgets an fälligen Themen, pausieren neue Themen –
+   sonst wüchse der Rückstand, weil das Budget ihn nur verteilt. Bei „alle“ (Budget ∞) nie. */
+const TOPIC_BACKLOG_X = 2;
+function topicBacklog(all) {
+  const b = topicBudget();
+  return Number.isFinite(b) && b > 0 && (all || dueTopics()).length > TOPIC_BACKLOG_X * b;
 }
 function topicUrgency(t, wp) {
   const s = S.topics[t.id],

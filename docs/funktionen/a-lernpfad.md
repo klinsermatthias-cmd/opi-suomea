@@ -219,8 +219,8 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Codes:** E-1007-59, S-1014-8, D-1014-43, E-1202-2
 
 ### Tageslimit neue Themen und Rückstand-Sperre
-- **Was:** Neues Thema auf „Heute“ nur, solange `S.daily.newTopics < newTopicsPerDay` (1–3, Standard 2) und – ohne grammarFirst – kein Rückstand (mehr fällige Karten als `maxReviews`, wenn > 0). Gezählt wird erst die bewertete Abschlussrunde (`rateTopic`), nicht Öffnen oder Lernschritte; Themenliste/Themenseite sind nicht gedeckelt.
-- **Wo:** `ansichten.js`: `renderToday` (`capped`, `backlog`), `renderView` (Tageswechsel); `daten.js`: `migrate`, `mergeStates` (Max je Tag); `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings` (`newtop`); `start.js` (Änderung)
+- **Was:** Neues Thema auf „Heute“ nur, solange `S.daily.newTopics < newTopicsPerDay` (1–3, Standard 2) und kein Rückstand: ohne grammarFirst mehr fällige Karten als `maxReviews` (wenn > 0), in beiden Apps mehr als 2 Tagesbudgets fällige Themen (`topicBacklog`, E-1202-11). Gezählt wird erst die bewertete Abschlussrunde (`rateTopic`), nicht Öffnen oder Lernschritte; Themenliste/Themenseite sind nicht gedeckelt.
+- **Wo:** `ansichten.js`: `renderToday` (`capped`, `backlog`), `renderView` (Tageswechsel); `termine.js`: `topicBacklog`; `daten.js`: `migrate`, `mergeStates` (Max je Tag); `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings` (`newtop`); `start.js` (Änderung)
 - **Daten:** `S.daily.newTopics`, `S.daily.date`, `S.settings.newTopicsPerDay`, `S.settings.maxReviews`
 - **Schalter:** `S.settings.newTopicsPerDay`, `S.settings.maxReviews`, `APP.features.grammarFirst`
 - **Hängt zusammen mit:** Als Nächstes, Mehr üben (zeigt neues Thema nur ungedeckelt), Freischalt-Runde auf Heute (gedeckeltes neues Thema verhindert sie).

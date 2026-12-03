@@ -9,7 +9,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 ### KI einrichten und ein-/ausschalten
 - **Was:** Anbieter (Gemini / OpenAI-kompatibel / ohne KI), Schlüssel, optional Modell und Basis-URL; „Speichern & testen“ schickt eine Testfrage. Schalter „KI-Lehrkraft An/Aus“ (synchronisiert); Schlüssel nur auf dem Gerät. Ohne Schlüssel oder ausgeschaltet gilt überall `aiReady() = false`.
 - **Wo:** `ansichten.js`: `aiSave`; `ki.js`: `aiReady`; `start.js`: Aktion `toggleai`; `verwaltung.js` (Einstellungen-Zeile „KI-Anbieter“)
-- **Daten:** `CFG.ai` {provider, key, model, baseUrl} (nur Gerät), `S.settings.ai` (Standard true)
+- **Daten:** `CFG.ai` {provider, key, model, baseUrl, fallback} (nur Gerät), `S.settings.ai` (Standard true)
 - **Schalter:** `S.settings.ai`, `CFG.ai.provider` („none“)
 - **Hängt zusammen mit:** allen KI-Features (prüfen `aiReady` vorher); `aiCall` selbst prüft nur `CFG.ai`, nicht `S.settings.ai`
 - **Test:** `tools/pruefen/ki.mjs` (simuliertes Gemini, mehrere Teile)
@@ -25,19 +25,19 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Codes:** E-1007-38, E-1007-65
 
 ### OpenAI-kompatibler Anbieter (OpenRouter, Groq, …)
-- **Was:** Ein Aufruf `/chat/completions` an `baseUrl` (Standard Groq, Modell Standard `llama-3.3-70b-versatile`), Zeitgrenze fest 30 s, keine Ausweiche, kein JSON-Modus; 429 → quota-min, 401/403 → key, 5xx → overload; Originalmeldung als `detail`. Anbietername für Meldungen aus dem Host.
-- **Wo:** `ki.js`: `openaiCall`, `aiProvName`
-- **Daten:** `CFG.ai.baseUrl`, `CFG.ai.model`
+- **Was:** `/chat/completions` an `baseUrl` (Standard Groq, Modell Standard `llama-3.3-70b-versatile`), kein JSON-Modus. Seit E-1203-1 (K-KI-1) wie Gemini: Modelle der Reihe nach (`model`, dann `fallback` mit Komma getrennt, Feld unter „Erweitert“), ausgefallene über `CFG.aiDown` gesperrt, Zeitgrenze des Aufrufs (`opt.timeout`, Prüfungen 20 s), Netzfehler sofort (E-1031-2); 429 → quota-day/quota-min, 401/403 → key, 5xx → overload
+- **Wo:** `ki.js`: `openaiCall`, `openaiModels`, `aiProvName`; `ansichten.js`: `aiSave`
+- **Daten:** `CFG.ai.baseUrl`, `CFG.ai.model`, `CFG.ai.fallback`, `CFG.aiDown`
 - **Schalter:** `CFG.ai.provider === "openai"`
 - **Hängt zusammen mit:** Fehlermeldungen (Anbietername), Verbindung prüfen (nur ein Testaufruf)
 - **Test:** `tools/pruefen/ki.mjs` („KI-Fehlermeldung: Anbieter und Originalmeldung“)
 - **Codes:** E-1008-35
 
 ### Strenge Aufgaben: kein Lite-Modell, kürzere Zeitgrenze
-- **Was:** Für `STRICT_KINDS` (pruefung, schreibaufgabe, dialog, uebungen, schreiben, rollenspiel, hoeren) nie „lite“-Modelle und 20 s je Anfrage statt 30 s; fällt alles aus, gilt Musterlösung/Selbstwertung.
-- **Wo:** `ki.js`: `aiCall`, `STRICT_KINDS`
+- **Was:** Für `STRICT_KINDS` (pruefung, schreibaufgabe, dialog, uebungen, schreiben, rollenspiel, hoeren) nie „lite“-Modelle und 20 s je Anfrage statt 30 s; `NO_LITE_KINDS` = diese plus einstufung und vokabel (E-1203-1, K-KI-2): nie „lite“, Zeitgrenze wie bisher; fällt alles aus, gilt Musterlösung/Selbstwertung.
+- **Wo:** `ki.js`: `aiCall`, `STRICT_KINDS`, `NO_LITE_KINDS`
 - **Daten:** –
-- **Schalter:** `STRICT_KINDS`
+- **Schalter:** `STRICT_KINDS`, `NO_LITE_KINDS`
 - **Hängt zusammen mit:** Gemini-Ausweiche (deckelt Modellliste); nicht für einstufung, vokabel, auswertung, analyse, frage, wort
 - **Test:** `tools/pruefen/ki.mjs` („Keine Fehler lernen: … kein Lite-Modell …“)
 - **Codes:** E-1007-54
@@ -52,7 +52,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Codes:** E-1008-35
 
 ### Verbindung prüfen
-- **Was:** Prüft Internet, KI-Schalter, Schlüssel; Gemini: Modellliste abrufen, bis 7 Modelle einzeln testen (20 s, `only`), bestes erreichbares (nicht-lite zuerst) als `CFG.ai.model` speichern, Tipp je Fehlerart, letzte 8 Probleme. OpenAI-kompatibel: ein Testaufruf.
+- **Was:** Prüft Internet, KI-Schalter, Schlüssel; Gemini: Modellliste abrufen, bis 7 Modelle einzeln testen (20 s, `only`), bestes erreichbares nicht-lite-Modell als `CFG.ai.model` speichern (antworten nur lite-Modelle, bleibt die Einstellung, E-1203-1, K-KI-3), Tipp je Fehlerart, letzte 8 Probleme. OpenAI-kompatibel: jedes Modell (`openaiModels`) einzeln mit Protokolleintrag.
 - **Wo:** `ki.js`: `aiDiagnose`, `aiLogHTML`; Aktion `aidiag`
 - **Daten:** `CFG.ai.model`, `CFG.aiLog`
 - **Schalter:** –
@@ -72,7 +72,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 ### KI-Prüfung von Lücke und Übersetzung
 - **Was:** Passt eine Antwort nicht lokal (nach Tippfehler-, Groß-/Klein- und Lückenkurzschlüssen), urteilt die KI mit `JUDGE_RULES` (gleichwertige Alternativen richtig, 1-Buchstaben-Tippfehler richtig, Inhalt vollständig, Korrektur nie falscher; Endungs-Lücke nur exakt die Form) und `EXPLAIN_RULE`; nennt Fehlerarten. Ergebnis inkl. Korrektur und `_aid`.
 - **Wo:** `ki.js`: `aiJudge`, `JUDGE_RULES`, `EXPLAIN_RULE`; `uebungen.js`: `textCheck`; `formate.js` (FMT gap/tr)
-- **Daten:** `S.aiAudit`, `S.weak` (k „satz“, nur `f`)
+- **Daten:** `S.aiAudit`, `S.weak` (k „satz“: `f`, seit E-1202-3 auch `g` = andere Themen)
 - **Schalter:** `exStrict`, `baseAnswer`, `SP.judge/strict/tolerance/caseRule/explainAvoid/explainTopic` (je Lernsprache)
 - **Hängt zusammen mit:** Rundenergebnis (setzt richtig/falsch), Fehlerarten, KI-Protokoll; kein `STEP_RULE`
 - **Test:** `tools/pruefen/ki.mjs` („Keine Fehler lernen…“, „KI-Aufträge…“), `tools/pruefen/befunde.mjs` (E-1009-12)
@@ -151,9 +151,9 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Codes:** E-1008-59
 
 ### Schwächen nach Thema
-- **Was:** Bei Fehlern in Schreibaufgabe, Dialog, freiem Schreiben und Rollenspiel nennt die KI bis 3 gelernte Themen, deren Regel verletzt wurde (nur `status: learning`, sonst leer). Gespeichert mit Fehlerarten; Bericht „SCHWÄCHEN NACH THEMA“ (30 Tage, je Thema 3 Beispiele aus dem Protokoll). Treffer aus als „Noch nicht gelernt?“ gemeldeten Übungen zählen nicht.
-- **Wo:** `ki.js`: `weakAsk`, `WEAK_FIELD`, `weakTags`, `weakNote`, `weakText`, `weakCounts`, `mergeWeak`, `weakSummary`, `weakReport`
-- **Daten:** `S.weak` (max. 100: {d, k, tid, g, aid, f?, m?, ei?})
+- **Was:** Bei Fehlern in Schreibaufgabe, Dialog, freiem Schreiben, Rollenspiel und seit E-1202-3 auch in Übersetzung und Lücke (`aiJudge`: nur andere Themen als das der Übung, nicht im Lernschritt) nennt die KI bis 3 gelernte Themen, deren Regel verletzt wurde (nur `status: learning`, sonst leer). Gespeichert mit Fehlerarten; Bericht „SCHWÄCHEN NACH THEMA“ (30 Tage, je Thema 3 Beispiele aus dem Protokoll). Treffer aus als „Noch nicht gelernt?“ gemeldeten Übungen zählen nicht.
+- **Wo:** `ki.js`: `weakAsk`, `WEAK_FIELD`, `weakTags`, `weakNote`, `weakCap`, `weakText`, `weakCounts`, `mergeWeak`, `weakSummary`, `weakReport`, `aiJudge`
+- **Daten:** `S.weak` ({d, k, tid, g, aid, f?, m?, ei?}; `weakCap`: alles der letzten `WEAK_KEEP_DAYS` = 35 Tage bis `WEAK_MAX` = 600, mindestens die 100 jüngsten, E-1202-3); dieselbe Übung (k, tid, ei) zählt höchstens einmal am Tag
 - **Schalter:** `WEAK_TAGS` (Konstante, true)
 - **Hängt zusammen mit:** Vorziehen, Themenabstand (`topicCap`, termine.js), schwache Teilregel (`weakStep`, uebungen.js), Gesamtanalyse, Verlauf (`histWeak`), Meine Schwächen
 - **Test:** `tools/pruefen/ki.mjs` („Schwächen nach Thema…“), `befunde.mjs` (S-1014-9)
@@ -343,7 +343,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Thementermin `S.topics[id].due`:** Rundenauswertung (KI-Termin, gedeckelt durch `topicIvMax`/`topicCap`/`blockCap`) → Gesamtanalyse `applyReschedule` (nur früher) → `weakPlan`/`topicDue` (virtuell, nur wenn früher als `due`). Gewinner: der früheste Termin; nach der nächsten Runde verfallen Vorzug und alte Treffer. Details Bereich B.
 - **Themen-Höchstabstand `topicCap`:** liest `weakHits` (30 Tage, ≥ 2 Treffer → 30 statt 60 Tage), seit E-1202-9 nur mit eingeschaltetem „Schwächen vorziehen“ (`weakPlanOn`).
 - **Urteil einer Freitext-Antwort (Rundenergebnis):** `localCheck` → „Nur vertippt?“ (`typoOf`) → Kurzschlüsse ohne KI (Groß/Klein, ganz andere Lücke, ganzes Wort) → `aiReady`? → `aiJudge`/`schJudge`/`dlgJudge` (+ `STEP_RULE` nur bei sch/dlg) → bei Ausfall `showOffline`/`selfJudge` → nachträglich „Ich werte es als richtig“ (`selfTypoAccept`). Gewinner: die letzte Entscheidung der/des Lernenden; bei KI-Übungen später Claudes ✗ (`kiFalsch` streicht den Fehler).
-- **Schwächenliste `S.weak`:** Schreiber `aiJudge` (nur `f`), `schJudge`, `dlgJudge` (`g`, `f`, `m`), `checkWrite`, `sendChat` → `mergeWeak` (Sync, Dedupe d|aid) → Kappe 100 → Filter `weakCounts` („Noch nicht gelernt?“). Leser: `weakPlan`, `weakHits`/`topicCap`, `weakStep`, `weakSummary`/`kindSummary` (Bericht + Gesamtanalyse), `myWeakCardHTML`, `histWeak`. Niemand löscht gezielt; es gewinnt die Kappe (neueste 100).
+- **Schwächenliste `S.weak`:** Schreiber `aiJudge` (`g` ohne eigenes Thema, `f`), `schJudge`, `dlgJudge` (`g`, `f`, `m`), `checkWrite`, `sendChat` → `weakNote` (einmal je Übung und Tag) → `mergeWeak` (Sync, Dedupe d|aid) → `weakCap` (35 Tage, mind. 100) → Filter `weakCounts` („Noch nicht gelernt?“). Leser: `weakPlan`, `weakHits`/`topicCap`, `weakStep`, `weakSummary`/`kindSummary` (Bericht + Gesamtanalyse), `myWeakCardHTML`, `histWeak`. Niemand löscht gezielt; es gewinnt die Kappe (neueste 100).
 - **Freischaltung KI-Übungen:** `S.genUnlock` (Gesamtanalyse + `basicsStatus`) ODER `basicSolid` ODER `genWeak` → `genUnlockedFor` → Knopf/`genAutoStock` → `S.genReview` → `loadGenVerdicts` → `approvedGen` → `topicPool`. `genUnlock` wird nie zurückgenommen (Merge: an gewinnt).
 - **Bevorzugtes Modell `CFG.ai.model`:** `aiSave` (Eingabe) → `aiModelFix` (einmalig lite → bestes) → `aiDiagnose` (bestes erreichbares) → `geminiCall` versucht es zuerst, `CFG.aiDown` überspringt vorübergehend, `noLite` filtert. Gewinner: der letzte Schreiber (meist Verbindung prüfen).
 - **Gespeicherter Teststand `S.placement`:** Eingabe-Listener → `ptCheckSection`/`localGrade` → `ptself` → `ptAIGrade`/`ptAIWriting` (überschreibt Selbsteinschätzung) → `ptImport` (nur Leeres) → `mergePlacement` (geprüft vor ungeprüft) → `ptFinish`. Sync wartet, solange `PT_BUSY` belegt ist.
@@ -351,11 +351,11 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **KI-Kontingent (gemeinsam):** Vordergrund (Prüfungen, Frag, Rundenauswertung) und Hintergrund (`genAutoStock`, `maybeAutoGlobal`, `ownEnrich`) teilen Modelle und `CFG.aiDown`; Hintergrund prüft keine laufende Runde außer `genAutoStock`.
 
 ## Konflikte und Lücken (KI)
-- **K-KI-1 (mittel):** Der OpenAI-kompatible Weg (laut `docs/ki-qualitaet.md` nutzt Opi suomea OpenRouter) hat keine der Gemini-Sicherungen: keine Modell-Ausweiche, keine `aiDown`-Sperre, `opt.timeout` ignoriert (immer 30 s statt 20 s für `STRICT_KINDS`, mit `aiJSON`-Wiederholung bis 60 s), 429 immer „quota-min“; `aiDiagnose` macht nur einen Testaufruf ohne `aiLog`. `ki.js`: `openaiCall`, `aiDiagnose`. Fix: `opt.timeout` durchreichen und optional eine Ausweich-Modellliste für OpenAI-Anbieter.
-- **K-KI-2 (mittel):** `STRICT_KINDS` enthält weder „einstufung“ noch „vokabel“ – Bewertung des Einstufungstests und Vokabelprüfung dürfen auf lite-Modelle fallen, obwohl E-1007-54 „Prüfen nie mit lite“ verlangt. `ki.js`: `STRICT_KINDS`/`aiCall`. Fix: beide Arten aufnehmen.
-- **K-KI-3 (mittel):** Antworten bei „Verbindung prüfen“ nur lite-Modelle (z. B. flash-Kontingent leer), speichert `aiDiagnose` ein lite-Modell als `CFG.ai.model`; `aiModelFix` läuft nie wieder → lite bleibt dauerhaft zuerst für alle nicht strengen Arten (Rundenauswertung, Analyse, Frag, Wort) – genau das Problem von E-1007-38. `ki.js`: `aiDiagnose`. Fix: nur nicht-lite speichern bzw. lite nie als Einstellung übernehmen.
+- **K-KI-1 (mittel) – ✔ behoben (E-1203-1):** `openaiCall` mit Ausweich-Modellen (`CFG.ai.fallback`), `aiDown`-Sperre, `opt.timeout`, 429 Tag/Minute; `aiDiagnose` testet jedes Modell mit `aiLog`.
+- **K-KI-2 (mittel) – ✔ behoben (E-1203-1):** `NO_LITE_KINDS` enthält „einstufung“ und „vokabel“ (nie lite, Zeitgrenze unverändert).
+- **K-KI-3 (mittel) – ✔ behoben (E-1203-1):** `aiDiagnose` speichert nur ein nicht-lite-Modell; antworten nur lite-Modelle, bleibt `CFG.ai.model` und die Meldung sagt es.
 - **K-KI-4 (mittel) – ✔ behoben (E-1202-9), Rest offen (niedrig: Kartentext):** „Schwächen vorziehen: Aus“ wirkte nicht vollständig: `topicCap` (jetzt termine.js) nutzte `weakHits` ohne `weakPlanOn()` → Themen mit 2 Treffern blieben auf 30 Tage gedeckelt (jetzt geprüft). Offen: die Karte „Meine Schwächen“ verspricht auch bei „Aus“ „holt … früher“ (`ueberblick.js`: `myWeakCardHTML`). Fix: Satz nur mit `weakPlanOn()` zeigen.
-- **K-KI-5 (mittel, Menge unsicher):** `S.weak` ist auf 100 Einträge gekappt und wird auch von jeder falsch gewerteten Satzprüfung (k „satz“, nur Fehlerarten) gefüllt; bei vielen KI-geprüften Fehlern decken 100 Einträge weniger als 30 Tage ab → Bericht „30 Tage“, `topicCap` (30 Tage) und `weakPlan` sehen alte Themen-Treffer nicht mehr. `ki.js`: `weakNote`, `mergeWeak`. Fix: zeitbasierte Kappe (30 Tage) mit höherer Obergrenze oder getrennte Kappe je Art.
+- **K-KI-5 (mittel) – ✔ behoben (E-1202-3):** `weakCap` statt Kappe 100: alles der letzten 35 Tage (bis 600 Einträge), mindestens die 100 jüngsten – in `weakNote` und `mergeWeak`.
 - **K-KI-6 (niedrig):** Der Kommentar „Prüfungen höchstens ca. 40 s“ stimmt nicht: je Modell bis 2 × 20 s (5xx-Retry) bzw. leere Antwort + Retry, ein eigenes `a.model` ergibt ein drittes nicht-lite-Modell, `aiJSON` wiederholt den ganzen `aiCall` bei ungültigem JSON → im Schlimmsten > 2 min Warten auf die Prüfung. `ki.js`: `aiCall`, `geminiCall`, `aiJSON`. Fix: Gesamtfrist in `aiCall` (AbortController über alle Versuche).
 - **K-KI-7 (niedrig):** „KI lag falsch?“ zurücknehmen übersteht den Abgleich nicht: der Merge in `daten.js` ODER-verknüpft `flag`, ein anderes Gerät mit ⚑ setzt die Markierung zurück; `mm.flag −1` zählt nur lokal. Fix: Markierung mit Zeitstempel speichern, der neuere gewinnt.
 - **K-KI-8 (niedrig):** „Frag …“ vor dem Prüfen liefert Regel-Hinweise ohne Folgen für die Wertung, „📖 Regel ansehen“ (S-1014-54) wertet die Übung dagegen als nicht richtig. `ki.js`: `askExercise`. Fix: Frage vor dem Prüfen im Lernschritt/ersten Lernen wie `peek` behandeln oder Unterschied bewusst dokumentieren.

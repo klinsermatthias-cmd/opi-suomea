@@ -120,7 +120,8 @@ function glossLocal(w, ctx) {
   const withPh = g => (g && ph ? { ...g, phrase: ph } : g);
   if (d[k]) return withPh({ ...d[k], w: k });
   const g = S.gloss && S.gloss[k];
-  if (g) return withPh({ ...g, w: k, ai: 1 });
+  /* ⚑ „KI lag falsch?“ (E-1203-2, K-VO-4): markierte Erklärung nicht mehr zeigen – beim nächsten Antippen fragt die App neu */
+  if (g && !g.x) return withPh({ ...g, w: k, ai: 1 });
   const num = SP.number && SP.number(k, d);
   if (num) return withPh({ ...num, w: k });
   for (const [e, note] of SP.ends) {
@@ -346,6 +347,19 @@ function vocabHint(ex, tid) {
     return [];
   return L;
 }
+/* ⚑ auf einer Wort-Erklärung des Coachs: Erklärung mit dieser aid markieren bzw. Markierung zurücknehmen (K-VO-4) */
+function glossFlag(aid, on) {
+  let n = 0;
+  for (const k in S.gloss || {}) {
+    const g = S.gloss[k];
+    if (!g || !aid || g.aid !== aid) continue;
+    if (on) g.x = 1;
+    else delete g.x;
+    g.xt = Date.now();
+    n++;
+  }
+  return n;
+}
 function vhintPenalty(e) {
   const rid = e.id + "-r",
     c = S.cards[rid];
@@ -357,6 +371,7 @@ function vhintPenalty(e) {
     c.interval = Math.max(1, Math.round((c.interval || 1) / 2));
   }
   c.ease = Math.max(1.3, (c.ease || 2.5) - 0.15);
+  c.mt = Date.now();
 }
 function showVocabHint() {
   const se = SESSION;

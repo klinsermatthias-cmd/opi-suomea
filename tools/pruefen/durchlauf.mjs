@@ -487,7 +487,8 @@ export default async function durchlauf(P) {
     // Vokabeln „↶ Zurück“: jede Bewertung exakt rückgängig, neue Wahl zählt; auch nach dem Rundenende
     { const ids = Object.keys(S.cards).slice(0, 3);
       ids.forEach(id => Object.assign(S.cards[id], { isNew: false, reps: 2, interval: 4, ease: 2.5, lapses: 0, due: Date.now() - 1000 }));
-      const snap = () => JSON.stringify({ c: ids.map(id => S.cards[id]), n: S.daily.newCards, r: S.stats.reviews });
+      /* mt (Änderungszeit für den Abgleich, E-1203-2) setzt „Zurück“ absichtlich neu */
+      const snap = () => JSON.stringify({ c: ids.map(id => ({ ...S.cards[id], mt: 0 })), n: S.daily.newCards, r: S.stats.reviews });
       for (const k of ["again", "hard", "good", "easy"]) {
         SESSION = { kind: "vocab", queue: ids.slice(), done: 0, again: 0, shown: false }; renderCard(); flipCard();
         const before = snap(); rateCard(k);

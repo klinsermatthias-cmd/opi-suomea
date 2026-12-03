@@ -117,8 +117,8 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63
 
 ### Zurücksetzen- und Lösch-Merkzeichen im Abgleich
-- **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt.
-- **Wo:** `daten.js`: `applyResets`, `applyWipe`, `restoreWins`, `inWins`, `dropOld`, `wdKey`
+- **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt. `applyRestore` (E-1203-2, K-DA-2): was ein anderes Gerät im Fenster (from, at] einer eingespielten Sicherung gelernt hat, fällt weg.
+- **Wo:** `daten.js`: `applyResets`, `applyWipe`, `applyRestore`, `stateLatest`, `RESTORE_LISTS`, `restoreWins`, `inWins`, `dropOld`, `wdKey`, `cardMod`
 - **Daten:** `S.resets`, `S.wiped`, `S.restoreWins` (max. 10), `S.restored`, `S.wipeUndone`
 - **Schalter:** –
 - **Hängt zusammen mit:** Thema zurücksetzen, Fortschritt löschen, Sicherung einspielen/älteren Stand laden (setzen Fenster); läuft als Letztes in `mergeStates` und gewinnt
@@ -258,13 +258,13 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Codes:** E-1010-6
 
 ### Verlauf
-- **Was:** Kurzer Eintrag `{d, k, lvl?, t, w, ok, weak, sl}` nach jeder Gesamtanalyse, jedem Langzeit-Check und sonst höchstens wöchentlich nach einer Themenrunde; max. `HIST_MAX` = 400; Karte „Verlauf“ (8 Einträge, Trend gegen Stand ≥ 14 Tage älter, ±5 %, neue Schwächen ≥ 2) und Bericht VERLAUF (15 Einträge).
-- **Wo:** `verlauf.js`: `histAdd`, `histTick`, `histWeak`, `histTrend`, `histCardHTML`, `histReport`, `mergeHistory`, `HIST_KIND`
+- **Was:** Kurzer Eintrag `{d, k, lvl?, t, w, ok, weak, sl, f?, fq?, vr}` nach jeder Gesamtanalyse, jedem Langzeit-Check und sonst höchstens wöchentlich nach einer Themenrunde; max. `HIST_MAX` = 400; Karte „Verlauf“ (8 Einträge, Trend gegen Stand ≥ 14 Tage älter, ±5 %, neue Schwächen ≥ 2) und Bericht VERLAUF (`HIST_REP` = 15 Einträge). Seit E-1202-5 (Langzeit-Verlauf): `f` = Fehlerarten der letzten 30 Tage (`histKinds`, höchstens 8), `fq` = Übungsarten bisher `{Typ: [Versuche, richtig]}`, `vr` = gelernte Karten je Richtung; der Trend nennt die Quoten je Übungsart seit dem Vergleichsstand (`histQuota`); ältere Einträge als MONATSÜBERSICHT (`histMonths`: je Monat letzter Stand, Ø %, Schwächen, Fehlerarten, Quoten); älter als `HIST_SLIM` = 180 Tage behalten nur die Monats-letzten Einträge `f`/`fq` (`histSlim`).
+- **Wo:** `verlauf.js`: `histAdd`, `histTick`, `histWeak`, `histKinds`, `histSlim`, `histQuota`, `histTop`, `histMonths`, `histMonth`, `histTrend`, `histCardHTML`, `histReport`, `mergeHistory`, `HIST_KIND`, `HIST_REP`, `HIST_SLIM`
 - **Daten:** `S.history`
 - **Schalter:** –
 - **Hängt zusammen mit:** Gesamtanalyse (`ki-auswertung.js`), Langzeit-Check/Rundenende (`uebungen.js`), Schwächenliste (`S.weak`), Ausrutscher (`S.slips`), Fortschritt-Ansicht
-- **Test:** `tools/pruefen/befunde.mjs` (Verlauf)
-- **Codes:** S-1013-39
+- **Test:** `tools/pruefen/befunde.mjs` (Verlauf, E-1202-5)
+- **Codes:** S-1013-39, E-1202-5
 
 ### App-Fehler-Protokoll
 - **Was:** Skriptfehler, unbehandelte Promises, Ansichts- und Aktionsfehler, Sync-/Lade-/Speicherprobleme als `{d, dev, w, m}` (Meldung ≤ 160 Zeichen, gleiche Meldung am selben Ort ≤ 1×/Stunde), max. 40; Bericht APP-FEHLER (30 Tage, 20 Zeilen).
@@ -357,13 +357,13 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Codes:** D-1025-1, D-1025-27
 
 ### Engine-Übernahme in den Deutsch-Trainer
-- **Was:** Workflow (nur außerhalb opi-suomea) täglich 03:17 UTC und auf Knopf: holt den in Opi veröffentlichten Commit aus `version.json`, kopiert alle Dateien aus `tools/engine-dateien.txt` (abweichende Workflow-Dateien nur Warnung, nicht kopiert), prüft mit DT-Inhalten, committet, pusht und startet „Prüfen und veröffentlichen“.
+- **Was:** Workflow (nur außerhalb opi-suomea) täglich 03:17 UTC und auf Knopf: holt den in Opi veröffentlichten Commit aus `version.json`, kopiert alle Dateien aus `tools/engine-dateien.txt` (weicht eine Workflow-Datei ab, übernimmt der Lauf nichts und endet rot, E-1203-4; früher nur Warnung, nicht kopiert), prüft mit DT-Inhalten, committet, pusht und startet „Prüfen und veröffentlichen“.
 - **Wo:** `.github/workflows/engine-uebernehmen.yml`, `tools/engine-dateien.txt`
 - **Daten:** –
 - **Schalter:** –
 - **Hängt zusammen mit:** Prüfen und veröffentlichen, Versionsprüfung
 - **Test:** keiner (Lauf im DT-Repo)
-- **Codes:** E-1008-8, D-1025-1, D-1025-27
+- **Codes:** E-1008-8, D-1025-1, D-1025-27, E-1203-4
 
 ### Prüfskript tools/pruefen.mjs
 - **Was:** Ruft die Module der Reihe nach auf; Kurzmodus nur ✗/! + Schlusszeile (`--lang` alles). `statisch` (Syntax, doppelte Namen, Aktionen ↔ Knöpfe, lektionen.json, ki-pruefung.json, Prüfliste, Lernschritte, Prüfvermerke, Vorgriff, Nur-anhängen gegen BASIS, Funktionsverzeichnis), `hilfen` (Server, nachgebaute Supabase, Service Worker), `durchlauf` (App mit Test-Inhalten, Formate, Abgleich, Bericht), `sync` (zwei Geräte/Tabs, Löschen, hängende Cloud, Startfehler), `ki` (nachgebautes Gemini), `sicherungen`, `sprachen` (Deutsch als Lernsprache), `befunde` (Einzelbefunde), `inhalte` (echte Inhalte der App).
@@ -405,8 +405,8 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 
 ## Konflikte und Lücken (F)
 - **K-DA-1 (mittel) – ✔ behoben (E-1031-1):** `applyWipe` filtert jetzt auch `history` (Feld `d`); offen bleiben `aiAudit`, `aiStats`, `created`. Test `befunde.mjs`. Früher: „Fortschritt löschen“ verspricht, auch den Verlauf auf allen Geräten zu löschen, aber `applyWipe` filtert `S.history` nicht (ebenso bleiben `aiAudit`, `aiStats`, `S.created` per Minimum). `daten.js:applyWipe`. Fix: `history` (und `aiAudit`) in die Filterliste aufnehmen, `created` vom löschenden Gerät.
-- **K-DA-2 (mittel):** Eine eingespielte Sicherung / „Älterer Stand“ wird von einem Gerät mit ungesendeten Änderungen (oder zweitem Tab) wieder überschrieben: `restoreWins` neutralisiert nur Merkzeichen, im Merge gewinnen Themen/Karten mit jüngerer Aktivität. Szenario: PC spielt Sicherung von vor 10 Tagen ein, Handy hat offline geübt → Push führt zusammen → die 10 Tage sind wieder da. `daten.js:replaceState/mergeStates`. Fix: Aktivität im Fenster (from, at] der Gegenseite verwerfen (wie `applyWipe`).
-- **K-DA-3 (mittel):** Engine-Übernahme veröffentlicht bei abweichenden Workflow-Dateien trotzdem (nur Warnung) → neue Engine mit altem Veröffentlichen. `.github/workflows/engine-uebernehmen.yml`. Fix: Lauf rot beenden, bis der Workflow eingetragen ist.
+- **K-DA-2 (mittel) – ✔ behoben (E-1203-2):** `applyRestore` (nach `applyWipe` in `mergeStates`) verwirft alles aus den Fenstern (max(`from`, `fc`), at] eingespielter Sicherungen mit bekanntem Stand (`from` > 0 und `fc` = jüngster Inhalt der Sicherung, `stateLatest`, weil `updated` nach einem Abgleich älter sein kann als enthaltene Runden; Fenster älterer Versionen ohne `fc` wirken nur auf Merkzeichen): Themen mit Runde im Fenster nimmt es von der anderen Seite (Runden im Fenster aus `hist`, `best` neu), Karten mit `cardMod` im Fenster ebenso (sonst neu), Listen mit `d`, eigene Wörter (`u`), `exLog` (`s`), pausierte Runde. Lerntage und Zähler bleiben.
+- **K-DA-3 (mittel) – ✔ behoben (E-1203-4):** Weicht eine Workflow-Datei ab, übernimmt „Engine übernehmen“ nichts und endet rot (`::error::` je Datei), bis der Hauptchat den Workflow im anderen Repo eingetragen hat.
 - **K-DA-4 (niedrig):** NO_CAS ist nicht atomar (holen → mergen → POST): bei zwei Geräten gewinnt der letzte POST; der Verlierer hat `syncedAt = S.updated` gesetzt und übernimmt später den Cloud-Stand ohne Merge. `daten.js:pushCloud/pullCloud`. Fix: nach dem POST erneut lesen bzw. `syncedAt` erst danach setzen.
 - **K-DA-5 (niedrig):** „Fortschritt löschen“ setzt auch alle Einstellungen zurück und verteilt sie mit neuem `settingsAt`; der Dialog sagt es nicht. `ansichten.js:doDeleteAll`. Fix: `S.settings`/`settingsAt` übernehmen.
 - **K-DA-6 (niedrig):** Nach geopfertem Lektions-Zwischenspeicher (`freeRoom`) meldet `loadRepoLessons` alle Lektionen als „neu“; offline ohne SW-Kopie fehlen sie ganz. `verwaltung.js:loadRepoLessons`. Fix: Themen mit Eintrag in `S.topics` als bekannt zählen.
