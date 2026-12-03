@@ -150,6 +150,7 @@ async function genAutoStock() {
   if (
     SESSION ||
     !aiReady() ||
+    !aiGenOn() ||
     (!genSolidTopics().length && !genUnlocked()) ||
     S.genAutoDay === todayKey() ||
     genUnreviewed().length >= 30
@@ -474,7 +475,7 @@ async function runGlobal(silent) {
     S.reports.unshift({ ...j, d: Date.now(), aid });
     S.reports = S.reports.slice(0, 10);
     histAdd("analyse", j.level);
-    if (!genUnlocked() && j.basicsSolid === true && basicsStatus().ok) {
+    if (aiGenOn() && !genUnlocked() && j.basicsSolid === true && basicsStatus().ok) {
       S.genUnlock = { on: true, d: Date.now(), reason: j.basicsReason || "" };
       setTimeout(() => toast("Freigeschaltet: Neue Übungen von " + APP.teacher + " – deine Grundlagen sitzen!"), 2600);
     }

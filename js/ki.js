@@ -70,6 +70,12 @@ function aiErrShort() {
 /* Prüfen, Korrigieren und Übungen erzeugen nie mit den schwächeren „lite“-Modellen (E-1007-54) – fällt das gute
    Modell aus, gilt nur der Vergleich mit der Musterlösung */
 const STRICT_KINDS = ["pruefung", "schreibaufgabe", "dialog", "uebungen", "schreiben", "rollenspiel", "hoeren"];
+/* E-1031-2 (Matthias, Aurora im Flugzeug): In einem Netz ohne Internet (Bord-WLAN, Hotel-Anmeldeseite) meldet das
+   Gerät „online“, jede Anfrage wartet aber bis zur Zeitgrenze. Schlägt ein Aufruf mit Netzfehler oder Zeitüberschreitung
+   fehl, gilt die KI AI_NET_PAUSE lang als offline: Prüfungen gehen sofort zur Selbstbewertung, die Rundenauswertung zum
+   Standardplan. Danach wird wieder normal versucht; „Verbindung prüfen“ (aiDiagnose) umgeht die Pause. */
+const AI_NET_PAUSE = 120000;
+let AI_NET_DOWN = 0;
 async function aiCall(system, user, opt = {}) {
   if (opt.meta && STRICT_KINDS.includes(opt.meta.k)) {
     opt.noLite = true;
@@ -78,7 +84,7 @@ async function aiCall(system, user, opt = {}) {
   }
   const a = CFG.ai || {};
   if (!a.key || !a.provider || a.provider === "none") throw aiErr("setup");
-  if (!navigator.onLine) {
+  if (!navigator.onLine || Date.now() < AI_NET_DOWN) {
     LAST_AI_ERR = aiErr("offline");
     throw LAST_AI_ERR;
   }
@@ -99,6 +105,7 @@ async function aiCall(system, user, opt = {}) {
     return r;
   } catch (e) {
     if (!e.kind) e.kind = "unknown";
+    if (e.kind === "net" || e.kind === "timeout" || e.kind === "offline") AI_NET_DOWN = Date.now() + AI_NET_PAUSE;
     LAST_AI_ERR = e;
     aiLog(e.kind, e.model, e.message);
     if (meta.k) aiStat(meta.k, { model: e.model }, Date.now() - t0, e.kind);
@@ -171,7 +178,8 @@ async function geminiCall(system, user, a, opt = {}) {
         );
       } catch (e) {
         e.model = m;
-        if (e.kind === "offline") throw e;
+        /* Netzfehler betreffen alle Modelle gleich – nicht das nächste Modell versuchen und keins sperren (E-1031-2) */
+        if (e.kind === "offline" || e.kind === "net") throw e;
         keep(e);
         /* hängendes Modell vorübergehend überspringen, sonst wartet jede Prüfung wieder (E-1007-65) */
         if (!opt.only) aiDownMark(m, e.kind);
@@ -702,8 +710,11 @@ function genWeak(id) {
     t = T(id);
   return !!(t && !t.wort && s && s.status === "learning" && (s.hist || []).length && (s.last || 0) < 0.8);
 }
+/* E-1202-4 (Matthias, 2.12.2026): Mit APP.features.noAiGen schreibt nur Claude neue Übungen (aus den Berichten) – die
+   App-KI erzeugt keine (Knopf, täglicher Vorrat, Analyse-Freischaltung aus). Bereits von Claude geprüfte bleiben. */
+const aiGenOn = () => !(APP.features && APP.features.noAiGen);
 function genUnlockedFor(id) {
-  return genUnlocked() || basicSolid(id) || genWeak(id);
+  return aiGenOn() && (genUnlocked() || basicSolid(id) || genWeak(id));
 }
 function genSolidTopics() {
   return learningTopics().filter(t => basicSolid(t.id) || genWeak(t.id));
@@ -821,6 +832,7 @@ async function aiDiagnose() {
   const box = $("#aidiagbox");
   if (!box) return;
   const a = CFG.ai || {};
+  AI_NET_DOWN = 0; /* E-1031-2: bewusst neu versuchen */
   const row = (ok, t, d) =>
     `<div class="setrow"><span>${ok === null ? "…" : ok ? "✓" : "✗"} ${esc(t)}</span><small>${esc(d || "")}</small></div>`;
   let h = "";

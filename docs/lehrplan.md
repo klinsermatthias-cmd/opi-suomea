@@ -34,7 +34,7 @@ Wenn t01–t08 sicher sitzen und die Analyse zustimmt, werden die KI-generierten
 - **Lernschritte (S-1014-1/-6):** Jedes neue Thema bekommt `steps` (2–5 Schritte, je Schritt ≥ 8 Übungen in ≥ 3 Arten, kein Vorgriff auf spätere Abschnitte; Mischübungen in den letzten Schritt) – Format `docs/uebungsformate.md`, Prüfliste Nr. 15. Seit 14.10.2026 haben auch die bestehenden Themen Schritte.
 
 ## Wo steht Matthias
-- Letzter Bericht 12.10.2026 (11:49): t01–t09, t01b, t02b, t02c, t03b gelernt (t03b neu am 11.10., 60 %); t10 und 8 Unterthemen frei, nicht begonnen. Rückstand 148 Karten, Serie 7 Tage, KI-Niveau A0+. Rückschritt: t08 63 % (war 100 %; „Hän onko …?“, kuka/kuinka). Wackelt: t02b 63 %, t03b 60 % (pari/kuinka monta + Teilungsform, kertaa/miinus), t02c/t06/t07 75 % (haittaa, kysyvät, rakastan Suomea, eivät/ette). Fehler fast nur noch Länge und ä/a. Empfehlung: zuerst Rückstand abbauen und t03b/t08/t02b festigen, erst dann t05b, t08b, t07b, t06b, danach t10.
+- Letzter Bericht 12.10.2026: Ergebnisse und Empfehlung stehen nur im privaten Repo `lernprotokoll-privat` (E-1031-3). Hier nur der Plan: zuerst festigen, dann t05b, t08b, t07b, t06b, danach t10.
 - In der App: 58 Themen – t01–t19 und 39 Unterthemen (Liste in `lektionen/abdeckung.md`). A1 vollständig, A2 geplant.
 - Verlauf aller Änderungen: `docs/entscheidungen.md`, älterer Lehrplan-Stand: `docs/archiv/lehrplan-verlauf.md`.
 

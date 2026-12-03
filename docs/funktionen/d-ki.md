@@ -43,8 +43,8 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Codes:** E-1007-54
 
 ### Fehlermeldungen, Offline und Fehlerprotokoll
-- **Was:** Fehlerarten offline/timeout/quota-min/quota-day/key/overload/empty/net/setup/unknown mit verständlichem Text (Gemini-Tageslimit „ca. 9 Uhr“); offline (`navigator.onLine`) wird vor jedem Aufruf erkannt. Gerätelog der letzten 30 Anfragen.
-- **Wo:** `ki.js`: `aiErr`, `aiErrText`, `aiErrShort`, `aiLog`, `aiCall`
+- **Was:** Netz ohne Internet (E-1031-2): nach einem Netzfehler oder einer Zeitüberschreitung gilt die KI `AI_NET_PAUSE` (2 min) als offline (`AI_NET_DOWN`), Prüfungen gehen sofort zur Selbstbewertung; ein Netzfehler versucht kein weiteres Modell und sperrt keins; „Verbindung prüfen“ setzt die Pause zurück. Fehlerarten offline/timeout/quota-min/quota-day/key/overload/empty/net/setup/unknown mit verständlichem Text (Gemini-Tageslimit „ca. 9 Uhr“); offline (`navigator.onLine`) wird vor jedem Aufruf erkannt. Gerätelog der letzten 30 Anfragen.
+- **Wo:** `ki.js`: `aiCall`, `AI_NET_PAUSE`, `AI_NET_DOWN`, `aiErr`, `aiErrText`, `aiErrShort`, `aiLog`
 - **Daten:** `CFG.aiLog` (30), `LAST_AI_ERR` (nur Laufzeit)
 - **Schalter:** –
 - **Hängt zusammen mit:** allen „nicht erreichbar“-Meldungen; Verbindung prüfen (zeigt Log)
@@ -208,7 +208,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Was:** Je Thema frei, wenn es sitzt (`basicSolid`: zuletzt ≥ 80 % und ≥ 2 Wiederholungen oder ≥ 8 Versuche mit ≤ 20 % Fehlern) oder schwach ist (`genWeak`: Grammatikthema, ≥ 1 Runde, zuletzt < 80 %); für alle Themen, wenn alle Grundlagen sitzen und die Gesamtanalyse `basicsSolid: true` meldet.
 - **Wo:** `ki.js`: `genUnlocked`, `genUnlockedFor`, `basicSolid`, `basicsStatus`, `basicIds`, `topicEvidence`, `genWeak`, `genSolidTopics`
 - **Daten:** `S.genUnlock` {on, d, reason}, `S.exLog`, `S.topics`
-- **Schalter:** `BASE_TOPICS` (Opi t01–t08; DT leer → erste 6 Themen)
+- **Schalter:** `APP.features.noAiGen` (Deutsch-Trainer an: keine KI-Übungen, nur Claude schreibt neue – E-1202-4; `aiGenOn`); `BASE_TOPICS` (Opi t01–t08; DT leer → erste 6 Themen)
 - **Hängt zusammen mit:** Gesamtanalyse (setzt `genUnlock`), Neue Übungen, Vorrat
 - **Test:** `tools/pruefen/befunde.mjs` (S-1013-48, D-1014-48), `durchlauf.mjs` (basicSolid)
 - **Codes:** E-1007-35, S-1013-48, D-1014-48
@@ -217,7 +217,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Was:** 7 neue Übungen (1 luk, 1 gap, 3 tr, 1 tab, 1 mc-Regelfrage) mit Theorie-Auszug (1800 Zeichen, Regel-Teile bevorzugt), Wortliste (Thema + Voraussetzungen), vorhandene Aufgaben, offene Fehler, die letzten 5 von Claude verworfenen; bei schwachen Themen SCHWERPUNKT auf schwache Teilregel. Nur gültige (`validEx`), mind. 3, sonst Fehler. Knopf „Neue Übungen anfordern“ auf der Themenseite.
 - **Wo:** `ki.js`: `aiGenerate`, `theoryText`, `genWrongFor`; `ki-auswertung.js`: `genMake`, `startGen`; `ki-ueben.js`: `knownWords`, `WORD_ONLY`; `ansichten.js` (Knopf)
 - **Daten:** `S.genReview`, `S.errors`
-- **Schalter:** `APP.genExamples`, `APP.wordRule` (nur DT)
+- **Schalter:** `APP.features.noAiGen` (Deutsch-Trainer an: keine KI-Übungen, nur Claude schreibt neue – E-1202-4; `aiGenOn`); `APP.genExamples`, `APP.wordRule` (nur DT)
 - **Hängt zusammen mit:** Freischaltung, Prüfung durch Claude, `weakStep` (uebungen.js)
 - **Test:** `tools/pruefen/ki.mjs` („KI-Übungen: …“), `befunde.mjs` (E-1009-21)
 - **Codes:** E-1007-15, E-1007-55, E-1009-21, D-1014-48
@@ -226,7 +226,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **Was:** Höchstens einmal am Tag (geräteübergreifend) für ein freigeschaltetes Thema mit Vorrat < 5 (ungeprüft + geprüft und ungesehen) neue Übungen; Vorrang: Themen mit weniger als einer Runde nicht ruhender Übungen, dann schwache, dann kleinster Vorrat; nicht bei ≥ 30 ungeprüften oder laufender Runde. 5 s nach „Heute“.
 - **Wo:** `ki-auswertung.js`: `genAutoStock`, `genStock`, `GEN_STOCK`; `ansichten.js` (Aufruf)
 - **Daten:** `S.genAutoDay`, `S.genReview`
-- **Schalter:** `GEN_STOCK`, `ROUND_N`
+- **Schalter:** `APP.features.noAiGen` (Deutsch-Trainer an: keine KI-Übungen, nur Claude schreibt neue – E-1202-4; `aiGenOn`); `GEN_STOCK`, `ROUND_N`
 - **Hängt zusammen mit:** Freischaltung, Neue Übungen, KI-Kontingent (Hintergrundaufruf)
 - **Test:** keiner direkt (Simulation)
 - **Codes:** S-1013-41, D-1014-48

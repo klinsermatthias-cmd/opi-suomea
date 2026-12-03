@@ -400,6 +400,8 @@ const EXEMPT = {
   reload: "„Jetzt neu laden“ erscheint nur bei einer neuen Version; das Neuladen selbst passiert jeden Tag (openDay)",
   lsselfok: "erscheint nur bei KI-Ausfall im Hörverstehen; geprüft in tools/pruefen/befunde.mjs (E-1031-1)"
 };
+/* E-1202-4: mit APP.features.noAiGen schreibt nur Claude neue Übungen – Knopf und KI-Art „uebungen“ gibt es dann nicht */
+if (APPX.features && APPX.features.noAiGen) Object.assign(EXEMPT, { gen: "neue Übungen schreibt in dieser App nur Claude (noAiGen, E-1202-4)", "KI:uebungen": "neue Übungen schreibt in dieser App nur Claude (noAiGen, E-1202-4)" });
 if (!PLACE) Object.assign(EXEMPT, Object.fromEntries(["pt", "ptpart", "ptu", "ptcheck", "ptrf", "ptself", "ptfinish", "ptreport", "ptimport", "renderPlacement", "KI:einstufung"].map(k => [k, "Einstufungstest gibt es nur im Deutsch-Trainer"])));
 /* S-1014-14: Lernschritte und Wortschatz-Pakete gibt es nur, wenn die Inhalte sie haben */
 { const L = Array.isArray(LESSONS) ? LESSONS : LESSONS.topics || [];
@@ -1213,7 +1215,7 @@ const TOUR = [
     clk("back"); A.tab("topics"); const t = learningTopics()[0]; if (t) { clk("topic", t.id); clk("back"); } return "ok";
   }],
   ["Neue Übungen anfordern", async () => {
-    const t = learningTopics()[0]; if (!t || !genUnlocked() || S.active) return "skip";
+    const t = learningTopics()[0]; if (!t || !genUnlocked() || S.active || (APP.features && APP.features.noAiGen)) return "skip";
     A.tab("topics"); clk("topic", t.id); if (!simHas("gen", t.id)) return "Knopf „Neue Übungen anfordern“ fehlt trotz Freigabe";
     clk("gen", t.id); await simWait(() => !document.querySelector('#app [data-act="gen"][disabled]'), 30000); return "ok";
   }],
@@ -1923,7 +1925,7 @@ if (miss.length && noTopics) console.log("Erst mit Themen prüfbar (App hat noch
 else if (miss.length) P("Abdeckung: nicht geprüft – " + miss.join(", "));
 if (PLACE) { const pm = ["pt", "ptpart", "ptcheck", "ptfinish", "ptreport", "ptimport", "ptrf", "ptu", "ptself"].filter(k => !COV.act[k]); if (!COV.view.renderPlacement) pm.push("renderPlacement"); if (!COV.ai.einstufung) pm.push("KI einstufung"); if (pm.length) P("Einstufungstest nicht vollständig geprüft: " + pm.join(", ")); }
 const exNoContent = need.allEx.filter(k => !need.ex.includes(k));
-const tourMiss = TOUR.map(([n]) => n).filter(n => !tourDone[n]);
+const tourMiss = TOUR.map(([n]) => n).filter(n => !tourDone[n] && !(n === "Neue Übungen anfordern" && APPX.features && APPX.features.noAiGen));
 if (tourMiss.length && !noTopics) P("Rundgang nie erfolgreich: " + tourMiss.join(" | "));
 else if (tourMiss.length) console.log("Rundgang ohne Themen nicht möglich: " + tourMiss.join(" | "));
 console.log(`\nAbdeckung: ${need.act.length - need.act.filter(k => !COV.act[k]).length}/${need.act.length} Aktionen, ${need.view.filter(k => COV.view[k]).length}/${need.view.length} Ansichten, ${need.ex.filter(k => COV.ex[k]).length}/${need.ex.length} Übungsarten, ${need.ai.filter(k => COV.ai[k]).length}/${need.ai.length} KI-Arten, ${chgIds.filter(k => COV.chg[k]).length}/${chgIds.length} Einstellungen` +

@@ -532,7 +532,10 @@ function renderProgress() {
   else
     h += `<div class="label">Analyse von ${APP.teacher}</div><p class="muted">Nach ein paar Übungsrunden analysiert ${APP.teacher} automatisch dein Niveau, deine Fehlermuster und passt den Plan an.</p>`;
   h += `<div class="btnrow"><button class="btn ghost" data-act="global">Jetzt analysieren</button></div></div>`;
-  {
+  /* E-1202-4: neue Übungen schreibt in dieser App nur Claude (APP.features.noAiGen) */
+  if (!aiGenOn())
+    h += `<div class="card"><div class="label">Neue Übungen</div><p class="muted">Neue Übungen schreibt Claude aus deinen Berichten (${SET_NAME} → Bericht für Claude) – passend zu deinen Fehlern und geprüft mit Wörterbüchern. Die App erzeugt keine eigenen.</p></div>`;
+  else {
     const b = basicsStatus();
     h += `<div class="card"><div class="label">Neue Übungen von ${APP.teacher}</div>${
       genUnlocked()

@@ -403,6 +403,7 @@ Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte
 | `APP.features.placement` (Einstufungstest) | aus | an (`PT`, `PT_READING`, `APP.placement`) |
 | `APP.features.grammarFirst` (Reihenfolge „Heute“, Kartenrückstand bremst keine Themen, Vokabeln freiwillig) | aus | an |
 | `APP.features.noTopicWords` (keine Themenwörter, kein „Wörter lernen“) | aus (nicht gesetzt) | an |
+| `APP.features.noAiGen` (keine KI-Übungen, neue Übungen nur von Claude, E-1202-4) | aus (nicht gesetzt) | an |
 | Lernsprache / Basis (`target`, `base`, `BASE_CODE`) | Finnisch `fi-FI` / Deutsch | Deutsch `de-AT` / Englisch (`BASE_SAME.en`) |
 | `APP.target.keys` (Sonderzeichen-Tasten) | keine | ä ö ü ß |
 | Sprachmodul `SP` | `fi`: `derive`, `number`, `place`, `neg`; Toleranz ä→a, ö→o, ü→u, ß→ss | `de`: `caseMatters`, `wordClass`, `wordGroups`, `vocabForms`, `vocabRule`, `same`; Toleranz nur ß→ss, ae/oe/ue |

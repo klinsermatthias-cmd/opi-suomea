@@ -90,3 +90,8 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - E-1031-1: Ersatzübung zählt nicht ins Ergebnis, Teilpunkte ungerundet (79,5 % bleibt unter 80), Antwort ändern/Wiederholungsversuch ohne doppelte Schwächen, Merken von Nomen nimmt die Kurskarte (K-VO-1), „Nochmal“ beim Extra-Üben zählt nicht doppelt, ownEnrich nur bei passender Zeile, let's = let us, Eingaben als Daten, Hörverstehen offline mit Selbstbewertung, „Meine Schwächen“ ohne nicht gewertete Fehler, Löschen leert den Verlauf, Kopien altern nach Kopierzeit.
 - E-1202-10: `learn` beginnt bei offenen Lernschritten mit dem Schritt (Opi übersprang sie nach dem Wörterlernen, K-LP-1).
 - E-1202-12: `pruefen` verlangt jede Einstellung, jeden App-Schalter und jeden Umschalter im Funktionsverzeichnis.
+
+## 3.12.2026 – Offline, Übungen nur von Claude, Datenschutz, Chats (E-1031-2, E-1202-4, E-1031-3, E-1031-4)
+- E-1031-2: Nach einem Netzfehler oder einer Zeitüberschreitung gilt die KI 2 Minuten als offline – freie Antworten sofort selbst bewerten statt bis zu einer Minute warten (Flugzeug, Hotel); Netzfehler sperren kein Modell.
+- E-1202-4: Schalter `APP.features.noAiGen` (Deutsch-Trainer an): die App-KI erzeugt keine Übungen mehr, neue Übungen schreibt Claude aus den Berichten.
+- E-1031-3: Lernergebnisse aus `lehrplan.md`, `chats/inhalte.md`, `archiv/lehrplan-verlauf.md` entfernt (nur noch privat). E-1031-4: CLAUDE.md beider Repos beschreiben wieder Hauptchat + zwei Inhalts-Chats mit E-/F-/D-Codes.
