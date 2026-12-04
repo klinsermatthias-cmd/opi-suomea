@@ -1,6 +1,6 @@
 # Startdatei: „App-Engine: Funktionen“
 
-Stand: 2.12.2026 (Generation 4; seit 31.10. wieder **Hauptchat**: Engine beider Apps, Abstimmung mit den Inhalts-Chats, Wochenberichte). Diese Datei wird **überschrieben**, nicht ergänzt. Verlauf: `docs/entscheidungen.md`; ältere Stände: `docs/archiv/`.
+Stand: 4.12.2026 (Generation 5 ab 4.12.; seit 31.10. wieder **Hauptchat**: Engine beider Apps, Abstimmung mit den Inhalts-Chats, Wochenberichte). Diese Datei wird **überschrieben**, nicht ergänzt. Verlauf: `docs/entscheidungen.md`; ältere Stände: `docs/archiv/`.
 
 ## Pflichtlektüre beim Start
 - `CLAUDE.md` (wird automatisch geladen) und diese Datei – sonst nichts (T-1012-21).
@@ -22,21 +22,24 @@ Stand: 2.12.2026 (Generation 4; seit 31.10. wieder **Hauptchat**: Engine beider 
 - Neue Wünsche: erklären, Code vergeben, erst nach OK bauen. Effort high für Bewertungs-, Termin-, KI- und Sync-Logik.
 - Token sparen: Antworten kurz; nur nötige Dateien lesen; lange Prüfungen an Helfer (Agent) mit klarer Aufgabe und Ausgabedatei.
 
-## Stand (2.12.2026)
-- 19.–26.10. hat ein einziger Chat (im Repo deutsch-trainer, D-Codes) alles gemacht: Tiefenprüfung D-1025 (Teilpunkte, „Meine Schwächen“, Platzhalter für ausgeblendete Übungen, bewertung.js, Sprachprüfung DT). Schluss: `deutsch-trainer/docs/archiv/pruefung-2026-10-25/stand.md`.
-- 2.12.: **E-1202-8** Funktionsverzeichnis `docs/funktionen.md` + `docs/funktionen/`; **E-1202-9/-1/-2** `js/termine.js` (alle Thementermine an einer Stelle), unter 80 % kürzer, Wiederlernen nach Rückfall, Tagesbudget „Themen-Wiederholungen pro Tag“ (Standard 2). Sicherungs-Branch `sicherung/vor-termine`.
-- 3.12.: E-1031-1/-2, E-1202-4/-10/-12; abends E-1203-1 bis -5, E-1202-3/-5/-11 (Abgleich, KI-Ausweiche, Schwächen, Runden, Themen-Rückstand, Langzeit-Verlauf) – alle mittleren Konflikte behoben; spät E-1203-9 Einstellung „Neue Übungen von …“ (`S.settings.aiGen`, ersetzt den festen Schalter; DT-Standard aus).
-- HTML-Überblick für Matthias (Deutsch-Trainer, mit Notizfeld; Notizen per `ArtifactData` `list` Sammlung `notizen` lesen, Antwort ins Feld `antwort`, Status `erledigt`): https://claude.ai/artifact/Ma5t9dHLH8BztZHs9y81KC
+## Stand (4.12.2026)
+- 19.–26.10. hat ein einziger Chat (im Repo deutsch-trainer, D-Codes) alles gemacht: Tiefenprüfung D-1025. Schluss: `deutsch-trainer/docs/archiv/pruefung-2026-10-25/stand.md`.
+- 2.12.: **E-1202-8** Funktionsverzeichnis `docs/funktionen.md` + `docs/funktionen/`; **E-1202-9/-1/-2** `js/termine.js` (alle Thementermine an einer Stelle), unter 80 % kürzer, Wiederlernen nach Rückfall, Tagesbudget „Themen-Wiederholungen pro Tag“ (Standard 2). Sicherungs-Branches `sicherung/vor-termine`, `sicherung/vor-e1031-1`.
+- 3.12.: E-1031-1/-2, E-1202-4/-10/-12; abends E-1203-1 bis -5, E-1202-3/-5/-11 (Opi 1c408ff, DT d262cb6): Abgleich (`cardMod`/`mt`, `mergeGloss`, `applyRestore` mit Fenster `fc`), OpenAI-Ausweich-Modelle (`openaiModels`, Feld `#aifb`), Schwächen nach Themen (`weakCap`), Kurzrunde ohne Termin-Wirkung, Themen-Rückstand (`topicBacklog`), Langzeit-Verlauf (`histSlim`, Monatsübersicht), Simulation mit Zeitmodell. Workflow „Engine übernehmen“ bricht seit E-1203-4 rot ab, wenn eine Workflow-Datei abweicht → geänderte Workflows **vor** dem Auslösen ins DT-Repo pushen.
+- 3.12. spät: **E-1203-9** Einstellung „Neue Übungen von …“ (`S.settings.aiGen`, `toggleaigen`, `aiGenOn` in ki.js; null = Standard der App über `APP.features.noAiGen`: DT aus, Opi an). Opi 9897951, DT fd44768, DT-Chat informiert.
+- Simulation 3.12.: Opi 30 Tage Ø 22 min/Tag (max 32); DT 14 Tage Ø 32 min (max 61, freiwillige Wortpaket-Karten) → E-1203-6.
+- HTML-Überblick für Matthias (Deutsch-Trainer, mit Notizfeld; Notizen per `ArtifactData` `list` Sammlung `notizen` lesen, Antwort ins Feld `antwort`, Status `erledigt`): https://claude.ai/artifact/Ma5t9dHLH8BztZHs9y81KC (Stand vor dem 3.12. abends → E-1203-7)
 
 ## Offene Codes (warten auf Matthias)
-- Erledigt 2./3.12.: E-1202-1, -2, -3, -4, -5, -8, -9, -10, -11, -12, E-1031-1, -2, -3, -4, E-1203-1, -2, -3, -4, -5, -9; E-1008-40 geschlossen (mit E-1203-1).
+- Erledigt 2./3.12.: E-1202-1, -2, -3, -4, -5, -8, -9, -10, -11, -12, E-1031-1, -2, -3, -4, E-1203-1, -2, -3, -4, -5, -9; E-1008-40 geschlossen; E-1203-8 durch E-1203-9 überflüssig.
+- **E-1203-6** DT-Tageslast nach Auroras nächstem Bericht prüfen (Empfehlung: abwarten; Effort medium).
+- **E-1203-7** HTML-Überblick auf den Stand vom 3.12. bringen (Änderungen abends + E-1203-9; Effort low).
 - Inhalte DT (freigegeben 3.12., macht der DT-Chat): E-1202-6 Pronomen früher · E-1202-7 mehr lange Lesetexte.
-- Offen 3.12.: E-1203-6 DT-Tageslast nach Auroras Bericht prüfen (Empfehlung abwarten) · E-1203-7 HTML-Überblick aktualisieren · E-1203-8 durch E-1203-9 erledigt (nicht nötig).
 - Älter: E-1013-3 IndexedDB (Empfehlung: Ideenliste), E-1013-5 Schreibfehler getrennt (F-1010-10), S-1012-130 schwächere Phasen; D-1025-7 wartet auf Auroras Bericht.
-- Offene Konflikte: Index `docs/funktionen.md` (3.12. abends: 0 hoch, 0 mittel, 49 niedrig).
+- Offene Konflikte: Index `docs/funktionen.md` (0 hoch, 0 mittel, 49 niedrig – keine Entscheidung nötig).
 
 ## Letzter Code
-**E-1203-9** (3.12.2026). Nächster Code am selben Tag E-1203-10, sonst `E-<MMTT>-1`.
+**E-1203-9** (3.12.2026). Nächster Code `E-<MMTT>-1` (z. B. E-1204-1).
 
 ## Routinen (claude.ai)
 - `trig_01NChVTCCFQF9114Ne3DYSK2` wöchentlich So 18:41 Wien: Wochenbericht (in diesen Chat).
@@ -56,14 +59,15 @@ Stand: 2.12.2026 (Generation 4; seit 31.10. wieder **Hauptchat**: Engine beider 
 ## Arbeitsweise Engine-Push (bewährt)
 1. Sicherungs-Branch bei Umbauten, Prüfliste, Prettier, `node tools/pruefen.mjs` (Kurzmodus: nur ✗/! + Schluss, alles mit `--lang`; gemessen 39 s am 12.10., sicherheitshalber mit `timeout 580` aufrufen).
 2. Neuer Test + Gegenprobe (Code kaputt → Test schlägt an). Tests, die Kindprozesse gegen die nachgebaute Cloud starten, **asynchron** (`execFile`), sonst blockiert der Server. Nie `pkill -f` mit Mustern, die im eigenen Befehl stehen.
-3. Deutsch-Trainer lokal **nur bei sprachabhängigen Änderungen** (`js/sprache.js`, Texte über `APP`, Einstufungstest, Bewertung; T-1012-16) – sonst prüft die Action „Engine übernehmen“ selbst mit den Deutsch-Trainer-Inhalten und übernimmt nur bei Grün: Kopie nach Scratchpad, Engine-Dateien + `js/*.js` + `tools/pruefen/` hinein, `js/app.js`/`js/inhalte.js` zurück, `node tools/pruefen.mjs`.
-4. Push (bei Ablehnung `git pull --rebase`; `docs/entscheidungen.md` beide Einträge behalten).
-5. Prüflauf abwarten (`node tools/ci-status.mjs --warten`, eine Zeile je Lauf; nie rohes JSON oder ganze Protokolle – Protokoll nur bei Fehler, T-1012-13), dann „Engine übernehmen“ auslösen (`gh api -X POST repos/klinsermatthias-cmd/deutsch-trainer/actions/workflows/engine-uebernehmen.yml/dispatches -f ref=main`; früher GitHub-MCP `actions_run_trigger`, workflow `engine-uebernehmen.yml`), Übernahme + Prüflauf im Deutsch-Trainer prüfen (`node tools/ci-status.mjs --repo klinsermatthias-cmd/deutsch-trainer <volle Commit-Nummer>`). Geänderte Workflows selbst in den Deutsch-Trainer kopieren.
-6. Andere Chats über neue Funktionen/Regeln informieren.
+3. Simulation: `DAYS=n [APP_ROOT=…] node tools/simulation.mjs > <Scratchpad>/sim.txt` (Abdeckungsmeldungen bei kurzen Läufen normal). Warten auf Läufe nur mit `run_in_background` oder einer until-Schleife, nie nacktes `sleep`.
+4. Deutsch-Trainer lokal **nur bei sprachabhängigen Änderungen** (`js/sprache.js`, Texte über `APP`, Einstufungstest, Bewertung; T-1012-16) – sonst prüft die Action „Engine übernehmen“ selbst mit den Deutsch-Trainer-Inhalten und übernimmt nur bei Grün: Kopie nach Scratchpad, Engine-Dateien + `js/*.js` + `tools/pruefen/` hinein, `js/app.js`/`js/inhalte.js` zurück, `node tools/pruefen.mjs`.
+5. Push (bei Ablehnung `git pull --rebase`; `docs/entscheidungen.md` beide Einträge behalten).
+6. Prüflauf abwarten (`node tools/ci-status.mjs --warten`, eine Zeile je Lauf; nie rohes JSON oder ganze Protokolle – Protokoll nur bei Fehler, T-1012-13), dann „Engine übernehmen“ auslösen (`gh api -X POST repos/klinsermatthias-cmd/deutsch-trainer/actions/workflows/engine-uebernehmen.yml/dispatches -f ref=main`; früher GitHub-MCP `actions_run_trigger`, workflow `engine-uebernehmen.yml`), Übernahme + Prüflauf im Deutsch-Trainer prüfen (`node tools/ci-status.mjs --repo klinsermatthias-cmd/deutsch-trainer <volle Commit-Nummer>`). Geänderte Workflows selbst in den Deutsch-Trainer kopieren.
+7. Andere Chats über neue Funktionen/Regeln informieren.
 
 ## Beim Umsiedeln (E-1009-18, Regeln: `docs/chats/regeln.md`)
 Umsiedeln, sobald `/context` über 150.000 Tokens zeigt (T-1012-10); Session-ID nur in `docs/chats/sessions.md`.
-Diese Datei vollständig überschreiben, pushen, Nachfolger per `create_session` (Quellen opi-suomea + deutsch-trainer, Titel „App-Engine: Funktionen“) anlegen. Der Nachfolger trägt seine ID ein, informiert die anderen Chats, archiviert den Vorgänger. Kette jetzt bei Generation 4 von höchstens 8.
+Diese Datei vollständig überschreiben, pushen, Nachfolger per `create_session` (Quellen opi-suomea + deutsch-trainer, Titel „App-Engine: Funktionen“) anlegen. Der Nachfolger trägt seine ID ein, informiert die anderen Chats, archiviert den Vorgänger. Kette jetzt bei Generation 5 von höchstens 8.
 
 ## Regeln für Änderungen an der App (aus `CLAUDE.md` verschoben, T-1012-17)
 - **Aufbau ohne Build-Schritt:** `index.html` (Gerüst), `app.css`, Skripte in `js/` (Übersicht in `docs/architektur.md`). Neuen Code in die **thematisch passende Datei** schreiben und nur die betroffene Datei lesen/ändern. Wird eine Datei zu groß (> ca. 1.500 Zeilen), thematisch weiter aufteilen.
