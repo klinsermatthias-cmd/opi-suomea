@@ -183,6 +183,32 @@ const BASE_TOPICS = [
         q: "Schreib die Wörter.",
         h: "in jedes Kästchen das finnische Wort",
         txt: ["[yö] = Nacht", "[tie] = Weg", "[koira] = Hund", "[kyllä] = ja"]
+      },
+      { t: "gap", q: "___", h: "das ganze Wort: See – auf ä achten", a: ["järvi"] },
+      { t: "gap", q: "___", h: "das ganze Wort: Wald – auf ä achten", a: ["metsä"] },
+      { t: "gap", q: "___", h: "das ganze Wort: Hund", a: ["koira"] },
+      { t: "gap", q: "___", h: "das ganze Wort: Weg – zwei Vokale", a: ["tie"] },
+      { t: "gap", q: "___", h: "das ganze Wort: ja – auf y, ä und Doppel-l achten", a: ["kyllä"] },
+      {
+        t: "zuo",
+        q: "Was bedeutet das? Achte auf die Länge.",
+        p: [
+          ["tuuli", "Wind"],
+          ["tuli", "Feuer"],
+          ["kuu", "Mond"],
+          ["kissa", "Katze"]
+        ],
+        x: "Ein langer Laut ändert die Bedeutung: tuli (Feuer) – tuuli (Wind)."
+      },
+      {
+        t: "zuo",
+        q: "Was bedeutet das?",
+        p: [
+          ["järvi", "See"],
+          ["metsä", "Wald"],
+          ["yö", "Nacht"],
+          ["koira", "Hund"]
+        ]
       }
     ]
   },
@@ -544,7 +570,7 @@ const BASE_TOPICS = [
       {
         t: "hän, ohne Pronomen, Beispiele",
         sec: [1, 2],
-        ex: [8, 9, 10, 11, 12, 13, 14, 18, 19, 20, 24, 25, 26, 27, 28, 30, 31, 32, 34, 35]
+        ex: [8, 9, 10, 11, 12, 13, 14, 18, 19, 20, 24, 25, 26, 27, 28, 30, 31, 32, 34]
       }
     ],
     ex: [
@@ -733,7 +759,14 @@ const BASE_TOPICS = [
           "Minä olen Matthias. Minä olen itävaltalainen. Minä olen väsynyt."
         ]
       },
-      { t: "tr", dir: "de", q: "Wir sind hier.", h: "auf Finnisch", a: ["Me olemme täällä", "Olemme täällä"] }
+      {
+        t: "tr",
+        dir: "de",
+        q: "Wir sind hier.",
+        h: "auf Finnisch",
+        a: ["Me olemme täällä", "Olemme täällä"],
+        aus: true
+      }
     ]
   },
 
@@ -936,6 +969,31 @@ const BASE_TOPICS = [
         q: "Noch einmal: Wo?",
         h: "in jedes Kästchen nur die Endung",
         txt: ["hotelli[ssa]", "työ[ssä]", "kahvila[ssa]", "kirjasto[ssa]"]
+      },
+      {
+        t: "zuo",
+        q: "Hinten, vorne oder neutral? Sortiere die Vokale.",
+        p: [
+          ["a", "hinten"],
+          ["ö", "vorne"],
+          ["u", "hinten"],
+          ["y", "vorne"],
+          ["e", "neutral"],
+          ["i", "neutral"]
+        ],
+        x: "Hinten: a, o, u. Vorne: ä, ö, y. Neutral: e, i."
+      },
+      {
+        t: "zuo",
+        q: "-ssa oder -ssä?",
+        p: [
+          ["talo", "-ssa"],
+          ["metsä", "-ssä"],
+          ["koulu", "-ssa"],
+          ["kylä", "-ssä"],
+          ["keittiö", "-ssä"]
+        ],
+        x: "Hat das Wort a, o oder u, kommt -ssa; sonst -ssä: talossa, koulussa – metsässä, kylässä, keittiössä."
       }
     ]
   },
@@ -1214,7 +1272,25 @@ const BASE_TOPICS = [
         h: "auf Finnisch",
         a: ["Puhumme aina saksaa", "Me puhumme aina saksaa"]
       },
-      { t: "tr", dir: "fi", q: "Hän ostaa kahvia.", h: "auf Deutsch", a: ["Er kauft Kaffee", "Sie kauft Kaffee"] }
+      { t: "tr", dir: "fi", q: "Hän ostaa kahvia.", h: "auf Deutsch", a: ["Er kauft Kaffee", "Sie kauft Kaffee"] },
+      {
+        t: "ord",
+        w: ["Puhun", "vähän", "suomea"],
+        a: ["Puhun vähän suomea.", "Puhun suomea vähän."],
+        de: "Ich spreche ein bisschen Finnisch."
+      },
+      {
+        t: "zuo",
+        q: "asua (wohnen): Ordne die Formen zu.",
+        p: [
+          ["minä", "asun"],
+          ["sinä", "asut"],
+          ["hän", "asuu"],
+          ["me", "asumme"],
+          ["te", "asutte"],
+          ["he", "asuvat"]
+        ]
+      }
     ]
   },
 
@@ -1441,6 +1517,19 @@ const BASE_TOPICS = [
           "Minä en ole nyt väsynyt. Minä en aja tänään autoa.",
           "Nyt en ole väsynyt. Tänään en aja autoa."
         ]
+      },
+      { t: "ord", w: ["Hän", "ei", "asu", "täällä"], a: "Hän ei asu täällä.", de: "Er/Sie wohnt nicht hier." },
+      {
+        t: "zuo",
+        q: "Welches Verneinungswort passt?",
+        p: [
+          ["minä", "en"],
+          ["sinä", "et"],
+          ["hän", "ei"],
+          ["me", "emme"],
+          ["te", "ette"],
+          ["he", "eivät"]
+        ]
       }
     ]
   },
@@ -1639,6 +1728,17 @@ const BASE_TOPICS = [
           "Aino, oletko opettaja? Missä sinä asut?",
           "Oletko sinä opettaja? Missä sinä asut?"
         ]
+      },
+      { t: "ord", w: ["Missä", "sinä", "asut"], a: "Missä sinä asut?", de: "Wo wohnst du?" },
+      {
+        t: "zuo",
+        q: "Frage und kurze Antwort „ja“: Ordne zu.",
+        p: [
+          ["Puhutko suomea?", "Puhun."],
+          ["Oletko väsynyt?", "Olen."],
+          ["Onko hän kotona?", "On."]
+        ],
+        x: "Auf Ja/Nein-Fragen antwortet man mit dem Verb: Puhutko? – Puhun."
       }
     ]
   }

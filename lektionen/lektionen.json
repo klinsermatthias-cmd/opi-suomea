@@ -3280,6 +3280,38 @@
         ],
         "a": "Kala on meressä.",
         "de": "Der Fisch ist im Meer."
+      },
+      {
+        "t": "zuo",
+        "q": "Was bedeutet das? Ordne zu.",
+        "p": [
+          [
+            "huoneessa",
+            "im Zimmer"
+          ],
+          [
+            "Suomessa",
+            "in Finnland"
+          ],
+          [
+            "järvessä",
+            "im See"
+          ],
+          [
+            "meressä",
+            "im Meer"
+          ]
+        ]
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Hän",
+          "on",
+          "toimistossa"
+        ],
+        "a": "Hän on toimistossa.",
+        "de": "Er/Sie ist im Büro."
       }
     ],
     "steps": [
@@ -3626,6 +3658,28 @@
         ],
         "a": 0,
         "x": "Was man sucht, steht in der Teilungsform – wie die Sprache nach puhua: Etsin autoa. Puhun suomea."
+      },
+      {
+        "t": "zuo",
+        "q": "Welche Sprache? Ordne zu.",
+        "p": [
+          [
+            "saksaa",
+            "Deutsch"
+          ],
+          [
+            "ruotsia",
+            "Schwedisch"
+          ],
+          [
+            "ranskaa",
+            "Französisch"
+          ],
+          [
+            "englantia",
+            "Englisch"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -3997,6 +4051,48 @@
             "[joskus]"
           ]
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Was bedeutet es im verneinten Satz?",
+        "p": [
+          [
+            "ei … koskaan",
+            "nie"
+          ],
+          [
+            "ei … vielä",
+            "noch nicht"
+          ],
+          [
+            "ei … enää",
+            "nicht mehr"
+          ],
+          [
+            "ei … kukaan",
+            "niemand"
+          ],
+          [
+            "ei … mitään",
+            "nichts"
+          ]
+        ]
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Hän",
+          "ei",
+          "enää",
+          "asu",
+          "täällä"
+        ],
+        "a": [
+          "Hän ei enää asu täällä.",
+          "Hän ei asu enää täällä.",
+          "Hän ei asu täällä enää."
+        ],
+        "de": "Er/Sie wohnt nicht mehr hier."
       }
     ],
     "steps": [
@@ -4310,6 +4406,32 @@
         ],
         "a": "Miksi sinä olet täällä?",
         "de": "Warum bist du hier?"
+      },
+      {
+        "t": "zuo",
+        "q": "Fragewörter: Ordne zu.",
+        "p": [
+          [
+            "mistä",
+            "woher"
+          ],
+          [
+            "mihin",
+            "wohin"
+          ],
+          [
+            "milloin",
+            "wann"
+          ],
+          [
+            "miksi",
+            "warum"
+          ],
+          [
+            "miten",
+            "wie"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -4630,6 +4752,32 @@
           [
             "he eivät",
             "[eivätkö]"
+          ]
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Was antwortest du? Ordne zu.",
+        "p": [
+          [
+            "Minäkin.",
+            "Ich auch."
+          ],
+          [
+            "En minäkään.",
+            "Ich auch nicht."
+          ],
+          [
+            "Ei se mitään.",
+            "Macht nichts."
+          ],
+          [
+            "Ehkä.",
+            "Vielleicht."
+          ],
+          [
+            "Totta kai!",
+            "Na klar!"
           ]
         ]
       }
@@ -5028,6 +5176,37 @@
           "Minä olen harvoin väsynyt",
           "Harvoin olen väsynyt"
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Wo, woher oder wohin? Sortiere.",
+        "p": [
+          [
+            "täällä",
+            "wo?"
+          ],
+          [
+            "tuolta",
+            "woher?"
+          ],
+          [
+            "sinne",
+            "wohin?"
+          ],
+          [
+            "tänne",
+            "wohin?"
+          ],
+          [
+            "sieltä",
+            "woher?"
+          ],
+          [
+            "tuolla",
+            "wo?"
+          ]
+        ],
+        "x": "-llä = wo, -ltä = woher, -nne = wohin."
       }
     ],
     "steps": [
@@ -5769,6 +5948,50 @@
             "Sag, dass es passt, und verabschiede dich."
           ]
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Wann? Ordne zu.",
+        "p": [
+          [
+            "tiistaina",
+            "am Dienstag"
+          ],
+          [
+            "torstaina",
+            "am Donnerstag"
+          ],
+          [
+            "lauantaina",
+            "am Samstag"
+          ],
+          [
+            "sunnuntaina",
+            "am Sonntag"
+          ]
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Welche Zahl?",
+        "p": [
+          [
+            "kaksikymmentäyksi",
+            "21"
+          ],
+          [
+            "kolmekymmentäviisi",
+            "35"
+          ],
+          [
+            "neljäkymmentä",
+            "40"
+          ],
+          [
+            "viisikymmentä",
+            "50"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -6420,6 +6643,50 @@
         ],
         "a": 0,
         "x": "Moneltako? fragt nach der Uhrzeit → Antwort mit -lta: kolmelta = um drei."
+      },
+      {
+        "t": "zuo",
+        "q": "Wie spät ist es? Ordne zu.",
+        "p": [
+          [
+            "3:05",
+            "viisi yli kolme"
+          ],
+          [
+            "3:30",
+            "puoli neljä"
+          ],
+          [
+            "3:45",
+            "varttia vaille neljä"
+          ],
+          [
+            "3:50",
+            "kymmentä vaille neljä"
+          ]
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Um wie viel Uhr? Ordne zu.",
+        "p": [
+          [
+            "yhdeltä",
+            "um 1"
+          ],
+          [
+            "viideltä",
+            "um 5"
+          ],
+          [
+            "kuudelta",
+            "um 6"
+          ],
+          [
+            "kahdeksalta",
+            "um 8"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -6861,6 +7128,39 @@
           "eine Stunde"
         ],
         "a": 0
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Se",
+          "kestää",
+          "puoli",
+          "tuntia"
+        ],
+        "a": "Se kestää puoli tuntia.",
+        "de": "Es dauert eine halbe Stunde."
+      },
+      {
+        "t": "zuo",
+        "q": "Von oder bis? Ordne zu.",
+        "p": [
+          [
+            "viidestä",
+            "von 5"
+          ],
+          [
+            "kuuteen",
+            "bis 6"
+          ],
+          [
+            "kahdeksasta",
+            "von 8"
+          ],
+          [
+            "kymmeneen",
+            "bis 10"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -7539,6 +7839,28 @@
             "Bedanke dich."
           ]
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "myydä (verkaufen): Ordne die Formen zu.",
+        "p": [
+          [
+            "minä",
+            "myyn"
+          ],
+          [
+            "hän",
+            "myy"
+          ],
+          [
+            "me",
+            "myymme"
+          ],
+          [
+            "he",
+            "myyvät"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -7948,6 +8270,28 @@
           [
             "ilman + maito",
             "[ilman maitoa]"
+          ]
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Im Café: Ordne zu.",
+        "p": [
+          [
+            "maidolla",
+            "mit Milch"
+          ],
+          [
+            "sokerilla",
+            "mit Zucker"
+          ],
+          [
+            "ilman sokeria",
+            "ohne Zucker"
+          ],
+          [
+            "lasi mehua",
+            "ein Glas Saft"
           ]
         ]
       }
@@ -8360,6 +8704,38 @@
         "a": [
           "tekee"
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "tehdä (machen): Ordne die Formen zu.",
+        "p": [
+          [
+            "minä",
+            "teen"
+          ],
+          [
+            "hän",
+            "tekee"
+          ],
+          [
+            "me",
+            "teemme"
+          ],
+          [
+            "he",
+            "tekevät"
+          ]
+        ]
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Voisinko",
+          "maksaa",
+          "kortilla"
+        ],
+        "a": "Voisinko maksaa kortilla?",
+        "de": "Könnte ich mit Karte zahlen?"
       }
     ],
     "steps": [
@@ -8901,6 +9277,28 @@
           "Minulla ei ole koiraa, mutta minulla on kissa."
         ],
         "h": "ein Satz auf Finnisch mit „mutta“ (aber)"
+      },
+      {
+        "t": "zuo",
+        "q": "Eins – mehrere: Ordne die Mehrzahl zu.",
+        "p": [
+          [
+            "kissa",
+            "kissat"
+          ],
+          [
+            "sisko",
+            "siskot"
+          ],
+          [
+            "veli",
+            "veljet"
+          ],
+          [
+            "lapsi",
+            "lapset"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -9273,6 +9671,32 @@
         ],
         "a": "Minulla on kaksi serkkua.",
         "de": "Ich habe zwei Cousins."
+      },
+      {
+        "t": "zuo",
+        "q": "Verwandte: Ordne zu.",
+        "p": [
+          [
+            "isoisä",
+            "Großvater"
+          ],
+          [
+            "isoäiti",
+            "Großmutter"
+          ],
+          [
+            "täti",
+            "Tante"
+          ],
+          [
+            "serkku",
+            "Cousin, Cousine"
+          ],
+          [
+            "puoliso",
+            "Ehepartner/in"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -9620,6 +10044,17 @@
             "[lapsia]"
           ]
         ]
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Talossa",
+          "on",
+          "kolme",
+          "huonetta"
+        ],
+        "a": "Talossa on kolme huonetta.",
+        "de": "Im Haus gibt es drei Zimmer."
       }
     ],
     "steps": [
@@ -10166,6 +10601,32 @@
           "Minä opin suomea ja ymmärrän vähän suomea."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Ordne die minä-Form zu.",
+        "p": [
+          [
+            "nukkua",
+            "nukun"
+          ],
+          [
+            "oppia",
+            "opin"
+          ],
+          [
+            "ottaa",
+            "otan"
+          ],
+          [
+            "lukea",
+            "luen"
+          ],
+          [
+            "tietää",
+            "tiedän"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -10517,6 +10978,28 @@
         ],
         "a": 0,
         "x": "-sin = regelmäßig, immer wieder: Käyn kuntosalilla maanantaisin (jeden Montag). Für einen bestimmten Tag nimmt man -na: maanantaina."
+      },
+      {
+        "t": "zuo",
+        "q": "Regelmäßig: Ordne zu.",
+        "p": [
+          [
+            "maanantaisin",
+            "montags"
+          ],
+          [
+            "aamuisin",
+            "morgens"
+          ],
+          [
+            "iltaisin",
+            "abends"
+          ],
+          [
+            "viikonloppuisin",
+            "an Wochenenden"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -10862,6 +11345,42 @@
             "x": "Illalla olen rannalla = am Abend bin ich am Strand. Jetzt ist sie in der Kirche (kirkossa)."
           }
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Wo? Ordne die Form mit -ssa / -ssä zu.",
+        "p": [
+          [
+            "kauppa",
+            "kaupassa"
+          ],
+          [
+            "pöytä",
+            "pöydässä"
+          ],
+          [
+            "kaupunki",
+            "kaupungissa"
+          ],
+          [
+            "kirkko",
+            "kirkossa"
+          ]
+        ]
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Illalla",
+          "olemme",
+          "rannalla"
+        ],
+        "a": [
+          "Illalla olemme rannalla.",
+          "Olemme illalla rannalla.",
+          "Olemme rannalla illalla."
+        ],
+        "de": "Am Abend sind wir am Strand."
       }
     ],
     "steps": [
@@ -11342,6 +11861,28 @@
           "Ich koche."
         ],
         "a": 0
+      },
+      {
+        "t": "zuo",
+        "q": "Mein Tag: Ordne zu.",
+        "p": [
+          [
+            "Herään.",
+            "Ich wache auf."
+          ],
+          [
+            "Pukeudun.",
+            "Ich ziehe mich an."
+          ],
+          [
+            "Tiskaan.",
+            "Ich spüle ab."
+          ],
+          [
+            "Riisun kengät.",
+            "Ich ziehe die Schuhe aus."
+          ]
+        ]
       }
     ],
     "steps": [
@@ -11944,6 +12485,37 @@
           "Aamulla menen töihin ja illalla tulen kotiin."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Wo, woher oder wohin? Sortiere.",
+        "p": [
+          [
+            "talossa",
+            "wo?"
+          ],
+          [
+            "koulusta",
+            "woher?"
+          ],
+          [
+            "kauppaan",
+            "wohin?"
+          ],
+          [
+            "Suomeen",
+            "wohin?"
+          ],
+          [
+            "metsästä",
+            "woher?"
+          ],
+          [
+            "kahvilassa",
+            "wo?"
+          ]
+        ],
+        "x": "-ssa/-ssä = wo, -sta/-stä = woher, Vokal + n = wohin."
       }
     ],
     "steps": [
@@ -12303,6 +12875,28 @@
         ],
         "a": 0,
         "x": "Woher = -sta/-stä: Espanjasta."
+      },
+      {
+        "t": "zuo",
+        "q": "Länder: Ordne zu.",
+        "p": [
+          [
+            "Ruotsi",
+            "Schweden"
+          ],
+          [
+            "Norja",
+            "Norwegen"
+          ],
+          [
+            "Viro",
+            "Estland"
+          ],
+          [
+            "Ranska",
+            "Frankreich"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -12620,6 +13214,24 @@
         ],
         "a": 0,
         "x": "Einsilbige Wörter mit Langvokal oder Doppellaut: h + Vokal + n – maa → maahan, työ → työhön. Im Alltag sagt man meist „menen töihin“."
+      },
+      {
+        "t": "zuo",
+        "q": "koti: Ordne zu.",
+        "p": [
+          [
+            "kotona",
+            "zu Hause"
+          ],
+          [
+            "kotoa",
+            "von zu Hause"
+          ],
+          [
+            "kotiin",
+            "nach Hause"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -13293,6 +13905,32 @@
         ],
         "a": 0,
         "x": "rakastaa nimmt immer die Teilungsform – auch für ein ganzes Ding. Ebenso odottaa (Odotan bussia), auttaa (Autan äitiä)."
+      },
+      {
+        "t": "zuo",
+        "q": "Ordne die Teilungsform zu.",
+        "p": [
+          [
+            "kahvi",
+            "kahvia"
+          ],
+          [
+            "tee",
+            "teetä"
+          ],
+          [
+            "olut",
+            "olutta"
+          ],
+          [
+            "lääke",
+            "lääkettä"
+          ],
+          [
+            "vesi",
+            "vettä"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -13681,6 +14319,28 @@
           "Tämä on liian kallis",
           "Liian kallis"
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Mengen: Ordne zu.",
+        "p": [
+          [
+            "purkki jogurttia",
+            "ein Becher Joghurt"
+          ],
+          [
+            "pullo vettä",
+            "eine Flasche Wasser"
+          ],
+          [
+            "paketti riisiä",
+            "eine Packung Reis"
+          ],
+          [
+            "sata grammaa juustoa",
+            "100 Gramm Käse"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -13973,6 +14633,27 @@
             "[leipää]"
           ]
         ]
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Älä",
+          "osta",
+          "leipää"
+        ],
+        "a": "Älä osta leipää!",
+        "de": "Kauf kein Brot!"
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Minun",
+          "täytyy",
+          "ostaa",
+          "leipä"
+        ],
+        "a": "Minun täytyy ostaa leipä.",
+        "de": "Ich muss ein Brot kaufen."
       }
     ],
     "steps": [
@@ -14591,6 +15272,28 @@
           "Tämä on kirja."
         ],
         "a": 0
+      },
+      {
+        "t": "zuo",
+        "q": "haluta (wollen): Ordne die Formen zu.",
+        "p": [
+          [
+            "minä",
+            "haluan"
+          ],
+          [
+            "hän",
+            "haluaa"
+          ],
+          [
+            "me",
+            "haluamme"
+          ],
+          [
+            "he",
+            "haluavat"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -14973,6 +15676,32 @@
         "a": [
           "lapsen"
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Ordne den Genitiv zu.",
+        "p": [
+          [
+            "talo",
+            "talon"
+          ],
+          [
+            "kauppa",
+            "kaupan"
+          ],
+          [
+            "huone",
+            "huoneen"
+          ],
+          [
+            "Suomi",
+            "Suomen"
+          ],
+          [
+            "nainen",
+            "naisen"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -15276,6 +16005,28 @@
             "he",
             "[heidän täytyy]",
             "[heidän ei tarvitse|ei heidän tarvitse]"
+          ]
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Was bedeutet das? Ordne zu.",
+        "p": [
+          [
+            "Minun on pakko mennä.",
+            "Ich muss unbedingt gehen."
+          ],
+          [
+            "Sinun ei tarvitse tulla.",
+            "Du musst nicht kommen."
+          ],
+          [
+            "Täällä ei saa tupakoida.",
+            "Hier darf man nicht rauchen."
+          ],
+          [
+            "Saanko istua tässä?",
+            "Darf ich hier sitzen?"
           ]
         ]
       }
@@ -15874,6 +16625,49 @@
             "Sag, dass es passt."
           ]
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Wo, woher oder wohin? Sortiere.",
+        "p": [
+          [
+            "torilla",
+            "wo?"
+          ],
+          [
+            "asemalta",
+            "woher?"
+          ],
+          [
+            "pysäkille",
+            "wohin?"
+          ],
+          [
+            "kadulla",
+            "wo?"
+          ],
+          [
+            "torille",
+            "wohin?"
+          ],
+          [
+            "kadulta",
+            "woher?"
+          ]
+        ],
+        "x": "-lla = wo, -lta = woher, -lle = wohin."
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Mene",
+          "suoraan",
+          "ja",
+          "käänny",
+          "oikealle"
+        ],
+        "a": "Mene suoraan ja käänny oikealle.",
+        "de": "Geh geradeaus und bieg rechts ab."
       }
     ],
     "steps": [
@@ -16296,6 +17090,28 @@
           "Annan lahjan ystävälle ja soitan hänelle illalla."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Wem? Von wem? Ordne zu.",
+        "p": [
+          [
+            "minulle",
+            "mir"
+          ],
+          [
+            "sinulta",
+            "von dir"
+          ],
+          [
+            "hänelle",
+            "ihm / ihr"
+          ],
+          [
+            "meiltä",
+            "von uns"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -16726,6 +17542,36 @@
           "Tulkaa sisään. Istukaa, olkaa hyvä."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Zu einer Person (du) oder zu mehreren / höflich (ihr / Sie)? Sortiere.",
+        "p": [
+          [
+            "tule",
+            "du"
+          ],
+          [
+            "istukaa",
+            "ihr / Sie"
+          ],
+          [
+            "odota",
+            "du"
+          ],
+          [
+            "syökää",
+            "ihr / Sie"
+          ],
+          [
+            "puhu",
+            "du"
+          ],
+          [
+            "olkaa",
+            "ihr / Sie"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -17195,6 +18041,36 @@
           "Odotan sinua huomenna ja soitan sinulle illalla."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Welche Form ist das? Sortiere.",
+        "p": [
+          [
+            "häntä",
+            "Teilungsform"
+          ],
+          [
+            "hänet",
+            "ganzes Objekt"
+          ],
+          [
+            "meidän",
+            "Genitiv"
+          ],
+          [
+            "teitä",
+            "Teilungsform"
+          ],
+          [
+            "sinut",
+            "ganzes Objekt"
+          ],
+          [
+            "heidän",
+            "Genitiv"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -17686,6 +18562,28 @@
           "Ich habe Verspätung."
         ],
         "a": 0
+      },
+      {
+        "t": "zuo",
+        "q": "Womit? Ordne zu.",
+        "p": [
+          [
+            "junalla",
+            "mit dem Zug"
+          ],
+          [
+            "laivalla",
+            "mit dem Schiff"
+          ],
+          [
+            "lentokoneella",
+            "mit dem Flugzeug"
+          ],
+          [
+            "polkupyörällä",
+            "mit dem Fahrrad"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -18228,6 +19126,28 @@
           "Haluaisin varata ajan lääkärille. Minulla on aikaa maanantaina."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "… tut weh: Ordne die Wohin-Form zu.",
+        "p": [
+          [
+            "pää",
+            "päähän"
+          ],
+          [
+            "selkä",
+            "selkään"
+          ],
+          [
+            "käsi",
+            "käteen"
+          ],
+          [
+            "korva",
+            "korvaan"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -18655,6 +19575,32 @@
           "Minulla on selkäkipua ja nuha."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Der Körper: Ordne zu.",
+        "p": [
+          [
+            "nenä",
+            "Nase"
+          ],
+          [
+            "polvi",
+            "Knie"
+          ],
+          [
+            "sormi",
+            "Finger"
+          ],
+          [
+            "sydän",
+            "Herz"
+          ],
+          [
+            "olkapää",
+            "Schulter"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -19081,6 +20027,32 @@
           "Minua väsyttää ja janottaa."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Wie geht es dir? Ordne zu.",
+        "p": [
+          [
+            "Minua väsyttää.",
+            "Ich bin müde."
+          ],
+          [
+            "Minua janottaa.",
+            "Ich habe Durst."
+          ],
+          [
+            "Minua pelottaa.",
+            "Ich habe Angst."
+          ],
+          [
+            "Minua huimaa.",
+            "Mir ist schwindelig."
+          ],
+          [
+            "Minua palelee.",
+            "Mir ist kalt."
+          ]
+        ]
       }
     ],
     "steps": [
@@ -19548,6 +20520,39 @@
           "Wer ruft an?"
         ],
         "a": 0
+      },
+      {
+        "t": "zuo",
+        "q": "Notfall: Ordne zu.",
+        "p": [
+          [
+            "Apua!",
+            "Hilfe!"
+          ],
+          [
+            "Varo!",
+            "Pass auf!"
+          ],
+          [
+            "Varas!",
+            "Ein Dieb!"
+          ],
+          [
+            "Tulipalo!",
+            "Feuer!"
+          ]
+        ]
+      },
+      {
+        "t": "ord",
+        "w": [
+          "Ota",
+          "kaksi",
+          "kertaa",
+          "päivässä"
+        ],
+        "a": "Ota kaksi kertaa päivässä.",
+        "de": "Nimm es zweimal am Tag."
       }
     ],
     "steps": [
@@ -20304,6 +21309,50 @@
           "Heute ist der erste Mai",
           "Heute ist der 1. Mai"
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Wann? Ordne zu.",
+        "p": [
+          [
+            "kevät",
+            "keväällä"
+          ],
+          [
+            "kesä",
+            "kesällä"
+          ],
+          [
+            "syksy",
+            "syksyllä"
+          ],
+          [
+            "talvi",
+            "talvella"
+          ]
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Monate: Ordne zu.",
+        "p": [
+          [
+            "maaliskuu",
+            "März"
+          ],
+          [
+            "toukokuu",
+            "Mai"
+          ],
+          [
+            "heinäkuu",
+            "Juli"
+          ],
+          [
+            "lokakuu",
+            "Oktober"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -20748,6 +21797,28 @@
           "On pilvistä ja viisi astetta."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Welcher Wunsch passt?",
+        "p": [
+          [
+            "joulu",
+            "Hyvää joulua!"
+          ],
+          [
+            "vappu",
+            "Hauskaa vappua!"
+          ],
+          [
+            "juhannus",
+            "Hyvää juhannusta!"
+          ],
+          [
+            "syntymäpäivä",
+            "Paljon onnea!"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -21163,6 +22234,28 @@
           "Minulla on syntymäpäivä kolmantena maaliskuuta. Matkustan Suomeen ensimmäisenä kesäkuuta."
         ],
         "h": "ein oder zwei kurze Sätze auf Finnisch"
+      },
+      {
+        "t": "zuo",
+        "q": "Ordne die Ordnungszahl zu.",
+        "p": [
+          [
+            "3.",
+            "kolmas"
+          ],
+          [
+            "4.",
+            "neljäs"
+          ],
+          [
+            "5.",
+            "viides"
+          ],
+          [
+            "10.",
+            "kymmenes"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -21662,6 +22755,32 @@
         "q": "Die Socken sind blau.",
         "a": [
           "Sukat ovat siniset"
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Kleidung: Ordne zu.",
+        "p": [
+          [
+            "villapaita",
+            "Pullover"
+          ],
+          [
+            "sukat",
+            "Socken"
+          ],
+          [
+            "pipo",
+            "Mütze"
+          ],
+          [
+            "lapaset",
+            "Fäustlinge"
+          ],
+          [
+            "kaulaliina",
+            "Schal"
+          ]
         ]
       }
     ],
@@ -22355,6 +23474,28 @@
             "Bedanke dich."
           ]
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "Vergangenheit: Ordne zu.",
+        "p": [
+          [
+            "olla – minä",
+            "olin"
+          ],
+          [
+            "puhua – hän",
+            "puhui"
+          ],
+          [
+            "tulla – me",
+            "tulimme"
+          ],
+          [
+            "olla – he",
+            "olivat"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -22840,6 +23981,32 @@
           "Minä ostin leipää",
           "Minä ostin leivän"
         ]
+      },
+      {
+        "t": "zuo",
+        "q": "minä-Form der Vergangenheit: Ordne zu.",
+        "p": [
+          [
+            "ostaa",
+            "ostin"
+          ],
+          [
+            "antaa",
+            "annoin"
+          ],
+          [
+            "lukea",
+            "luin"
+          ],
+          [
+            "odottaa",
+            "odotin"
+          ],
+          [
+            "tavata",
+            "tapasin"
+          ]
+        ]
       }
     ],
     "steps": [
@@ -23304,6 +24471,50 @@
         "h": "pyytää (bitten) – Vergangenheit, minä-Form",
         "a": [
           "Pyysin"
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Vergangenheit mit -si-: Ordne die minä-Form zu.",
+        "p": [
+          [
+            "tietää",
+            "tiesin"
+          ],
+          [
+            "ymmärtää",
+            "ymmärsin"
+          ],
+          [
+            "löytää",
+            "löysin"
+          ],
+          [
+            "tuntea",
+            "tunsin"
+          ]
+        ]
+      },
+      {
+        "t": "zuo",
+        "q": "Verneint: Ordne zu.",
+        "p": [
+          [
+            "syödä",
+            "en syönyt"
+          ],
+          [
+            "tulla",
+            "en tullut"
+          ],
+          [
+            "haluta",
+            "en halunnut"
+          ],
+          [
+            "tarvita",
+            "en tarvinnut"
+          ]
         ]
       }
     ],
