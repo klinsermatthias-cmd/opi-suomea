@@ -13,7 +13,7 @@
 | `docs/funktionen/a-lernpfad.md` | Themenliste, Lektionen laden, Freischaltung, Lernschritte, erstes Lernen, „Heute“, Themenseite, Zurücksetzen, Prüfmodus | `daten.js`, `abgleich.js`, `lernen.js`, `ansichten.js`, `uebungen.js` |
 | `docs/funktionen/b-termine.md` | Wann ein Thema wiederkommt: SM-2, Regeln a–g, KI-Termin, Vorziehen, Tagesbudget | `termine.js`, `lernen.js` (`sm2Next`), `uebungen.js` (`rateTopic`) |
 | `docs/funktionen/c-runden.md` | Rundenarten, Übungsauswahl, Formate, Bewertung, Fehlerliste, Übungsprotokoll | `uebungen.js`, `formate.js`, `bewertung.js`, `sprache.js` |
-| `docs/funktionen/d-ki.md` | KI-Anbindung, KI-Prüfung, Protokoll, Schwächen, KI-Übungen, freies Üben, Einstufungstest | `ki.js`, `ki-auswertung.js`, `ki-ueben.js`, `einstufung.js` |
+| `docs/funktionen/d-ki.md` | KI-Anbindung, KI-Prüfung, Protokoll, Schwächen, KI-Übungen, freies Üben, Einstufungstest | `ki.js`, `ki-pruefung.js`, `ki-auswertung.js`, `ki-ueben.js`, `einstufung.js` |
 | `docs/funktionen/e-vokabeln.md` | Vokabelkarten, Tageslimits, Wörterbuch, eigene Wörter, Hörübungen, Sprachausgabe | `vokabeln.js`, `lernen.js`, `woerterbuch.js`, `wortschatz.js` |
 | `docs/funktionen/f-daten.md` | Lernstand, Speichern, Cloud-Sync, Sicherungen, Bericht, Einstellungen, Oberfläche, Workflows, Werkzeuge | `daten.js`, `abgleich.js`, `sync.js`, `verwaltung.js`, `start.js`, `verlauf.js`, `sw.js`, `tools/` |
 

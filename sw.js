@@ -21,6 +21,7 @@ const FILES = [
   "./js/lernen.js",
   "./js/termine.js",
   "./js/ki.js",
+  "./js/ki-pruefung.js",
   "./js/ki-auswertung.js",
   "./js/verlauf.js",
   "./js/einstufung.js",

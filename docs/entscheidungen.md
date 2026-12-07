@@ -152,3 +152,9 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - `GLOSS_EXTRA` steht jetzt in `js/glossar.js` (gehört der App, lädt nach `inhalte.js`); `inhalte.js` enthält nur noch `BASE_TOPICS` bzw. den Einstufungstest.
 - Engine-Tests nutzen `tools/test-glossar.js` (FIXTURE, engine-dateien.txt); `statisch.mjs` zählt `glossar.js` zu den App-Dateien.
 - Der Deutsch-Trainer bekommt seine `js/glossar.js` im selben Commit wie die Engine-Übernahme, sonst scheitert die Service-Worker-Installation.
+
+## 7.12.2026 – Gemeinsamer KI-Kern und ki.js geteilt (E-1207-15, E-1207-18)
+- `aiTryModels` übernimmt für Gemini und OpenAI-kompatible Anbieter Modellreihe, Sperren (`aiDownMark`), Fehlerrang, Netz-/Schlüsselfehler, Protokoll und `usage`; die Anbieter bauen nur Anfrage und deuten Antwort.
+- Angleichung: OpenAI-kompatible Anbieter versuchen bei 5xx jetzt auch einmal nach 1,5 s erneut (wie Gemini).
+- `ki.js` (Anbieter, Protokoll, Statistik) und neu `ki-pruefung.js` (Prompts, aiJudge, Schwächen/Fehlerarten, Übungen erzeugen, Diagnose, Fragen); Datenformat unverändert.
+- Neue Regel E-1207-20 in `docs/engine.md` und Prüfliste: Funktionen über 100 Zeilen beim Ändern in benannte Teilschritte zerlegen (zuerst mergeStates, record, pushCloud, renderToday).

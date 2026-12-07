@@ -5,7 +5,7 @@ Alle Funktionen werden **nur hier in opi-suomea** entwickelt und gelten automati
 Getrennt bleiben nur Inhalte, Einstellungen und Lernfortschritt.
 
 ## Welche Datei gehört wem?
-- **Engine** (in beiden Repos gleich, Liste: `tools/engine-dateien.txt`): `index.html`, `app.css`, `sw.js`, `.prettierrc.json`, alle Skripte in `js/` außer `app.js` und `inhalte.js`, alle Werkzeuge `tools/*.mjs` und `tools/pruefen/*.mjs` mit den Test-Inhalten `tools/test-*`, die Workflows `pruefen-und-veroeffentlichen.yml`, `engine-uebernehmen.yml` und `supabase-wach-halten.yml`, sowie `docs/engine.md`, `docs/architektur.md`, `docs/uebungsformate.md`, `docs/funktionen.md` und `docs/funktionen/*.md`.
+- **Engine** (in beiden Repos gleich, Liste: `tools/engine-dateien.txt`): `index.html`, `app.css`, `sw.js`, `.prettierrc.json`, alle Skripte in `js/` außer `app.js`, `inhalte.js` und `glossar.js`, alle Werkzeuge `tools/*.mjs` und `tools/pruefen/*.mjs` mit den Test-Inhalten `tools/test-*`, die Workflows `pruefen-und-veroeffentlichen.yml`, `engine-uebernehmen.yml` und `supabase-wach-halten.yml`, sowie `docs/engine.md`, `docs/architektur.md`, `docs/uebungsformate.md`, `docs/funktionen.md` und `docs/funktionen/*.md`.
 - **App** (je Repo eigen, wird nie überschrieben):
   - `js/app.js` – Einstellungen: Name, Speicherschlüssel (`id`), Lernende/r, Name und Rolle der KI-Lehrkraft, Lern- und Basissprache, Vorlesestimme, Sonderzeichen-Tasten, Tabs, Begrüßung, Logo, Landschaft im Kopf, Funktionen (`features`), Angaben zum Einstufungstest.
   - `farben.css` – Farben (gleiche Variablennamen in beiden Apps).
@@ -23,6 +23,7 @@ Getrennt bleiben nur Inhalte, Einstellungen und Lernfortschritt.
 6. Neues Übungsformat → nur ein Eintrag in `FMT` (`js/formate.js`), Beschreibung in `docs/uebungsformate.md` und ein Test in `tools/pruefen.mjs`; Sitzung, Prüfung, Rückmeldung, Validierung und KI-Texte rufen `FMT` auf.
 7. Neue Engine-Datei → in `index.html`, `sw.js` (`FILES`) **und** `tools/engine-dateien.txt` eintragen (der Workflow kopiert `js/` ganz).
 8. **Funktionsverzeichnis (E-1202-8):** Vor einer Änderung in `docs/funktionen.md` nachsehen, was sie berührt (Knotenpunkte, offene Konflikte). Jede neue oder geänderte Funktion ändert im selben Commit ihren Eintrag in `docs/funktionen/<bereich>.md`, neue Knotenpunkte oder Konflikte auch den Index; `tools/pruefen.mjs` prüft, dass die genannten Namen im Code existieren.
+9. **Lange Funktionen (E-1207-20):** Wer eine Funktion mit mehr als 100 Zeilen ändert, zerlegt sie im selben Schritt in benannte Teilschritte (eigene Funktionen mit sprechendem Namen, Verhalten unverändert, Eintrag im Funktionsverzeichnis). Zuerst dran, sobald sie angefasst werden: `mergeStates`, `record`, `pushCloud`, `renderToday`. Reine Ein-Zeilen-Korrekturen sind ausgenommen.
 
 ## Wie kommt eine neue Funktion in den Deutsch-Trainer?
 **Workflow-Dateien** (`.github/workflows/…`) kann die Action nicht übernehmen (GitHub erlaubt dem Action-Token keine Änderungen an Workflows). Weichen sie ab, überspringt sie sie mit einer Warnung; der Chat trägt geänderte Workflows nach dem Push direkt im Deutsch-Trainer ein (gleiche Datei kopieren, committen, pushen).

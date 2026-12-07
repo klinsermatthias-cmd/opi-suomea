@@ -17,7 +17,8 @@ Beispiele nennen Opi suomea; im Deutsch-Trainer gilt dasselbe mit dessen `APP.id
 | `js/lernen.js` | Sprachausgabe, Wiederholungsplan (SM-2), Vokabelkarten, Freischaltung |
 | `js/termine.js` | Thementermine (E-1202-9): Bewertung einer Themenrunde (`topicRate`/`topicBase`), KI-Termin-Grenzen, Vorziehen (Gesamtanalyse, gemischte Runde, Langzeit-Check, Schwächen-Vorzug), Tagesbudget für Themen-Wiederholungen (`dueTopicsToday`); Reihenfolge der Regeln im Kopfkommentar |
 | `js/einstufung.js` | Einstufungstest (nur mit `APP.features.placement`): Ansicht, lokale + KI-Prüfung, Bericht, Import, Zusammenführen |
-| `js/ki.js` | KI-Lehrkraft (`APP.teacher`): `aiCall`/`aiJSON`, Gemini/OpenAI-kompatibel, KI-Protokoll, KI-Übungen, Fragen |
+| `js/ki.js` | KI-Lehrkraft (`APP.teacher`): `aiCall`, Gemini/OpenAI-kompatibel mit gemeinsamem Kern `aiTryModels` (E-1207-15), Fehlerbehandlung, KI-Protokoll und Statistik |
+| `js/ki-pruefung.js` | Prompts und Prüfung freier Antworten (`aiJSON`, `aiJudge`), Schwächen und Fehlerarten, KI-Übungen erzeugen, Diagnose, Fragen an die Lehrkraft (aus `ki.js` abgetrennt, E-1207-18) |
 | `js/verlauf.js` | Verlaufsprotokoll des Lernstands (S-1013-39): Einträge, Trend, Karte „Verlauf“, Bericht VERLAUF |
 | `js/ki-auswertung.js` | Prüfung der KI-Übungen durch Claude (`ki-pruefung.json`), Rundenauswertung und Gesamtanalyse durch die KI (aus `ki.js` abgetrennt, S-1008-106) |
 | `js/ansichten.js` | `render()`: Einrichtung, Heute, Themenliste, Themenseite |

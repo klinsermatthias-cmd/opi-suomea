@@ -105,7 +105,7 @@ Alle Regeln, wann ein Grammatikthema wiederkommt, stehen seit E-1202-9 in `js/te
 
 ### Schwächen vorziehen (Schwächen-Vorzug)
 - **Was:** Nennt die KI in freien Antworten (Schreibaufgabe, Dialog, freies Schreiben, Rollenspiel) oder seit E-1202-3 in Übersetzung/Lücke eines anderen Themas ein gelerntes Thema seit dessen letzter Runde ≥ 2× (Treffer der letzten 14 Tage), ist es 2 Tage nach dem entscheidenden Treffer fällig; höchstens 3 Themen zugleich (Warteschlange). Nichts gespeichert: wird bei jedem Aufruf aus `S.weak` und `hist` nachgespielt und wirkt nur, wenn früher als `s.due` (`moved`). Nach der nächsten Runde zählen alte Treffer nicht mehr.
-- **Wo:** `termine.js`: `weakPlan`, `weakPlanOn`, `topicDue`, `weakPlanText`, `WEAK_PLAN_N`, `WEAK_PLAN_DAYS`, `WEAK_PLAN_GAP`, `WEAK_PLAN_MAX`; `ki.js`: `weakReport`, `weakCounts`, `WEAK_TAGS`
+- **Wo:** `termine.js`: `weakPlan`, `weakPlanOn`, `topicDue`, `weakPlanText`, `WEAK_PLAN_N`, `WEAK_PLAN_DAYS`, `WEAK_PLAN_GAP`, `WEAK_PLAN_MAX`; `ki-pruefung.js`: `weakReport`, `weakCounts`, `WEAK_TAGS`
 - **Daten:** `S.weak[{d,k,tid,g,aid,f,m,ei}]`, `S.topics[id].hist`, `S.settings.weakPlan`
 - **Schalter:** `S.settings.weakPlan` (Einstellungen „Schwächen vorziehen“, Standard an), `WEAK_TAGS` (Code)
 - **Hängt zusammen mit:** Fällige Themen (über `topicDue`), Tagesbudget (Vorrang nach Themen unter 80 %), Vorgezogen-Bremse, Kurzrunde, Höchstabstand (eigene Zählung `weakHits`), Bericht, Anzeige

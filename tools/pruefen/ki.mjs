@@ -222,6 +222,21 @@ export default async function ki(P) {
         if (/\(/.test(aiErrText({ kind: "timeout", message: "timeout" }))) E.push("Klammer ohne Inhalt");
         CFG.ai = JSON.parse(keep); return E; });
       if (!r.length) ok("KI-Fehlermeldung: Anbieter und Originalmeldung (E-1008-35)"); else fail("KI-Fehlermeldung: " + r.join("; ")); }
+    // E-1207-15: gemeinsamer Kern aiTryModels (für Gemini und OpenAI-kompatible Anbieter gleich)
+    { const r = await g.evaluate(async () => { const E = [], keepDown = JSON.stringify(CFG.aiDown || {}); CFG.aiDown = {};
+        let calls = [];
+        // Überlastung: gleiches Modell einmal erneut, dann Erfolg mit usage und Ausweich-Markierung
+        const o1 = {}; const t1 = await aiTryModels(["m1", "m2"], async (m, n) => { calls.push(m + n); return m === "m1" && n === 0 ? { err: aiErr("overload", "503", m) } : { txt: "ok", usage: { i: 1, o: 2, t: 0 } }; }, o1, "m1");
+        if (t1 !== "ok" || calls.join() !== "m10,m11" || !o1.usage || o1.usage.model !== "m1" || o1.usage.fb || o1.usage.o !== 2) E.push("Retry/usage " + calls.join() + " " + JSON.stringify(o1.usage));
+        // Kontingent: Modell gesperrt, nächstes Modell, Ausweiche markiert
+        calls = []; const o2 = {}; await aiTryModels(["m1", "m2"], async (m, n) => { calls.push(m + n); return m === "m1" ? { err: aiErr("quota-min", "429", m) } : { txt: "ok", usage: {} }; }, o2, "m1");
+        if (calls.join() !== "m10,m20" || !(CFG.aiDown.m1 > Date.now()) || !o2.usage.fb) E.push("Sperre/Ausweiche " + calls.join());
+        // falscher Schlüssel: sofort abbrechen, kein weiteres Modell
+        calls = []; try { await aiTryModels(["m3", "m4"], async m => { calls.push(m); throw aiErr("key", "401", m); }, {}, "m3"); E.push("Schlüsselfehler nicht geworfen"); } catch (e) { if (e.kind !== "key" || calls.join() !== "m3") E.push("Schlüsselfehler " + calls.join()); }
+        // alle scheitern: schwerster Fehler (Tageskontingent vor leerer Antwort)
+        try { await aiTryModels(["m5", "m6"], async m => ({ err: aiErr(m === "m5" ? "quota-day" : "empty", "x", m) }), { only: true }, "m5"); E.push("kein Fehler"); } catch (e) { if (e.kind !== "quota-day") E.push("Fehlerrang " + e.kind); }
+        CFG.aiDown = JSON.parse(keepDown); return E; });
+      if (!r.length) ok("KI-Kern: Retry bei Überlastung, Sperre, Schlüsselfehler sofort, schwerster Fehler (E-1207-15)"); else fail("KI-Kern aiTryModels: " + r.join("; ")); }
     // E-1007-38: Ausweiche nur vorübergehend – eingestelltes Modell bleibt, ausgefallenes wird 15 Min. übersprungen
     { failFlash = true; aiUrls.length = 0;
       const r1 = await g.evaluate(async () => { CFG.ai.model = "gemini-flash-latest"; CFG.aiDown = {}; await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random());

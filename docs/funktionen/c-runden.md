@@ -216,7 +216,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Wo:** `bewertung.js`: `unlearnedOn`, `unlearnedToggle`, `unlearnedLink`, `unlearnedLabel`, `mergeUnlearned`, `mergeTidEi`, `unlearnedReport`
 - **Daten:** `S.unlearned` (100, je tid:ei gewinnt jüngstes `xu`)
 - **Schalter:** `UNL_MAX` = 100
-- **Hängt zusammen mit:** Rundenergebnis, Fehler-Training (`openErrors`), Schwächen (`weakCounts`, ki.js)
+- **Hängt zusammen mit:** Rundenergebnis, Fehler-Training (`openErrors`), Schwächen (`weakCounts`, ki-pruefung.js)
 - **Test:** `befunde.mjs` (E-1009-3, E-1012-1)
 - **Codes:** E-1008-64, E-1009-3, E-1012-1
 
@@ -252,7 +252,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Wo:** `formate.js`: `gapRender`, `gapParts`, `gapCut`, `FMT.gap`; `uebungen.js`: `textCheck`; `bewertung.js`: `bigramSim`
 - **Daten:** `SESSION.gapFull`
 - **Schalter:** `ex.s`, `ex.h`
-- **Hängt zusammen mit:** Strenge Prüfung, Lückenhinweis, KI-Bewertung (ki.js)
+- **Hängt zusammen mit:** Strenge Prüfung, Lückenhinweis, KI-Bewertung (ki-pruefung.js)
 - **Test:** `befunde.mjs` (E-1009-12, E-1008-3); `inhalte.mjs`
 - **Codes:** E-1009-12, E-1007-50
 
@@ -360,7 +360,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Wo:** `bewertung.js`: `exStrict`; `uebungen.js`: `textCheck`
 - **Daten:** –
 - **Schalter:** `ex.s`
-- **Hängt zusammen mit:** Sonderzeichen-Toleranz, Nur vertippt?, KI-Prüfregeln (`JUDGE_RULES`, ki.js)
+- **Hängt zusammen mit:** Sonderzeichen-Toleranz, Nur vertippt?, KI-Prüfregeln (`JUDGE_RULES`, ki-pruefung.js)
 - **Test:** `befunde.mjs` (E-1008-3)
 - **Codes:** E-1008-3
 
@@ -450,7 +450,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Wo:** `sprache.js`: `SPRACHEN`, `SP`, `BASE_SAME`
 - **Daten:** –
 - **Schalter:** `APP.target.code`, `APP.base` (über `BASE_CODE`, daten.js)
-- **Hängt zusammen mit:** Lokale Prüfung, KI-Prüfaufträge (ki.js), Wörter antippen (woerterbuch.js)
+- **Hängt zusammen mit:** Lokale Prüfung, KI-Prüfaufträge (ki-pruefung.js), Wörter antippen (woerterbuch.js)
 - **Test:** `tools/pruefen/sprachen.mjs` (Test-App `tools/test-app-de.js`)
 - **Codes:** E-1008-9, S-1013-9, E-1008-3
 
