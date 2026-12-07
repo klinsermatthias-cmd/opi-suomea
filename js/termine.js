@@ -16,7 +16,7 @@
       bleibt fällig und kommt an den Folgetagen. Warten mehr als TOPIC_BACKLOG_X Budgets, pausieren neue Themen
       (topicBacklog, E-1202-11).
    5. Außerhalb dieser Datei: Abgleich (mergeStates: jüngere Runde gewinnt, bei Gleichstand der frühere Termin),
-      Zurücksetzen/Löschen (ansichten.js, daten.js).
+      Zurücksetzen/Löschen (ansichten.js, abgleich.js).
    ============================================================ */
 /* Obergrenze für den Termin der KI nach einer Runde (E-1007-57, E-1202-1): unter 60 % höchstens 2 Tage, unter 80 %
    und bei vorgezogenen Runden höchstens der Plan (die KI darf dann nur verkürzen), sonst höchstens das Doppelte;

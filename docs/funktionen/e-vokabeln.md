@@ -186,7 +186,7 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 
 ### KI-Nachschlagen beim Antippen
 - **Was:** Ohne lokalen Treffer fragt die KI Bedeutung, Grundform, Form im Satz (max. 200 Zeichen Kontext) und speichert sie dauerhaft; KI-Übungen legen „neue Wörter“ ebenfalls dort ab. Anzeige „Erklärt von …“ mit ⚑.
-- **Wo:** `woerterbuch.js`: `showGloss`, `glossLocal`, `glossFlag`; `daten.js`: `mergeGloss`; `ki-ueben.js`: `practiceNew`
+- **Wo:** `woerterbuch.js`: `showGloss`, `glossLocal`, `glossFlag`; `abgleich.js`: `mergeGloss`; `ki-ueben.js`: `practiceNew`
 - **Daten:** `S.gloss[gkey] = {de, base, bf, note, aid, x, xt}`; ⚑ setzt `x` (wird nicht mehr gezeigt, nächstes Antippen fragt neu) über `glossFlag`; Abgleich `mergeGloss`: lokal gewinnt, bei gleicher `aid` die jüngere Markierung `xt` (E-1203-2); KI-Protokoll Art `wort`
 - **Schalter:** `aiReady()`
 - **Hängt zusammen mit:** Merken (`bf` als Grundform), Wörterbuch (Kurs hat Vorrang)
@@ -231,7 +231,7 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 
 ### Eigene Wörter nachträglich prüfen (ownEnrich) und Prüfung im Bericht
 - **Was:** Beim Start (nach dem ersten Abgleich) und beim Rendern prüft die KI bis 20 ungeprüfte eigene Wörter (aus Merken, von Hand ohne KI, Altbestand) und schreibt `fi/de/f` (fi nur ohne Dublette), `c: 1`; nur wenn das Wort seither unverändert ist, die KI genauso viele Zeilen liefert und die Zeile zum Wort passt (`ownRowFits`: Eingabe-Echo bzw. Grundform enthält das Wort, norm-Vergleich; sonst bleibt es ungeprüft, E-1031-1); frühestens alle 30 min. Bericht „EIGENE WÖRTER“ mit „(ungeprüft)“ für Claude.
-- **Wo:** `wortschatz.js`: `ownEnrich`, `ownRowFits`, `OWN_ENRICH_AT`, `ownReport`; `daten.js`/`ansichten.js`: Aufrufe; `verwaltung.js`: Bericht
+- **Wo:** `wortschatz.js`: `ownEnrich`, `ownRowFits`, `OWN_ENRICH_AT`, `ownReport`; `sync.js` (`startupPull`)/`ansichten.js`: Aufrufe; `verwaltung.js`: Bericht
 - **Daten:** `S.own[n].c`, `S.own[n].u`
 - **Schalter:** `STARTUP_SYNCED`, `aiReady()`
 - **Hängt zusammen mit:** Merken, eigene Wörter (überschreibt Felder), Abgleich (`u` = jetzt gewinnt)

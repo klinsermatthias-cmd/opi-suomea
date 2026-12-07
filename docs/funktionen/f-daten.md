@@ -73,7 +73,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Cloud einrichten und anmelden
 - **Was:** Einrichtung (einmal je Gerät): Supabase-URL, anon-Key, E-Mail/Passwort (≥ 6), Anmelden/Registrieren oder „Ohne Cloud starten“; erste Verbindung führt zusammen, wenn beide Seiten Fortschritt haben, sonst Cloud übernehmen bzw. hochladen; gehört die Cloud-Zeile der anderen App, bricht `firstLink` sofort mit klarer Meldung ab und `doAuth` meldet ab (K-DA-11); Abmelden mit zweitem Tippen.
-- **Wo:** `ansichten.js`: `renderSetup`, `doAuth`, `authErr`; `daten.js`: `authCall`, `setSession`, `firstLink`; `start.js`: `A.setup`, `A.setupdone`, `A.login`, `A.signup`, `A.logout`
+- **Wo:** `ansichten.js`: `renderSetup`, `doAuth`, `authErr`; `sync.js`: `authCall`, `setSession`, `firstLink`; `start.js`: `A.setup`, `A.setupdone`, `A.login`, `A.signup`, `A.logout`
 - **Daten:** `CFG.sbUrl/sbKey/session/lastMail/setupDone/remoteAt`
 - **Schalter:** `CFG.setupDone` (ohne: jede Ansicht zeigt die Einrichtung)
 - **Hängt zusammen mit:** Zusammenführen, Sicherheitskopie `-vor-sync`, `sameApp`
@@ -82,7 +82,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Anmelde-Token und Cloud-Anfragen
 - **Was:** Alle Supabase-Aufrufe per REST mit Zeitlimit `SB_TIMEOUT` (25 s); Token wird 60 s vor Ablauf erneuert, bei 401 einmal erzwungen; 4xx außer 408/429 meldet ab (vorher Token eines anderen Tabs übernehmen), Netzfehler nie.
-- **Wo:** `daten.js`: `fetchSB`, `authCall`, `ensureToken`, `sbFetch`, `sbBase`, `cloudOn`, `uid`
+- **Wo:** `sync.js`: `fetchSB`, `authCall`, `ensureToken`, `sbFetch`, `sbBase`; `daten.js`: `cloudOn`, `uid`
 - **Daten:** `CFG.session`
 - **Schalter:** `window.OPI_SB_TIMEOUT` (Tests)
 - **Hängt zusammen mit:** alle Cloud-Features; Sync-Status „Bitte neu anmelden“
@@ -91,7 +91,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Hochladen mit Vergleich (und Ausweichweg NO_CAS)
 - **Was:** `pushCloud` schreibt per PATCH nur, wenn `updated_at` der Cloud auf die Millisekunde gleich `CFG.remoteAt` ist (gte/lt); sonst holen, zusammenführen (nicht während Runde, Einstufungstest oder Schließen), bis 3 Versuche; leere Cloud → POST. Upload 1,2 s nach Änderung, in einer Runde 30 s, nach Rundenende ~1 s; alle 60 s erneut; beim Verlassen `keepalive` (< 60 000 Zeichen), beim Zurückkehren Nachholen (F2). Lehnt die Cloud den Vergleich ab (HTTP 400) oder bleibt ein PATCH wirkungslos: für die Sitzung `NO_CAS` = holen → zusammenführen → POST-Upsert, Grund ins Fehlerprotokoll; danach nachlesen – hat ein anderes Gerät gleichzeitig gespeichert, nächster Durchgang führt zusammen; `CFG.noCas` merkt den Ausweichweg 30 Tage (K-DA-4). Cloud-Zeile der anderen App → nichts schreiben, `foreignCloud` (K-DA-11).
-- **Wo:** `daten.js`: `pushCloud`, `pushDone`, `fetchRemote`, `pgMs`, `save`, `foreignCloud`, `PUSH_TIMER`, `PUSH_AT`, `NO_CAS`
+- **Wo:** `sync.js`: `pushCloud`, `pushDone`, `fetchRemote`, `pgMs`, `foreignCloud`, `NO_CAS`; `daten.js`: `save`, `PUSH_TIMER`, `PUSH_AT`
 - **Daten:** Tabelle `progress(user_id, data, updated_at)`, `CFG.remoteAt`, `CFG.syncedAt`, `CFG.noCas` (Zeitpunkt), `CFG.mergedRemote` (`updated` des zuletzt eingearbeiteten Cloud-Stands), `DIRTY`
 - **Schalter:** `SESSION`, `ptBusy()`, `NO_CAS` (je Seitenaufruf)
 - **Hängt zusammen mit:** Zusammenführen, Cloud-Tagesstände und Bericht in die Cloud (nach `pushDone`), Sync-Status, App-Fehler-Protokoll
@@ -100,7 +100,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Abgleich beim Start und beim Zurückkehren
 - **Was:** App zeigt sofort den lokalen Stand; `startupPull` holt die Cloud im Hintergrund, erst danach automatische Gesamtanalyse und `ownEnrich`. Cloud-Zeile der anderen App → zuerst abbrechen, nichts merken (K-DA-11). Cloud neuer und lokal ungesendet (`DIRTY` oder `S.updated !== CFG.syncedAt` – Gleichheit, kein Uhrvergleich; Mikrosekunden auf ms gekürzt – oder Ausweichweg in den letzten 30 Tagen, `CFG.noCas`, K-DA-4) → zusammenführen (`CFG.mergedRemote` merken, damit der Upload beim Schließen nicht erneut wartet), sonst ersetzen; Cloud älter/anders → hochladen. Nicht während Runde/Einstufungstest. Auch bei `visibilitychange`, `online`; neuer Tag → neu zeichnen.
-- **Wo:** `daten.js`: `pullCloud`, `startupPull`, `pgMs`, `STARTUP_SYNCED`, `SHOWN_DAY`
+- **Wo:** `sync.js`: `pullCloud`, `startupPull`, `pgMs`, `STARTUP_SYNCED`, `SHOWN_DAY`
 - **Daten:** `CFG.remoteAt/syncedAt`, `DIRTY`, `-vor-sync`
 - **Schalter:** –
 - **Hängt zusammen mit:** Gesamtanalyse (wartet auf `STARTUP_SYNCED`), Zusammenführen, Theme (`applyTheme`)
@@ -109,7 +109,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Zusammenführen zweier Stände
 - **Was:** `mergeStates(L, R)`: Thema mit jüngster Runde gewinnt, Runden beider Seiten im `hist` (max. 30), `best` = Max, Lernschritt `st` der weitere, bei Gleichstand früherer Termin; Karte mit jüngerem `last`; Listen vereinigt und gekappt (gelöst bleibt gelöst); Zähler Max; `daily` gleicher Tag Max je Feld (auch `revTopics`, `newPacks`), sonst jüngerer Tag; Einstellungen: ganzes Objekt mit neuerem `settingsAt`; `sinceGlobal` vom Gerät mit jüngster Gesamtanalyse; je-Gerät-Objekte (`aiStats`, `exStats`, `usage`, `listen`) nach Umfang.
-- **Wo:** `daten.js`: `mergeStates`, `mergeAppErr`, `mergeUsage`, `topicAct`; `wortschatz.js`: `mergeOwn`; `ueberblick.js`: `mergeDays`; `ki-ueben.js`: `mergePractice`; `ki.js`: `mergeWeak`; `bewertung.js`: `mergeSlips`, `mergeUnlearned`, `mergeExFlags`, `mergeTidEi`; `vokabeln.js`: `mergeVocAlt`; `verlauf.js`: `mergeHistory`; `uebungen.js`: `mergeExLog`, `capErrors`; `lernen.js`: `mergeExStats`; `einstufung.js`: `mergePlacement`; `ki-auswertung.js`: `genReviewCap`; `ki.js`: `auditCap`
+- **Wo:** `abgleich.js`: `mergeStates`, `topicAct`; `daten.js`: `mergeAppErr`, `mergeUsage`; `wortschatz.js`: `mergeOwn`; `ueberblick.js`: `mergeDays`; `ki-ueben.js`: `mergePractice`; `ki.js`: `mergeWeak`; `bewertung.js`: `mergeSlips`, `mergeUnlearned`, `mergeExFlags`, `mergeTidEi`; `vokabeln.js`: `mergeVocAlt`; `verlauf.js`: `mergeHistory`; `uebungen.js`: `mergeExLog`, `capErrors`; `lernen.js`: `mergeExStats`; `einstufung.js`: `mergePlacement`; `ki-auswertung.js`: `genReviewCap`; `ki.js`: `auditCap`
 - **Daten:** fast alle `S.*` (nicht: `S.app`, `S.v`)
 - **Schalter:** –
 - **Hängt zusammen mit:** Hochladen, Abgleich, zweiter Tab, erste Verbindung; am Ende überschreiben Zurücksetzen-/Lösch-Merkzeichen
@@ -118,7 +118,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Zurücksetzen- und Lösch-Merkzeichen im Abgleich
 - **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt. `applyRestore` (E-1203-2, K-DA-2): was ein anderes Gerät im Fenster (from, at] einer eingespielten Sicherung gelernt hat, fällt weg.
-- **Wo:** `daten.js`: `applyResets`, `applyWipe`, `applyRestore`, `stateLatest`, `RESTORE_LISTS`, `restoreWins`, `inWins`, `dropOld`, `wdKey`, `cardMod`
+- **Wo:** `abgleich.js`: `applyResets`, `applyWipe`, `applyRestore`, `stateLatest`, `RESTORE_LISTS`, `restoreWins`, `inWins`, `dropOld`, `wdKey`, `cardMod`
 - **Daten:** `S.resets`, `S.wiped`, `S.restoreWins` (max. 10), `S.restored`, `S.wipeUndone`
 - **Schalter:** –
 - **Hängt zusammen mit:** Thema zurücksetzen, Fortschritt löschen, Sicherung einspielen/älteren Stand laden (setzen Fenster); läuft als Letztes in `mergeStates` und gewinnt
@@ -130,7 +130,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Zweiter Tab
 - **Was:** `storage`-Ereignis: neuerer Lernstand eines anderen Tabs derselben App wird zusammengeführt (nicht während einer Runde neu gezeichnet), Konfiguration neu geladen.
-- **Wo:** `daten.js`: Listener `storage`, `adoptState`; `start.js`: `onStateReplaced`
+- **Wo:** `sync.js`: Listener `storage`; `abgleich.js`: `adoptState`; `start.js`: `onStateReplaced`
 - **Daten:** `<APP.id>-v1`, `<APP.id>-config`
 - **Schalter:** –
 - **Hängt zusammen mit:** Zusammenführen, Token-Übernahme
@@ -139,16 +139,16 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Sichere Übernahme fremder Stände
 - **Was:** `adoptState` baut den neuen Stand, migriert und rollt bei Fehler zurück (Eintrag im Fehlerprotokoll); `sameApp` lehnt Daten mit fremdem `app` ab; `replaceState` (ganzen Stand ersetzen) prüft, übernimmt `wiped`/`resets`, legt Wiederherstellungsfenster an, speichert Kopie des alten Stands. Nach jeder Übernahme (Abgleich, erste Verbindung, Wiederherstellen, zweiter Tab, Start, Rückkehr, neuer Tag) meldet `daten.js` sich nur über `onStateReplaced(reason, show)` (`start.js`): verwirft `DICT`/`EXSENT`, setzt das Farbschema, zeichnet mit `show` neu (nicht während einer Runde) und zeigt einen Meldungstext. `daten.js` ruft `render`/`applyTheme` nie direkt auf (E-1207-16).
-- **Wo:** `daten.js`: `adoptState`, `sameApp`, `replaceState`; `start.js`: `onStateReplaced`
+- **Wo:** `abgleich.js`: `adoptState`, `sameApp`, `replaceState`; `start.js`: `onStateReplaced`
 - **Daten:** `S.restoreWins`, `SETTINGS_SNAP`
 - **Schalter:** –
 - **Hängt zusammen mit:** Abgleich, zweiter Tab, Import, älterer Stand, Rückgängig, Nachtmodus, Wörterbuch, Beispielsatz
-- **Test:** `tools/pruefen/durchlauf.mjs` (Paket C); `statisch.mjs` (kein `render`/`applyTheme` in `daten.js`); `befunde.mjs` (zweiter Tab über `onStateReplaced`, E-1207-16)
+- **Test:** `tools/pruefen/durchlauf.mjs` (Paket C); `statisch.mjs` (kein `render`/`applyTheme` in `daten.js`, `abgleich.js`, `sync.js`); `befunde.mjs` (zweiter Tab über `onStateReplaced`, E-1207-16)
 - **Codes:** E-1007-64, E-1007-66, E-1207-16
 
 ### Sync-Status und Hinweise
 - **Was:** Anzeige oben rechts (Synchronisiert ✓, Speichert …, Offline, Lokal gespeichert, Sync-Fehler, Bitte neu anmelden, Lädt …, „Cloud gehört zur anderen App · lokal gesichert“ mit einmaligem Hinweis, `foreignCloud`, K-DA-11); einmaliger Hinweis auf pausiertes Supabase-Projekt; Abbrüche im Hintergrund/≤ 5 s nach Rückkehr nicht ins Fehlerprotokoll.
-- **Wo:** `daten.js`: `setSync`, `syncHint`, `syncErrQuiet`, `foreignCloud`, `VIS_AT`
+- **Wo:** `daten.js`: `setSync`; `sync.js`: `syncHint`, `syncErrQuiet`, `foreignCloud`, `VIS_AT`
 - **Daten:** –
 - **Schalter:** –
 - **Hängt zusammen mit:** Hochladen, Abgleich, App-Fehler-Protokoll
@@ -211,7 +211,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Cloud-Tagesstände und „Älteren Stand laden“
 - **Was:** Nach dem ersten erfolgreichen Upload des Tages je Gerät Upsert in `snapshots(user_id, day)`; älter als 30 Tage gelöscht. Einstellungen listen die Tage; Laden mit zweitem Tippen ersetzt den Stand (Kopie `-vor-wiederherstellung`); Daten der anderen App werden mit klarer Meldung abgelehnt (K-DA-11). Tagesstände entstehen nur nach eigenem Schreiben – bei fremder `progress`-Zeile also nie.
-- **Wo:** `daten.js`: `cloudSnapshot`; `ansichten.js`: `listSnaps`, `loadSnap`; `start.js`: `A.snaps`, `A.loadsnap`
+- **Wo:** `sync.js`: `cloudSnapshot`; `ansichten.js`: `listSnaps`, `loadSnap`; `start.js`: `A.snaps`, `A.loadsnap`
 - **Daten:** Tabelle `snapshots`, `CFG.lastSnapDay`
 - **Schalter:** –
 - **Hängt zusammen mit:** Hochladen (`pushDone`), `replaceState`/Wiederherstellungsfenster
@@ -250,7 +250,7 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 
 ### Bericht in die Cloud
 - **Was:** Mit Schalter: nach erfolgreichem Upload höchstens alle 30 min und nur bei geändertem Inhalt (Hash ohne „Stand:“) Upsert in `berichte(user_id, tag)`; > 30 Tage alte Einträge täglich gelöscht. Claude liest mit eigenem Lese-Konto (`tools/bericht-holen.mjs --liste|--tag|--app DT`).
-- **Wo:** `verwaltung.js`: `reportUpload`, `reportHash`, `REPORT_EVERY`; `daten.js`: `pushDone`; `start.js`: `A.togglereport`; `tools/bericht-holen.mjs`
+- **Wo:** `verwaltung.js`: `reportUpload`, `reportHash`, `REPORT_EVERY`; `sync.js`: `pushDone`; `start.js`: `A.togglereport`; `tools/bericht-holen.mjs`
 - **Daten:** Tabelle `berichte`, `S.settings.cloudReport`, `CFG.report*`; Umgebung `OPI_*`/`DT_*` (URL, Key, Lese-Konto) für das Leseskript
 - **Schalter:** `S.settings.cloudReport` (Vorgabe aus, nur mit Cloud sichtbar)
 - **Hängt zusammen mit:** Hochladen, Bericht für Claude
@@ -415,7 +415,7 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **K-DA-9 (niedrig) ✔ behoben (E-1207-2: Hinweis auf „Heute“, Löschen nur nach Bestätigung, `freeRoom` opfert sie zuletzt, `rawPick`; Tests `sync.mjs`, `befunde.mjs`):** Unlesbarer Lernstand: ohne Cloud startet die App leer ohne Hinweis, die `-defekt-`-Kopie verschwindet nach 7 Tagen; Einspielen einer Rohdaten-Datei nimmt `aktuell` (leer). `daten.js:load/pruneCopies`, `verwaltung.js:importText`. Fix: Hinweis + Löschen nur nach Bestätigung.
 - **K-DA-10 (niedrig):** `replaceState` ignoriert das Ergebnis von `safeCopy`, obwohl die Rückfrage eine Kopie verspricht (S-1012-126). Fix: bei fehlgeschlagener Kopie warnen wie `doDeleteAll`.
 - **K-DA-11 (niedrig) ✔ behoben (E-1207-2: `pullCloud`/`pushCloud` brechen bei fremder Zeile vor allem anderen ab – vorher merkte `pullCloud` deren Zeitstempel und der nächste Upload überschrieb sie –, `firstLink` bricht ab, Hinweis `foreignCloud`; Test `sync.mjs`):** Teilen beide Apps ein Supabase-Konto, überschreiben sich die Tagesstände und `progress` bleibt „Sync-Fehler“; nur ein Hinweistext schützt. `daten.js:cloudSnapshot`, `ansichten.js:loadSnap`. Fix: `firstLink` bricht bei fremdem `app` klar ab; Tagesstand nur bei eigener `progress`-Zeile.
-- **K-DA-12 (niedrig):** `stats.sessions`/`reviews` werden beim Abgleich als Maximum statt Summe geführt – offline auf zwei Geräten Geübtes zählt zu niedrig. `daten.js:mergeStates`. Fix: Zähler je Gerät (wie `usage`).
+- **K-DA-12 (niedrig):** `stats.sessions`/`reviews` werden beim Abgleich als Maximum statt Summe geführt – offline auf zwei Geräten Geübtes zählt zu niedrig. `abgleich.js:mergeStates`. Fix: Zähler je Gerät (wie `usage`).
 - **K-DA-13 (niedrig):** Einstellungen werden als ganzes Objekt nach `settingsAt` übernommen: Theme auf Gerät A und Wörter/Tag offline auf Gerät B → eine Änderung geht verloren. Fix: Zeitstempel je Einstellung.
 - **K-DA-14 (niedrig, unsicher):** `backupBefore` meldet Erfolg, sobald `dl()` nicht wirft; scheitert der Download still, wird ohne Datei gelöscht/zurückgesetzt (Rückgängig-Kopie und Cloud bleiben). `ansichten.js:backupBefore`.
 - **K-DA-15 (niedrig, unsicher):** `version.json` läuft durch den Service Worker; bei > 6 s Netz kommt die alte Kopie → später unnötiger Hinweis „Neue Version“. `sw.js`, `start.js:checkVersion`. Fix: `version.json` vom Cache-Fallback ausnehmen.

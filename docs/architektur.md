@@ -10,7 +10,9 @@ Beispiele nennen Opi suomea; im Deutsch-Trainer gilt dasselbe mit dessen `APP.id
 | `js/app.js` | **App-Einstellungen** (Name, Sprachen, Lehrkraft, Tabs, Logo, Funktionen) – gehört der App, siehe `docs/engine.md` |
 | `js/inhalte.js` | Lerninhalte der App (`BASE_TOPICS`, `GLOSS_EXTRA`, ggf. Einstufungstest `PT`) – gehört der App |
 | `js/sprache.js` | Sprachmodul der Lernsprache (Antippen, Vokabelhilfe, KI-Prüfregeln) |
-| `js/daten.js` | Grundlagen, Zustand `S`, Speichern, Cloud-Sync (`pushCloud`/`pullCloud`/`mergeStates`), Sicherungsdatei am PC |
+| `js/daten.js` | Grundlagen, Zustand `S`, Speichern im Browser (`save`, Sicherheitskopien), Laden (`load`), Sicherungsdatei am PC |
+| `js/abgleich.js` | Zwei Stände zusammenführen (`mergeStates`), fremden Stand sicher übernehmen (`adoptState`/`replaceState`), Zurücksetzen/Löschen/Wiederherstellen über Geräte (`applyResets`, `applyWipe`, `applyRestore`) – ohne Anzeige (E-1207-17) |
+| `js/sync.js` | Cloud-Sync über Supabase (`pushCloud`, `pullCloud`, `firstLink`, `cloudSnapshot`), Start-Abgleich, Seitenereignisse (Tab-Wechsel, zweiter Tab, online/offline) |
 | `js/lernen.js` | Sprachausgabe, Wiederholungsplan (SM-2), Vokabelkarten, Freischaltung |
 | `js/termine.js` | Thementermine (E-1202-9): Bewertung einer Themenrunde (`topicRate`/`topicBase`), KI-Termin-Grenzen, Vorziehen (Gesamtanalyse, gemischte Runde, Langzeit-Check, Schwächen-Vorzug), Tagesbudget für Themen-Wiederholungen (`dueTopicsToday`); Reihenfolge der Regeln im Kopfkommentar |
 | `js/einstufung.js` | Einstufungstest (nur mit `APP.features.placement`): Ansicht, lokale + KI-Prüfung, Bericht, Import, Zusammenführen |

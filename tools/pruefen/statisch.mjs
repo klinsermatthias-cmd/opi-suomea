@@ -65,11 +65,22 @@ const REAL = vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/app.js"), "u
   else if (dup.length || miss.length || orphan.length) fail(`Aktionen: doppelt ${dup.join(", ") || "–"}, Knöpfe ohne Aktion ${miss.join(", ") || "–"}, Aktionen ohne Knopf ${orphan.join(", ") || "–"}`);
   else ok(`Aktionen: ${keys.length} eindeutig, jeder Knopf hat eine Aktion und jede Aktion einen Knopf`); }
 
-/* E-1207-16: Speicher/Sync (daten.js) erreicht die Anzeige nur über onStateReplaced – kein direktes Neuzeichnen */
-{ const d = fs.readFileSync(path.join(ROOT, "js/daten.js"), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+/* E-1207-17: jede Skriptdatei steht in index.html, sw.js und (außer app.js/inhalte.js) in tools/engine-dateien.txt */
+{ const rd = f => fs.readFileSync(path.join(ROOT, f), "utf8");
+  const onDisk = fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).map(f => "js/" + f).sort();
+  const inHtml = [...rd("index.html").matchAll(/<script src="(js\/[^"]+\.js)"/g)].map(m => m[1]).sort();
+  const inSw = [...rd("sw.js").matchAll(/"\.\/(js\/[^"]+\.js)"/g)].map(m => m[1]).sort();
+  const inEng = rd("tools/engine-dateien.txt").split("\n").filter(l => /^js\/.+\.js$/.test(l.trim())).map(l => l.trim()).sort();
+  const own = ["js/app.js", "js/inhalte.js"], diff = (a, b) => a.filter(x => !b.includes(x));
+  const bad = [...diff(onDisk, inHtml).map(f => f + " fehlt in index.html"), ...diff(onDisk, inSw).map(f => f + " fehlt in sw.js"),
+    ...diff(diff(onDisk, own), inEng).map(f => f + " fehlt in engine-dateien.txt"), ...diff(inHtml, onDisk).map(f => f + " (index.html) existiert nicht")];
+  if (bad.length) fail("Skriptlisten uneinheitlich: " + bad.join(", ") + " (E-1207-17)");
+  else ok("Skriptlisten in index.html, sw.js und engine-dateien.txt vollständig (E-1207-17)"); }
+/* E-1207-16: Speicher/Sync (daten.js, abgleich.js, sync.js – E-1207-17) erreicht die Anzeige nur über onStateReplaced */
+{ const d = ["js/daten.js", "js/abgleich.js", "js/sync.js"].map(f => fs.readFileSync(path.join(ROOT, f), "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
   const hits = ["render(", "applyTheme(", "DICT = null"].filter(x => d.includes(x));
-  if (hits.length) fail("daten.js ruft die Anzeige direkt auf (" + hits.join(", ") + ") – über onStateReplaced melden (E-1207-16)");
-  else ok("daten.js meldet Stand-Wechsel nur über onStateReplaced (E-1207-16)"); }
+  if (hits.length) fail("Speicher-/Sync-Dateien rufen die Anzeige direkt auf (" + hits.join(", ") + ") – über onStateReplaced melden (E-1207-16)");
+  else ok("Speicher-/Sync-Dateien melden Stand-Wechsel nur über onStateReplaced (E-1207-16)"); }
 
 /* Hover-Effekte nur für Maus/Touchpad (am Handy bleibt sonst die zuletzt getippte Stelle eingefärbt) */
 { const css = fs.readFileSync(path.join(ROOT, "app.css"), "utf8").replace(/@media \(hover:hover\)\{[^{}]*\{[^}]*\}\}/g, "");

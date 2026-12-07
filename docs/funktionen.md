@@ -10,12 +10,12 @@
 
 | Datei | Inhalt | Haupt-JS-Dateien |
 |---|---|---|
-| `docs/funktionen/a-lernpfad.md` | Themenliste, Lektionen laden, Freischaltung, Lernschritte, erstes Lernen, „Heute“, Themenseite, Zurücksetzen, Prüfmodus | `daten.js`, `lernen.js`, `ansichten.js`, `uebungen.js` |
+| `docs/funktionen/a-lernpfad.md` | Themenliste, Lektionen laden, Freischaltung, Lernschritte, erstes Lernen, „Heute“, Themenseite, Zurücksetzen, Prüfmodus | `daten.js`, `abgleich.js`, `lernen.js`, `ansichten.js`, `uebungen.js` |
 | `docs/funktionen/b-termine.md` | Wann ein Thema wiederkommt: SM-2, Regeln a–g, KI-Termin, Vorziehen, Tagesbudget | `termine.js`, `lernen.js` (`sm2Next`), `uebungen.js` (`rateTopic`) |
 | `docs/funktionen/c-runden.md` | Rundenarten, Übungsauswahl, Formate, Bewertung, Fehlerliste, Übungsprotokoll | `uebungen.js`, `formate.js`, `bewertung.js`, `sprache.js` |
 | `docs/funktionen/d-ki.md` | KI-Anbindung, KI-Prüfung, Protokoll, Schwächen, KI-Übungen, freies Üben, Einstufungstest | `ki.js`, `ki-auswertung.js`, `ki-ueben.js`, `einstufung.js` |
 | `docs/funktionen/e-vokabeln.md` | Vokabelkarten, Tageslimits, Wörterbuch, eigene Wörter, Hörübungen, Sprachausgabe | `vokabeln.js`, `lernen.js`, `woerterbuch.js`, `wortschatz.js` |
-| `docs/funktionen/f-daten.md` | Lernstand, Speichern, Cloud-Sync, Sicherungen, Bericht, Einstellungen, Oberfläche, Workflows, Werkzeuge | `daten.js`, `verwaltung.js`, `start.js`, `verlauf.js`, `sw.js`, `tools/` |
+| `docs/funktionen/f-daten.md` | Lernstand, Speichern, Cloud-Sync, Sicherungen, Bericht, Einstellungen, Oberfläche, Workflows, Werkzeuge | `daten.js`, `abgleich.js`, `sync.js`, `verwaltung.js`, `start.js`, `verlauf.js`, `sw.js`, `tools/` |
 
 ## Feature-Index
 „b → f“ = in b nur Verweis, beschrieben in f.
@@ -305,7 +305,7 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **„Nochmal“ `c.ag`, Problemwort** (e): `rateCard`/`practiceRate`, `leechTick`. Gewinnt: letzte lokale Bewertung.
 - **Wörterbuch `DICT`** (e): `GLOSS_EXTRA` > Kurs > Formen > eigene Wörter > Ableitungen; dann `S.gloss` > Heuristiken. Erster Treffer gewinnt.
 - **Eigene Wörter `S.own`** (e): Speichern, Merken, `ownEnrich`, Löschen → `mergeOwn`. Gewinnt: höheres `u`.
-- **Lernstand und Cloud** (f): `save` → zweiter Tab → `pullCloud` → `pushCloud` → `replaceState`. Jede Übernahme meldet sich bei der Anzeige nur über `onStateReplaced` (E-1207-16). Inhaltlich `mergeStates`, zuletzt `applyResets`/`applyWipe` (außer im `restoreWins`-Fenster).
+- **Lernstand und Cloud** (f): `save` → zweiter Tab → `pullCloud` → `pushCloud` → `replaceState`. Jede Übernahme meldet sich bei der Anzeige nur über `onStateReplaced` (E-1207-16). Dateien (E-1207-17): Speichern/Laden `daten.js`, Cloud und Seitenereignisse `sync.js`, Zusammenführen `abgleich.js`. Inhaltlich `mergeStates`, zuletzt `applyResets`/`applyWipe` (außer im `restoreWins`-Fenster).
 - **Einstellungen `S.settings`** (f): ganzes Objekt, jüngstes `settingsAt` gewinnt (K-DA-13).
 - **Themenliste `TOPICS`** (a, f): `BASE_TOPICS` + `REPO_PACKS` + `S.packs` → `rebuildTopics`. Gewinnt: größte gültige Fassung.
 - **Kopien und Sicherungserinnerung** (f): `safeCopy` → `freeRoom` → `pruneCopies`; `autoFile` schaltet die Erinnerung ab.

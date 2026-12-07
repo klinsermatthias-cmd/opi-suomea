@@ -220,7 +220,7 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 
 ### Tageslimit neue Themen und Rückstand-Sperre
 - **Was:** Neues Thema auf „Heute“ nur, solange `S.daily.newTopics < newTopicsPerDay` (1–3, Standard 2) und kein Rückstand: ohne grammarFirst mehr fällige Karten als `maxReviews` (wenn > 0), in beiden Apps mehr als 2 Tagesbudgets fällige Themen (`topicBacklog`, E-1202-11). Gezählt wird erst die bewertete Abschlussrunde (`rateTopic`), nicht Öffnen oder Lernschritte; Themenliste/Themenseite sind nicht gedeckelt.
-- **Wo:** `ansichten.js`: `renderToday` (`capped`, `backlog`), `renderView` (Tageswechsel); `termine.js`: `topicBacklog`; `daten.js`: `migrate`, `mergeStates` (Max je Tag); `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings` (`newtop`); `start.js` (Änderung)
+- **Wo:** `ansichten.js`: `renderToday` (`capped`, `backlog`), `renderView` (Tageswechsel); `termine.js`: `topicBacklog`; `daten.js`: `migrate`; `abgleich.js`: `mergeStates` (Max je Tag); `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings` (`newtop`); `start.js` (Änderung)
 - **Daten:** `S.daily.newTopics`, `S.daily.date`, `S.settings.newTopicsPerDay`, `S.settings.maxReviews`
 - **Schalter:** `S.settings.newTopicsPerDay`, `S.settings.maxReviews`, `APP.features.grammarFirst`
 - **Hängt zusammen mit:** Als Nächstes, Mehr üben (zeigt neues Thema nur ungedeckelt), Freischalt-Runde auf Heute (gedeckeltes neues Thema verhindert sie).
@@ -283,7 +283,7 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 
 ### Thema zurücksetzen (und rückgängig)
 - **Was:** Eingeklappt auf der Themenseite (erst wenn es etwas zu löschen gibt), Bestätigung „ZURÜCKSETZEN“ + Sicherungsdatei: Thema wird `new` (Plan geleert: `due` null, Ease 2,5, `hist` leer; Ergebnisse, `st`, exLog/exToday, laufende Runde gelöscht), optional auch seine Vokabeln; sonst bleibt „Wörter lernen“ erledigt. Kopien `-vor-reset` + `-vor-reset-info` erlauben „Zurücksetzen rückgängig machen“ (zweimal tippen, ersetzt den ganzen Stand über `replaceState`), solange das Thema seitdem nicht geübt wurde – nur auf diesem Gerät. Merkzeichen `S.resets[id]`: beim Abgleich kommen ältere Stände anderer Geräte nicht zurück (`applyResets`). Abhängige Themen bleiben frei.
-- **Wo:** `ansichten.js`: `doResetTopic`, `resetTopic`, `resetUndoInfo`, `resetUndoHTML`, `undoReset`; `daten.js`: `applyResets`, `replaceState`; `start.js`: Aktionen `resettopic`, `topresetgo`, `topresetno`, `undoreset`
+- **Wo:** `ansichten.js`: `doResetTopic`, `resetTopic`, `resetUndoInfo`, `resetUndoHTML`, `undoReset`; `abgleich.js`: `applyResets`, `replaceState`; `start.js`: Aktionen `resettopic`, `topresetgo`, `topresetno`, `undoreset`
 - **Daten:** `S.topics[id]`, `S.resets`, `S.restoreWins`, `S.exLog`, `S.exToday`, localStorage `<KEY>-vor-reset`, `<KEY>-vor-reset-info`
 - **Schalter:** –
 - **Hängt zusammen mit:** Freischaltung (kein Zurücksperren), Wörter zuerst (`vocabDone`), Abgleich (`S.resets`, Bereich F), Sicherheitskopien (`pruneCopies`), Höchstabstand (alte Schwächen-Treffer zählen weiter, K-TE-13).

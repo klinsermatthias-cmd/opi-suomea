@@ -141,7 +141,7 @@ Mode `unlock`: bis `UNLOCK_MAX` = 25 Lektionsübungen (Punkte-Auswahl ohne Ruhe)
 - **Wo:** `uebungen.js`: `exDoneToday`, `record`, `exScore`; `ki-ueben.js`: `startFixed`
 - **Daten:** `S.exToday` {d, k}
 - **Schalter:** –
-- **Hängt zusammen mit:** Antwort ändern (`revertRec` nimmt Eintrag zurück), Sync (Vereinigung je Tag, daten.js)
+- **Hängt zusammen mit:** Antwort ändern (`revertRec` nimmt Eintrag zurück), Sync (Vereinigung je Tag, abgleich.js)
 - **Test:** keiner (nur indirekt in `durchlauf.mjs` Auswahl)
 - **Codes:** –
 
@@ -150,7 +150,7 @@ Mode `unlock`: bis `UNLOCK_MAX` = 25 Lektionsübungen (Punkte-Auswahl ohne Ruhe)
 - **Wo:** `uebungen.js`: `guardActive`, `PENDING_START`, `endActive`, `openSession`, `activeTitle`, `roundLabel`; `start.js`: Aktionen `abort`, `resume`, `discard`, `startanyway`
 - **Daten:** `S.active`, `S.activeDone` (20)
 - **Schalter:** –
-- **Hängt zusammen mit:** Sync (`activeDone` verhindert Wiederbeleben, weiter fortgeschrittene gewinnt, daten.js), „Nur vertippt“ (Verlassen zählt wie „Weiter“)
+- **Hängt zusammen mit:** Sync (`activeDone` verhindert Wiederbeleben, weiter fortgeschrittene gewinnt, abgleich.js), „Nur vertippt“ (Verlassen zählt wie „Weiter“)
 - **Test:** `durchlauf.mjs` („Pause: Runde bleibt gespeichert …“, „beendete Runde wird nicht wiederbelebt“)
 - **Codes:** D-1025-22, E-1007-73
 
@@ -423,7 +423,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Wo:** `uebungen.js`: `record`, `errKey`, `errGroup`, `errEx`, `capErrors`, `openErrors`, `topicErrors`; Bericht: `ki-auswertung.js` (offen/gelöst über `errGroup`)
 - **Daten:** `S.errors`
 - **Schalter:** –
-- **Hängt zusammen mit:** Fehler-Training, Wiederholung (bis 4 fest), Schwache Teilregel, Sync (gelöst gewinnt, daten.js), Claudes ✗ (`kiFalsch`)
+- **Hängt zusammen mit:** Fehler-Training, Wiederholung (bis 4 fest), Schwache Teilregel, Sync (gelöst gewinnt, abgleich.js), Claudes ✗ (`kiFalsch`)
 - **Test:** `durchlauf.mjs` („Fehlerliste: offene Fehler gehen beim Kürzen nicht verloren“); `befunde.mjs` (übernommene KI-Übung, E-1207-3)
 - **Codes:** E-1007-63, E-1007-50, E-1207-3
 

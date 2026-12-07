@@ -132,7 +132,7 @@ Alle Regeln, wann ein Grammatikthema wiederkommt, stehen seit E-1202-9 in `js/te
 
 ### Tagesbudget für Themen-Wiederholungen
 - **Was:** Pflicht sind höchstens `topicBudget()` Wiederholungen am Tag (Einstellung „Themen-Wiederholungen pro Tag“ 1/2/3/4/alle, Standard `TOPIC_DAY_DEFAULT` = 2). Gezählt werden gewertete Runden bereits gelernter Themen (`S.daily.revTopics`). Auswahl nach `topicUrgency`: zuerst Themen unter 80 % (+ 2000), dann vom Schwächen-Vorzug geholte (+ 1000), dann die im Verhältnis zu ihrem Abstand am stärksten überfälligen. Der Rest bleibt fällig, steht als „Weitere Wiederholungen (n)“ unter „Mehr üben“ und rückt an den Folgetagen vor.
-- **Wo:** `termine.js`: `topicBudget`, `topicUrgency`, `dueTopicsToday`, `TOPIC_DAY_DEFAULT`; `ansichten.js`: `renderToday`, `renderView`; `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings`; `daten.js`: `defaultState`, `migrate`, `mergeStates`
+- **Wo:** `termine.js`: `topicBudget`, `topicUrgency`, `dueTopicsToday`, `TOPIC_DAY_DEFAULT`; `ansichten.js`: `renderToday`, `renderView`; `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings`; `daten.js`: `defaultState`, `migrate`; `abgleich.js`: `mergeStates`
 - **Daten:** `S.settings.topicReviewsPerDay` (0 = alle), `S.daily.revTopics` (Tageswechsel 0; Abgleich am selben Tag Maximum)
 - **Schalter:** `S.settings.topicReviewsPerDay` (Auswahl id „revtop“ in `start.js`)
 - **Hängt zusammen mit:** Fällige Themen, Als Nächstes/Tagesplan (Bereich A), Schwächen vorziehen, Unter 80 %, Neue Themen pro Tag (pausiert bei Themen-Rückstand, E-1202-11), Wortschatz-Pakete und Freischalt-Runden (zählen nicht, K-TE-16 behoben)
@@ -210,7 +210,7 @@ Alles auf Standard, `S.wiped` verwirft beim Abgleich ältere Stände. Beschreibu
 
 ### Abgleich der Thementermine (Sync)
 - **Was:** Je Thema gewinnt der Stand mit der jüngeren Runde (`topicAct` = neuestes `hist.d`) bzw. ein entsperrter; Verläufe werden vereinigt, `best` = Maximum, Lernschritt = weiterer. Bei gleicher letzter Runde und gleichem Status gilt der **frühere** Termin (samt `ai`), damit Vorziehen nie verloren geht. `aiIv`, `interval`, Ease, `lapseIv` kommen vom Gewinner.
-- **Wo:** `daten.js`: `mergeStates`, `topicAct`, `applyResets`, `applyWipe`
+- **Wo:** `abgleich.js`: `mergeStates`, `topicAct`, `applyResets`, `applyWipe`
 - **Daten:** `S.topics`
 - **Schalter:** –
 - **Hängt zusammen mit:** alle Termin-Setzer; KI-Termin (Verlängerung kann bei Gleichstand verloren gehen, K-TE-11)

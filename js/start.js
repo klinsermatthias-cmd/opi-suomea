@@ -664,7 +664,7 @@ function applyTheme() {
 }
 if (DARK_MQ && DARK_MQ.addEventListener) DARK_MQ.addEventListener("change", applyTheme);
 applyTheme();
-/* Einzige Stelle, über die die Speicher-/Sync-Schicht (daten.js) die Anzeige erreicht (E-1207-16): ein Stand wurde
+/* Einzige Stelle, über die die Speicher-/Sync-Schicht (daten.js, abgleich.js, sync.js) die Anzeige erreicht (E-1207-16): ein Stand wurde
    übernommen (Abgleich, Wiederherstellen, zweiter Tab) oder der Tag hat gewechselt. Zwischenspeicher, die vom Stand
    abhängen, verwerfen und das Farbschema setzen; mit show (true oder Meldungstext) auch neu zeichnen – während einer
    Übung nicht, damit sie nicht abbricht. reason nennt den Auslöser (für Tests und Fehlersuche). */

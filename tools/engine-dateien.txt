@@ -6,6 +6,8 @@ app.css
 sw.js
 .prettierrc.json
 js/daten.js
+js/abgleich.js
+js/sync.js
 js/lernen.js
 js/termine.js
 js/ki.js

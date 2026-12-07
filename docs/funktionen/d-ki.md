@@ -125,7 +125,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 
 ### KI-Protokoll (Antworten mit Inhalt)
 - **Was:** Jede KI-Antwort als Eintrag {id, k, Modell, Token, Aufgabe, Lösung, Antwort, Urteil}; behalten: alle ⚑ bis 50, sonst je Art 25, gesamt 150. Bericht: Stichprobe je Art (alle ⚑, 8 „falsch“, 6 übrige).
-- **Wo:** `ki.js`: `aiAudit`, `auditCap`, `AI_KINDS`, `cut`; `verwaltung.js`: `aiReport`, `AUDIT_BAD`, `AUDIT_OK`; `daten.js` (Merge per id)
+- **Wo:** `ki.js`: `aiAudit`, `auditCap`, `AI_KINDS`, `cut`; `verwaltung.js`: `aiReport`, `AUDIT_BAD`, `AUDIT_OK`; `abgleich.js` (Merge per id)
 - **Daten:** `S.aiAudit`
 - **Schalter:** –
 - **Hängt zusammen mit:** Schwächen (Beispiele über `aid`), freies Üben (`practiceRecent` liest alte Aufgaben)
@@ -332,7 +332,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 
 ### Einstufungstest: Zusammenführen zweier Geräte
 - **Was:** Geprüfte (`g`) Antworten haben Vorrang, sonst der neuere Stand; unsicher-Markierungen vereinigt, `done` ODER, Analyse der Gegenseite nur wenn eigene fehlt.
-- **Wo:** `einstufung.js`: `mergePlacement`, `placementCount`; `daten.js` (Merge)
+- **Wo:** `einstufung.js`: `mergePlacement`, `placementCount`; `abgleich.js` (Merge)
 - **Daten:** `S.placement`
 - **Schalter:** –
 - **Hängt zusammen mit:** Sync (Bereich Daten)
@@ -357,7 +357,7 @@ App-Unterschiede in diesem Bereich (alles über `APP`, Engine-Code identisch):
 - **K-KI-4 (mittel) – ✔ behoben (E-1202-9), Rest offen (niedrig: Kartentext):** „Schwächen vorziehen: Aus“ wirkte nicht vollständig: `topicCap` (jetzt termine.js) nutzte `weakHits` ohne `weakPlanOn()` → Themen mit 2 Treffern blieben auf 30 Tage gedeckelt (jetzt geprüft). Offen: die Karte „Meine Schwächen“ verspricht auch bei „Aus“ „holt … früher“ (`ueberblick.js`: `myWeakCardHTML`). Fix: Satz nur mit `weakPlanOn()` zeigen.
 - **K-KI-5 (mittel) – ✔ behoben (E-1202-3):** `weakCap` statt Kappe 100: alles der letzten 35 Tage (bis 600 Einträge), mindestens die 100 jüngsten – in `weakNote` und `mergeWeak`.
 - **K-KI-6 (niedrig):** Der Kommentar „Prüfungen höchstens ca. 40 s“ stimmt nicht: je Modell bis 2 × 20 s (5xx-Retry) bzw. leere Antwort + Retry, ein eigenes `a.model` ergibt ein drittes nicht-lite-Modell, `aiJSON` wiederholt den ganzen `aiCall` bei ungültigem JSON → im Schlimmsten > 2 min Warten auf die Prüfung. `ki.js`: `aiCall`, `geminiCall`, `aiJSON`. Fix: Gesamtfrist in `aiCall` (AbortController über alle Versuche).
-- **K-KI-7 (niedrig):** „KI lag falsch?“ zurücknehmen übersteht den Abgleich nicht: der Merge in `daten.js` ODER-verknüpft `flag`, ein anderes Gerät mit ⚑ setzt die Markierung zurück; `mm.flag −1` zählt nur lokal. Fix: Markierung mit Zeitstempel speichern, der neuere gewinnt.
+- **K-KI-7 (niedrig):** „KI lag falsch?“ zurücknehmen übersteht den Abgleich nicht: der Merge in `abgleich.js` ODER-verknüpft `flag`, ein anderes Gerät mit ⚑ setzt die Markierung zurück; `mm.flag −1` zählt nur lokal. Fix: Markierung mit Zeitstempel speichern, der neuere gewinnt.
 - **K-KI-8 (niedrig):** „Frag …“ vor dem Prüfen liefert Regel-Hinweise ohne Folgen für die Wertung, „📖 Regel ansehen“ (S-1014-54) wertet die Übung dagegen als nicht richtig. `ki.js`: `askExercise`. Fix: Frage vor dem Prüfen im Lernschritt/ersten Lernen wie `peek` behandeln oder Unterschied bewusst dokumentieren.
 - **K-KI-9 (niedrig):** `genAutoStock` setzt `S.genAutoDay` vor dem Aufruf; scheitert er (offline, Kontingent, < 3 gültige Übungen), ist der Tag auf allen Geräten verbraucht. `ki-auswertung.js`: `genAutoStock`. Fix: Tag erst nach Erfolg setzen (Doppellauf über kurze Sperre verhindern).
 - **K-KI-10 (niedrig):** Einstufungstest: KI-Korrekturen haben kein „KI lag falsch?“ (`aiAudit`-ID verworfen, kein `ok` → nicht in „Urteile je Modell“); scheitert die Gesamtauswertung in `ptFinish`, gibt es keinen Knopf zum Wiederholen (`done` ist schon gesetzt). `einstufung.js`: `ptAIGrade`, `ptFinish`, `renderPlacement`. Fix: `flagLink` je Ergebnis und Knopf „Auswertung nachholen“.

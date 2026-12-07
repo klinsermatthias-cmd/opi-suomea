@@ -142,3 +142,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - `daten.js` ruft `render`/`applyTheme` nicht mehr direkt auf; alle 8 Übernahme-Stellen (Abgleich, erste Verbindung, Wiederherstellen, zweiter Tab, Start, Rückkehr, neuer Tag) rufen `onStateReplaced(reason, show)` in `start.js`.
 - Der Haken verwirft zusätzlich Wörterbuch und Beispielsatz-Zwischenspeicher bei jeder Übernahme (vorher nur beim zweiten Tab); sonst unverändert.
 - Sicherungsdatei: neu gezeichnet wird in den Aktionen. Wächter in `statisch.mjs`, Laufzeittest in `befunde.mjs`; Vorbereitung für E-1207-17.
+
+## 7.12.2026 – daten.js aufgeteilt (E-1207-17)
+- `daten.js` (1.690 Zeilen) → `daten.js` (Grundlagen, Speichern, Laden, Sicherungsdatei, 755), `abgleich.js` (Zusammenführen, sichere Übernahme, Löschen/Wiederherstellen über Geräte, 433), `sync.js` (Supabase, Start-Abgleich, Seitenereignisse, 507). Nur verschoben; einzige Ausnahme: `let SETTINGS_SNAP` steht jetzt vor `save()`.
+- Ladereihenfolge daten → abgleich → sync; Top-Level-Code nutzt nur früher Geladenes. Neue Prüfung: Skriptlisten in index.html, sw.js, engine-dateien.txt stimmen mit `js/` überein; E-1207-16-Prüfung liest alle drei Dateien.
+- Verzeichnis (`docs/funktionen/*.md`), architektur.md, Prüfliste angepasst. Rückweg: Branch `sicherung/vor-datenteilung`.
