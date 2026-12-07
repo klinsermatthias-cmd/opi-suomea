@@ -36,8 +36,8 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 
 ## „Opi suomea (Lerninhalte)“ (F)
 - [x] R4 Finnisch lernen – `R-recherche/R4-finnisch.md`
-- [~] L Inhalte Opi suomea – `L-inhalte-opi.md` (F-Codes)
-- [ ] J-Teil: Dokumente des Inhalts-Chats – Abschnitt in `L-inhalte-opi.md`
+- [x] L Inhalte Opi suomea – `L-inhalte-opi.md` (F-Codes)
+- [x] J-Teil: Dokumente des Inhalts-Chats – Abschnitt in `L-inhalte-opi.md`
 
 ## „Deutsch-Trainer (Lehrinhalte)“ (D)
 - [x] R3 Deutsch lernen – `R-recherche/R3-deutsch.md` (hier im opi-suomea-Branch)
