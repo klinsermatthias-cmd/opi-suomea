@@ -177,7 +177,7 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 
 ### Wörter antippen (Wörterbuch)
 - **Was:** Jedes Wort in Übungen/Feedback ist antippbar; Nachschlagen ohne KI in dieser Reihenfolge (erster Eintrag gewinnt): `GLOSS_EXTRA` → Kurswörter → DT-Einzelwort/Plural aus Nomenkarten (mit `card` = Kurskarte, für Merken, E-1031-1) → Formzeilen/Stammformen → eigene Wörter → Verneinungsformen (fi) → Tabellenformen; danach KI-Cache, Zahlen (fi), Endungs-Heuristik („vermutlich von“), Ortsnamen (fi), Teil einer Wendung. Wendungen aus mehreren Wörtern werden nur im passenden Satz gezeigt. Fenster mit Vorlesen.
-- **Wo:** `woerterbuch.js`: `buildDict`, `gkey`, `glossPhrase`, `glossLocal`, `glossWords`, `glossQuoted`, `showGloss`, `closeGloss`; `sprache.js`: `SP.ends`, `SP.derive`, `SP.number`, `SP.place`, `SP.vocabForms`; `inhalte.js` (beide): `GLOSS_EXTRA` (`{wort: {de, base?, note?}}`)
+- **Wo:** `woerterbuch.js`: `buildDict`, `gkey`, `glossPhrase`, `glossLocal`, `glossWords`, `glossQuoted`, `showGloss`, `closeGloss`; `sprache.js`: `SP.ends`, `SP.derive`, `SP.number`, `SP.place`, `SP.vocabForms`; `glossar.js` (beide Apps, gehört der App, E-1207-19): `GLOSS_EXTRA` (`{wort: {de, base?, note?}}`)
 - **Daten:** `DICT`, `DICT_N`, `PHRASES` (im Speicher)
 - **Schalter:** Sprachmodul je `APP.target.code`
 - **Hängt zusammen mit:** KI-Nachschlagen, Merken, Vokabelhilfe, Inhaltsprüfung „jedes Wort ohne KI erklärbar“

@@ -8,7 +8,8 @@ Beispiele nennen Opi suomea; im Deutsch-Trainer gilt dasselbe mit dessen `APP.id
 | `index.html` | Gerüst der App (PWA): Kopfzeile, Navigation, lädt `app.css` und die Skripte in fester Reihenfolge |
 | `app.css` | Aussehen (Farben hell/dunkel, Layout; Hover-Effekte nur in `@media (hover:hover)`) |
 | `js/app.js` | **App-Einstellungen** (Name, Sprachen, Lehrkraft, Tabs, Logo, Funktionen) – gehört der App, siehe `docs/engine.md` |
-| `js/inhalte.js` | Lerninhalte der App (`BASE_TOPICS`, `GLOSS_EXTRA`, ggf. Einstufungstest `PT`) – gehört der App |
+| `js/inhalte.js` | Lerninhalte der App (`BASE_TOPICS`, ggf. Einstufungstest `PT`) – gehört der App |
+| `js/glossar.js` | Wörterbuch-Ergänzungen fürs Antippen (`GLOSS_EXTRA`, nur anhängen) – gehört der App (E-1207-19) |
 | `js/sprache.js` | Sprachmodul der Lernsprache (Antippen, Vokabelhilfe, KI-Prüfregeln) |
 | `js/daten.js` | Grundlagen, Zustand `S`, Speichern im Browser (`save`, Sicherheitskopien), Laden (`load`), Sicherungsdatei am PC |
 | `js/abgleich.js` | Zwei Stände zusammenführen (`mergeStates`), fremden Stand sicher übernehmen (`adoptState`/`replaceState`), Zurücksetzen/Löschen/Wiederherstellen über Geräte (`applyResets`, `applyWipe`, `applyRestore`) – ohne Anzeige (E-1207-17) |

@@ -65,13 +65,13 @@ const REAL = vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/app.js"), "u
   else if (dup.length || miss.length || orphan.length) fail(`Aktionen: doppelt ${dup.join(", ") || "–"}, Knöpfe ohne Aktion ${miss.join(", ") || "–"}, Aktionen ohne Knopf ${orphan.join(", ") || "–"}`);
   else ok(`Aktionen: ${keys.length} eindeutig, jeder Knopf hat eine Aktion und jede Aktion einen Knopf`); }
 
-/* E-1207-17: jede Skriptdatei steht in index.html, sw.js und (außer app.js/inhalte.js) in tools/engine-dateien.txt */
+/* E-1207-17: jede Skriptdatei steht in index.html, sw.js und (außer app.js/inhalte.js/glossar.js) in tools/engine-dateien.txt */
 { const rd = f => fs.readFileSync(path.join(ROOT, f), "utf8");
   const onDisk = fs.readdirSync(path.join(ROOT, "js")).filter(f => f.endsWith(".js")).map(f => "js/" + f).sort();
   const inHtml = [...rd("index.html").matchAll(/<script src="(js\/[^"]+\.js)"/g)].map(m => m[1]).sort();
   const inSw = [...rd("sw.js").matchAll(/"\.\/(js\/[^"]+\.js)"/g)].map(m => m[1]).sort();
   const inEng = rd("tools/engine-dateien.txt").split("\n").filter(l => /^js\/.+\.js$/.test(l.trim())).map(l => l.trim()).sort();
-  const own = ["js/app.js", "js/inhalte.js"], diff = (a, b) => a.filter(x => !b.includes(x));
+  const own = ["js/app.js", "js/inhalte.js", "js/glossar.js"], diff = (a, b) => a.filter(x => !b.includes(x));
   const bad = [...diff(onDisk, inHtml).map(f => f + " fehlt in index.html"), ...diff(onDisk, inSw).map(f => f + " fehlt in sw.js"),
     ...diff(diff(onDisk, own), inEng).map(f => f + " fehlt in engine-dateien.txt"), ...diff(inHtml, onDisk).map(f => f + " (index.html) existiert nicht")];
   if (bad.length) fail("Skriptlisten uneinheitlich: " + bad.join(", ") + " (E-1207-17)");

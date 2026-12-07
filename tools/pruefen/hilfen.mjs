@@ -78,7 +78,7 @@ export async function starten() {
 const db = { progress: new Map(), berichte: new Map() };
 /* Engine-Tests: feste Test-Inhalte statt der Inhalte dieser App */
 P.MODE = "engine";
-const FIXTURE = { "/js/app.js": "tools/test-app.js", "/js/inhalte.js": "tools/test-inhalte.js", "/lektionen/lektionen.json": "tools/test-lektionen.json" };
+const FIXTURE = { "/js/app.js": "tools/test-app.js", "/js/inhalte.js": "tools/test-inhalte.js", "/js/glossar.js": "tools/test-glossar.js", "/lektionen/lektionen.json": "tools/test-lektionen.json" };
 const pgTime = ms => new Date(ms).toISOString().replace("Z", "+00:00");
 /* echte Supabase speichert Mikrosekunden (E-1010-3): db.micro = true hängt beim Schreiben 3 Stellen an */
 const pgTimeUs = row => row.us ? pgTime(row.at).replace(/(\.\d{3})/, "$1" + String(row.us).padStart(3, "0")) : pgTime(row.at);

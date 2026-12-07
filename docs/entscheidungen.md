@@ -147,3 +147,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - `daten.js` (1.690 Zeilen) → `daten.js` (Grundlagen, Speichern, Laden, Sicherungsdatei, 755), `abgleich.js` (Zusammenführen, sichere Übernahme, Löschen/Wiederherstellen über Geräte, 433), `sync.js` (Supabase, Start-Abgleich, Seitenereignisse, 507). Nur verschoben; einzige Ausnahme: `let SETTINGS_SNAP` steht jetzt vor `save()`.
 - Ladereihenfolge daten → abgleich → sync; Top-Level-Code nutzt nur früher Geladenes. Neue Prüfung: Skriptlisten in index.html, sw.js, engine-dateien.txt stimmen mit `js/` überein; E-1207-16-Prüfung liest alle drei Dateien.
 - Verzeichnis (`docs/funktionen/*.md`), architektur.md, Prüfliste angepasst. Rückweg: Branch `sicherung/vor-datenteilung`.
+
+## 7.12.2026 – Wörterbuch-Ergänzungen in eigener Datei (E-1207-19)
+- `GLOSS_EXTRA` steht jetzt in `js/glossar.js` (gehört der App, lädt nach `inhalte.js`); `inhalte.js` enthält nur noch `BASE_TOPICS` bzw. den Einstufungstest.
+- Engine-Tests nutzen `tools/test-glossar.js` (FIXTURE, engine-dateien.txt); `statisch.mjs` zählt `glossar.js` zu den App-Dateien.
+- Der Deutsch-Trainer bekommt seine `js/glossar.js` im selben Commit wie die Engine-Übernahme, sonst scheitert die Service-Worker-Installation.

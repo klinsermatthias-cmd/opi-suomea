@@ -13,6 +13,7 @@ const FILES = [
   "./icon-512.png",
   "./js/app.js",
   "./js/inhalte.js",
+  "./js/glossar.js",
   "./js/sprache.js",
   "./js/daten.js",
   "./js/abgleich.js",

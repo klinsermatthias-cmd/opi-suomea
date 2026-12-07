@@ -1,6 +1,6 @@
 # Dateien der gemeinsamen Lern-Engine. Sie sind in allen Apps (Opi suomea, Deutsch-Trainer) gleich und werden
 # von der Action „Engine übernehmen“ aus klinsermatthias-cmd/opi-suomea kopiert. Alles andere gehört der App
-# (js/app.js, js/inhalte.js, farben.css, lektionen/, manifest.webmanifest, Icons, CLAUDE.md, App-Dokumente).
+# (js/app.js, js/inhalte.js, js/glossar.js, farben.css, lektionen/, manifest.webmanifest, Icons, CLAUDE.md, App-Dokumente).
 index.html
 app.css
 sw.js
@@ -47,6 +47,7 @@ tools/bericht-holen.mjs
 tools/test-app.js
 tools/test-app-de.js
 tools/test-inhalte.js
+tools/test-glossar.js
 tools/test-lektionen.json
 tools/engine-dateien.txt
 .github/workflows/pruefen-und-veroeffentlichen.yml

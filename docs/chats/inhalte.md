@@ -67,7 +67,7 @@ In `docs/chats/sessions.md` (T-1012-18).
 - Wünsche von Matthias: vollständige Themen, ≥ 15 Übungen mit je 2 `les`/`dlg`/`sch`, 2–4 Regelfragen, x.3 mit 2–3 „Gesprochen“-Übungen; Unterthemen x.2/x.3 (F-1007-31); Regeln in `lehrplan.md`.
 - Keine doppelten Karten (F-1008-3): vor dem Anhängen gegen alle `v` prüfen, **ohne Satzzeichen** (!?.); Vorgriffe nur in die Theorie.
 - Neue Themen per Python als Dicts erzeugen, hinter dem Geschwister-Thema einfügen, `json.dumps(L, ensure_ascii=False, indent=2) + "\n"`. In bestehenden Themen nur hinten anhängen; Text/Lösungen innerhalb einer Übung korrigieren ist erlaubt.
-- `js/inhalte.js`: nur anhängen (Übungen in BASE_TOPICS: per Node-Skript vor dem Ende `\n    ]\n  }` des Themas einfügen; `GLOSS_EXTRA`: ans Ende, zuletzt `aja`); bestehenden Text nur mit ausdrücklichem OK. Danach Prettier (`node "$(npm root -g)/prettier/bin/prettier.cjs" --write js/inhalte.js`).
+- `js/inhalte.js`: nur anhängen (Übungen in BASE_TOPICS: per Node-Skript vor dem Ende `\n    ]\n  }` des Themas einfügen); `GLOSS_EXTRA` steht seit 7.12.2026 in `js/glossar.js` (E-1207-19): neue Einträge ans Ende; bestehenden Text nur mit ausdrücklichem OK. Danach Prettier (`node "$(npm root -g)/prettier/bin/prettier.cjs" --write js/inhalte.js`).
 - Wortprüfung über alle Themen: `WORTCHECK=alle node tools/pruefen.mjs`; neue „✗ Antippen: ohne Bedeutung“ mit `GLOSS_EXTRA` beheben.
 - GitHub-Lauf prüfen: `node tools/ci-status.mjs [--warten]` (eine Zeile je Lauf; nie das rohe JSON der GitHub-API – ≈ 4.800 Tokens pro Abfrage, T-1012-13).
 - `ki-qualitaet.md`: nur anonym (keine Antworten von Matthias zitieren).

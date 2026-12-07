@@ -396,7 +396,7 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 43 nied
 | K-DA-11 | niedrig | behoben (E-1207-2) | Cloud der anderen App: nichts übernehmen oder überschreiben, klarer Hinweis. |
 
 ## App-Unterschiede
-Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte.js`, `lektionen/` und das Sprachmodul je `APP.target.code`.
+Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte.js`, `js/glossar.js`, `lektionen/` und das Sprachmodul je `APP.target.code`.
 
 | Schalter / Einstellung | Opi suomea | Deutsch-Trainer |
 |---|---|---|
