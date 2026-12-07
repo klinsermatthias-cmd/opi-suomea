@@ -106,3 +106,7 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - Statt des festen Code-Schalters (E-1202-4) gibt es in beiden Apps die Einstellung „Neue Übungen von …“ (`S.settings.aiGen`, wird synchronisiert).
 - `null` = Standard der App: `APP.features.noAiGen` legt nur noch den Standard fest (Deutsch-Trainer aus, Opi suomea an).
 - Eingeschaltet gilt wieder die Freischaltung je Thema (sitzt oder schwach) bzw. nach der Gesamtanalyse; geübt wird erst nach Claudes Prüfung.
+
+## 7.12.2026 – Abgleich-Wächter (E-1207-13)
+- `sync.mjs` prüft für jedes Feld aus `defaultState()`, jedes im Code benutzte `S.<name>` und die Merkzeichen (`resets`, `wiped`, `restoreWins` …): Eine Änderung nur auf einem Gerät bleibt nach `mergeStates` in beiden Richtungen erhalten.
+- Ein Feld ohne Beispiel lässt die Prüfung scheitern; Ausnahmen stehen ausdrücklich im Test (`v`, `app`, `updated`). Gegenprobe: ohne Abgleich von `longCheck` schlägt sie an.

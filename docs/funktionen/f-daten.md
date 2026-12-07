@@ -113,8 +113,8 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Daten:** fast alle `S.*` (nicht: `S.app`, `S.v`)
 - **Schalter:** –
 - **Hängt zusammen mit:** Hochladen, Abgleich, zweiter Tab, erste Verbindung; am Ende überschreiben Zurücksetzen-/Lösch-Merkzeichen
-- **Test:** `tools/pruefen/sync.mjs`, `tools/pruefen/durchlauf.mjs` (Einstellungen, Pakete, Fehlerprotokoll/Nutzung/exLog), `tools/pruefen/befunde.mjs` (je Liste „Abgleich …“), `tools/pruefen/ki.mjs`
-- **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63
+- **Test:** `tools/pruefen/sync.mjs` (Abgleich-Wächter E-1207-13: jedes Feld aus `defaultState()` und jedes `S.<name>` im Code braucht ein Beispiel und bleibt in beiden Richtungen erhalten; Ausnahmen `v`, `app`, `updated`), `tools/pruefen/durchlauf.mjs` (Einstellungen, Pakete, Fehlerprotokoll/Nutzung/exLog), `tools/pruefen/befunde.mjs` (je Liste „Abgleich …“), `tools/pruefen/ki.mjs`
+- **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63, E-1207-13
 
 ### Zurücksetzen- und Lösch-Merkzeichen im Abgleich
 - **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt. `applyRestore` (E-1203-2, K-DA-2): was ein anderes Gerät im Fenster (from, at] einer eingespielten Sicherung gelernt hat, fällt weg.

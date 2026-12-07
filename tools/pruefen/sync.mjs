@@ -160,5 +160,88 @@ export default async function sync(P) {
   const rKept = await rz.evaluate(() => localStorage.getItem("opi-suomea-v1"));
   if (/konnte nicht starten/.test(rText) && rKept === '{"topics":{},"daily":null}') ok("Startfehler: Rettungsansicht, Daten unangetastet"); else fail("Startfehler ohne Rettungsansicht: " + rText.slice(0, 80));
 
+  // E-1207-13: Abgleich-Wächter – jedes Feld des Stands bleibt erhalten, wenn es nur auf einem Gerät geändert wurde
+  // (in beiden Richtungen von mergeStates). Neues Feld ohne Beispiel hier → Fehler: erst Abgleich prüfen, dann Beispiel ergänzen.
+  const MERGE_EXTRA = ["exToday", "genUnlock", "gloss", "resets", "settingsAt", "wiped", "restoreWins", "restored", "wipeUndone"];
+  const MERGE_SKIP = { v: "Datenformat-Version, setzt migrate()", app: "App-Kennung, nie gemischt", updated: "setzt der Aufrufer nach dem Abgleich" };
+  {
+    const src = fs.readdirSync(path.join(P.ROOT, "js")).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(P.ROOT, "js", f), "utf8")).join("\n");
+    const used = new Set([...src.matchAll(/\bS\.([A-Za-z_$][\w$]*)/g)].map(m => m[1]));
+    const q = await device({ setupDone: true });
+    const res = await q.evaluate(({ EXTRA, SKIP, used }) => {
+      const now0 = Date.now(), realNow = Date.now;
+      Date.now = () => now0;
+      try {
+        const T = now0 - 5000, day = todayKey(new Date(T)), base = defaultState();
+        const SAMPLE = {
+          created: s => (s.created = T - 9e6),
+          topics: s => (s.topics.gx01 = { status: "learning", hist: [{ d: T, sc: 90 }], best: 0.9, due: T + 1e6 }),
+          cards: s => (s.cards["gx01-0"] = { ease: 2.5, interval: 3, reps: 2, lapses: 0, due: T + 1e6, isNew: false, last: T }),
+          errors: s => (s.errors = [{ d: T, q: "wq", topic: "gx01" }]),
+          reports: s => (s.reports = [{ d: T, txt: "w" }]),
+          daily: s => (s.daily = { ...s.daily, newCards: 7, revTopics: 2 }),
+          stats: s => (s.stats = { ...s.stats, sessions: 5, reviews: 9, streak: 3, last: day }),
+          settings: s => ((s.settings = { ...s.settings, wGuard: 1 }), (s.settingsAt = T)),
+          settingsAt: s => (s.settingsAt = T),
+          lastGlobal: s => (s.lastGlobal = T),
+          sinceGlobal: s => (s.sinceGlobal = 4),
+          active: s => (s.active = { d: T, results: [] }),
+          activeDone: s => (s.activeDone = [T]),
+          lastBackup: s => (s.lastBackup = T),
+          packs: s => (s.packs = [{ id: "gxp", v: [], ex: [] }]),
+          aiAudit: s => (s.aiAudit = [{ id: "ga1", d: T, k: "x", flag: true }]),
+          aiStats: s => (s.aiStats = { gdev: { k: { x: { n: 2, err: 0 } } } }),
+          vhelp: s => (s.vhelp = [{ d: T, topic: "gx01" }]),
+          genReview: s => (s.genReview = [{ id: "gr1", d: T, ex: [{ gid: "gg1" }], res: {}, v: {} }]),
+          own: s => (s.own = { gw: { fi: "talo", de: "Haus", u: T } }),
+          days: s => (s.days = { [day]: 2 }),
+          practice: s => (s.practice = [{ d: T }]),
+          weak: s => (s.weak = [{ d: T, aid: "gw1", g: ["gx01"] }]),
+          slips: s => (s.slips = [{ d: T, k: "gk", w: "ww", u: "uu" }]),
+          vocAlt: s => (s.vocAlt = [{ id: "gx01-0", a: "talo", d: T }]),
+          unlearned: s => (s.unlearned = [{ tid: "gx01", ei: 0, xu: T, d: T }]),
+          exFlags: s => (s.exFlags = [{ tid: "gx01", ei: 1, xu: T, d: T }]),
+          history: s => (s.history = [{ d: T, k: "gh", t: {} }]),
+          exLog: s => (s.exLog = { "gx01:0": { s: T, n: 2, w: 1 } }),
+          exLogSeed: s => (s.exLogSeed = 2),
+          appErr: s => (s.appErr = [{ d: T, m: "gm" }]),
+          usage: s => (s.usage = { gdev: { act: 3 } }),
+          longCheck: s => (s.longCheck = T),
+          mixDay: s => (s.mixDay = day),
+          genAutoDay: s => (s.genAutoDay = day),
+          checkLog: s => (s.checkLog = [{ d: T }]),
+          mixLog: s => (s.mixLog = [{ d: T }]),
+          listen: s => (s.listen = { [day]: { w: [3, 1], s: [0, 0] } }),
+          exStats: s => (s.exStats = { gdev: { mc: { n: 4 } } }),
+          placement: s => (s.placement = { ...s.placement, c: { gp1: { g: 1 } }, a: { gp1: "x" }, done: true, doneAt: T }),
+          exToday: s => (s.exToday = { d: day, k: ["gx01:0"] }),
+          genUnlock: s => (s.genUnlock = { on: true, at: T }),
+          gloss: s => (s.gloss = { gk: { aid: "ga", xt: T } }),
+          resets: s => (s.resets = { gx02: { at: T } }),
+          wiped: s => (s.wiped = T - 9e6),
+          restoreWins: s => (s.restoreWins = [{ from: 1, at: T - 9e6, fc: 1 }]),
+          restored: s => (s.restored = T - 9e6),
+          wipeUndone: s => (s.wipeUndone = T - 9e6)
+        };
+        const keys = [...new Set([...Object.keys(base), ...EXTRA, ...used])], out = [];
+        const J = x => JSON.stringify(x === undefined ? null : x), C = x => JSON.parse(JSON.stringify(x));
+        for (const k of keys) {
+          if (k in SKIP) continue;
+          if (!SAMPLE[k]) { out.push(k + ": Feld ohne Abgleich-Beispiel – mergeStates prüfen und Beispiel in sync.mjs ergänzen"); continue; }
+          const A = C(base), B = C(base);
+          SAMPLE[k](A);
+          const want = J(mergeStates(C(A), C(A))[k]);
+          if (want === J(mergeStates(C(B), C(B))[k])) { out.push(k + ": Beispiel ändert nichts"); continue; }
+          if (J(mergeStates(C(A), C(B))[k]) !== want) out.push(k + ": geht verloren, wenn das andere Gerät zuletzt in der Cloud war");
+          if (J(mergeStates(C(B), C(A))[k]) !== want) out.push(k + ": geht verloren, wenn dieses Gerät zuletzt in der Cloud war");
+        }
+        return { out, n: keys.length };
+      } finally { Date.now = realNow; }
+    }, { EXTRA: MERGE_EXTRA, SKIP: MERGE_SKIP, used: [...used] });
+    if (res.out.length) res.out.forEach(m => fail("Abgleich-Wächter: " + m)); else ok(`Abgleich-Wächter: alle ${res.n - Object.keys(MERGE_SKIP).length} Felder bleiben in beiden Richtungen erhalten`);
+    q.errs.forEach(e => fail("JS-Fehler im Abgleich-Wächter: " + e));
+    await q.context().close();
+  }
+
   Object.assign(P, { cfg, a, b, mark, cloudCards, c1, bHas, c2, c3, t0, h, dt, t1, t2, stored, inT1, k, kept, shown, rz, rText, rKept });
 }
