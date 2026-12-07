@@ -170,7 +170,89 @@ Deutsch-Trainer zusätzlich: `docs/entscheidungen.md` (147, eigenes Protokoll), 
 
 ## 2. Alte Befunde – Nachprüfung
 
-(folgt unten, Abschnitt 2 wird nachgetragen)
+Quellen: `docs/archiv/gesamtpruefung.md` + Bereichsberichte A–H (8.10.), `docs/pruefungen/2026-10-12-engine-review.md`, `2026-10-12-inhalte-opi-suomea.md`, `2026-10-13-morgenbericht.md`, `2026-10-08-lehrinhalte.md`, `-themenplan-bis-b1.md`, `-token-effizienz.md`, `ui-2026-10-12/README.md`. Engine-Belege gelten für beide Apps (Engine identisch, 1.1). Zeilen = Stand Opi main 9f255cc.
+
+### 2.1 Offen oder zweifelhaft (zuerst)
+| Code / Befund | Inhalt | Status | Beleg / Bemerkung |
+|---|---|---|---|
+| **E-1013-3** (= S-1012-124 Teil 1 + S-1012-104) | Sicherheitskopien in der App wiederherstellbar, `-vor-sync` mit mehreren Generationen; Kopien/Lektionsspeicher nach IndexedDB | **nicht umgesetzt, verwaist** | Archiv `entscheidungen-2026-10-07-bis-20.md:250` „offen“; kein Commit (`git log --grep=E-1013-3` leer), nicht in `ideen.md`. `-vor-sync` weiter eine Generation (`js/sync.js:217`, `:354`, `js/daten.js:514`). Teilersatz: `rawPick` wählt Kopie aus Rohdaten-Datei (`js/verwaltung.js:111`, E-1207-2), Rückgängig für Zurücksetzen/Löschen (`js/ansichten.js:561`, `:602`) |
+| **E-1008-18** (B3) | Content-Security-Policy als zweite Sicherung | **nicht umgesetzt, verwaist** | kein `Content-Security-Policy` in `index.html`/`sw.js`; Gesamtprüfung: „später (nach E-1008-12)“; weder in `ideen.md` noch Konfliktliste |
+| E-Verdacht 1 (E-ki.md:60) | Lehnt ein Modell `thinkingLevel` ab, läuft es ganz ohne Vorgabe (Gemini 2.5: volles Denken) – Vorschlag `thinkingBudget` | **nicht umgesetzt** (niedrig, unbelegt) | `js/ki.js:207`, Rückfall `:245–248` setzt nur `noThink`; kein `thinkingBudget` im Code |
+| E-Verdacht 2 | Abgeschaltetes Modell (HTTP 404) wird nicht vorübergehend übersprungen | **nicht umgesetzt** (niedrig) | 404 → Art `unknown` (`js/ki.js:259`), `aiDownMark` sperrt nur Kontingent/Überlast/Zeit/Netz (`js/ki.js:136–137`) |
+| A-Verdacht 3 | Ausweichweg ohne CAS (`NO_CAS`, HTTP 400) – Lücke zwischen Holen und Schreiben | offen, bewusst | `js/sync.js:108`, `:140`, `:151`; nie beobachtet |
+| H-Empfehlung | Checkliste „Neue App anlegen“ in `docs/engine.md` | nicht umgesetzt | kein solcher Abschnitt in `docs/engine.md` (niedrig, kein Code) |
+| H-Empfehlung Dateigröße | Dateien > ~1.500 Zeilen teilen (`docs/chats/funktionen.md:73`) | **teilweise** | `ki.js`/`daten.js` geteilt (`ki-pruefung.js`, `ki-auswertung.js`, `sync.js`, `abgleich.js`); jetzt aber `js/uebungen.js` 1536 Z. über der Grenze (`inhalte.js` 1745 ist App-Datei) |
+| E-1008-15 / H5 | Engine-Doku neutral | **teilweise** | Titel neutral (`docs/architektur.md:1`), „dreifach“ (C4) entfernt; Beispiele noch `opi-suomea-v1` (`docs/architektur.md:55`, `:113`, `:116`) statt `<APP.id>-v1` |
+| E-1008-17 (A2/H6) | App-Kennung in Cloud-Tabellen | **überholt (anders gelöst)** | Kennung steckt im Datensatz (`app: APP.id`, `js/daten.js:278`, `:336`, seit d7403af/E-1007-64); `sameApp` übernimmt nie fremde Daten (`js/abgleich.js:11`, E-1007-66; `js/sync.js:164`, `:349`, `:404`), seit b621265 (E-1207-2, K-DA-11) auch kein Schreiben + Hinweis (`js/sync.js:269–279`). Keine Tabellenspalte – reicht, solange je App ein Konto |
+| S-1012-130 | Dauerhaft ~65 % → 80-%-Regel blockiert | offen (Entscheidung Matthias) | `docs/ideen.md:28`, „abwarten bis Checkpoint 1“ |
+| S-1012-120 | DT-Chat liest ganzen Lehrplan beim Start | nicht geprüft | gehört dem DT-Chat; im DT-Repo kein Treffer für den Code |
+| A-Verdacht 1/2 | Offline-Zusammenführen zählt Runden per Max; Uhrzeit entscheidet beim Mergen | überholt | `hist` wird vereinigt, `best` als Maximum (`js/abgleich.js:88`, S-1012-124 Teil 2, 5c46985); Ungesendet-Erkennung ohne Uhr (`js/sync.js:356`, S-1012-121) – Zeitstempel beim Mergen bleiben (bewusst) |
+
+### 2.2 Gesamtprüfung 8.10. (E-1008-1 … -20)
+| Code | Bereich | Status | Beleg |
+|---|---|---|---|
+| E-1008-1 | C1 Sperre über „Wörter vorab lernen“ | umgesetzt | `js/uebungen.js:451`, `js/vokabeln.js:770`; 1eb8060; Test `tools/pruefen/befunde.mjs`, Simulation W10 |
+| E-1008-2 | E1 KI-Ausfall → „nicht gewertet“/Selbstbewertung | umgesetzt | `js/uebungen.js:694`, `js/formate.js:507`; 1eb8060; Simulation W12 |
+| E-1008-3 | D2 Umlaut-Toleranz streng bei Endungen, Deutsch ohne | umgesetzt | `js/sprache.js:70`, `:154`; 1eb8060 |
+| E-1008-4 | C2 „Heute“ nennt blockierende Voraussetzung | umgesetzt | `js/ansichten.js:386`, Freischalt-Karte `:251`; 1eb8060 |
+| E-1008-5 | C2 schwache Voraussetzung höchstens 7 Tage | umgesetzt (Entscheidung getroffen) | `js/termine.js:136`; ea66cf0; Simulation W11 |
+| E-1008-6 | D1 `ord` mit mehreren Wortstellungen | umgesetzt | `js/formate.js:71`; `tools/pruefen/statisch.mjs` |
+| E-1008-7 | A1 Lektionen nicht im Lernstand | umgesetzt | `js/daten.js:23`, `js/verwaltung.js:78`; 4947bfc; G2 (Start-Wettlauf) damit erledigt |
+| E-1008-8 | H1 Engine übernehmen nur grüner Stand | umgesetzt | `.github/workflows/engine-uebernehmen.yml:28` |
+| E-1008-9 | H2/D3 deutsche Test-App, Großschreibung | umgesetzt | `js/sprache.js:167`, `js/bewertung.js:231`; 4947bfc; `tools/pruefen/sprachen.mjs` |
+| E-1008-10 | C3 kein Doppel-Lernen, kein 4-Tage-Sprung | umgesetzt | `js/lernen.js:294`, `js/vokabeln.js:618`; Nachbesserung 9c1e167 |
+| E-1008-11 | F1/F2 CSS gesperrte Themen, Tippflächen | umgesetzt | `app.css:62`, `:93` (min-height 44px); 1eb8060 (`.gear` 42 px, `.back`) |
+| E-1008-12 | B1/B2 Lektionsfelder maskieren, Supabase-Prüfung | umgesetzt | `js/daten.js:74`, `js/verwaltung.js:230`, `.github/workflows/supabase-wach-halten.yml:29` |
+| E-1008-13 | E2/E3 Gesamtanalyse seltener, nur Themenwörter | umgesetzt | `js/ki-auswertung.js:276`, `js/ki-pruefung.js:412`; ea66cf0 |
+| E-1008-14 | H3/H4 Sprachmodul, doppelte Namen | umgesetzt | `tools/pruefen/statisch.mjs:37`, `:48` |
+| E-1008-15 | C4/H5/A1 Doku | teilweise | siehe 2.1 |
+| E-1008-16 | A2/H6 Hinweis „eigenes Konto je App“ | umgesetzt | `js/ansichten.js:23`; dazu Laufzeitschutz `js/sync.js:277` |
+| E-1008-17 | App-Kennung Cloud | überholt | siehe 2.1 |
+| E-1008-18 | B3 CSP | nicht umgesetzt | siehe 2.1 |
+| E-1008-19 | G Simulation erweitern | umgesetzt | `tools/simulation.mjs:68` (Themen-Abdeckung), `:1695`, `:1888` (Speicher je Tag), W10–W12, `APP_ROOT` `:362` |
+| E-1008-20 | Paket | umgesetzt | 1eb8060 (8.10.2026) |
+| G1 | Testlücken zu den Befunden | umgesetzt | Regressionstests in `tools/pruefen/befunde.mjs` je E-1008-Code |
+| G2 | Start: Abgleich und Lektionen gleichzeitig | überholt | durch E-1008-7 (Lektionen getrennt vom Stand) |
+
+### 2.3 Engine-Review 12.10. (S-1012-121 … -126)
+| Code | Befund | Status | Beleg |
+|---|---|---|---|
+| S-1012-121 | Uhrenabweichung: ungesendeter Stand ersetzt | umgesetzt | `js/sync.js:356`; 252d8cf; Test `tools/pruefen/sync.mjs` |
+| S-1012-122 | DT: Großschreibung bei englischen Antworten | umgesetzt | `js/bewertung.js:255`; 252d8cf; `tools/pruefen/sprachen.mjs` |
+| S-1012-123 | Selbstbewertung bei `dlg` und ohne KI | umgesetzt | `js/uebungen.js:678`, `js/formate.js:507`; 5c46985 (E-1013-2) |
+| S-1012-124 Teil 2 | Merge: `hist` vereinigen, früherer Termin | umgesetzt | `js/abgleich.js:88`; 5c46985; `tools/pruefen/durchlauf.mjs` |
+| S-1012-124 Teil 1 | Kopien wiederherstellbar, Generationen | **nicht umgesetzt** | siehe 2.1 (E-1013-3) |
+| S-1012-125 (7) | KI-Urteil nur `=== true` | umgesetzt | `js/ki-pruefung.js:4`; 252d8cf |
+| S-1012-125 (8) | NFC | umgesetzt | 252d8cf („NFC“ in der Commit-Nachricht) |
+| S-1012-125 (9) | Gerätekonfiguration bei vollem Speicher | umgesetzt | `js/daten.js:421`; bfc4330 |
+| S-1012-125 (10) | 429/408 meldet nicht ab | umgesetzt | `js/sync.js:56` |
+| S-1012-125 (11) | Serie an Sommerzeit-Tagen | umgesetzt | `js/lernen.js:405` |
+| S-1012-125 (12) | SW-Rückfall alte `index.html` | umgesetzt | bfc4330 (laut Nachricht) |
+| S-1012-125 (13) | `ord` kleingeschriebener erster Baustein | umgesetzt | `js/formate.js:619`; bfc4330 |
+| S-1012-126 | „Alles löschen“ bei vollem Speicher | umgesetzt | `js/ansichten.js:500`, `js/daten.js:514` |
+
+### 2.4 Inhaltsprüfung Opi 12.10. (S-1012-127 … -129) und UI (S-1012-117)
+| Code | Inhalt | Status | Beleg (per Skript nachgeprüft) |
+|---|---|---|---|
+| S-1012-127 | `req` ergänzen | umgesetzt (teils anders) | t17c `req` + t16d, t17d + t16c; t02c/t04c/t05b/t08d mit Kasten „Wörter, die du hier schon brauchst“ statt `req` (F-1013-1…-5, f6ff054; `docs/chats/inhalte.md:26`) |
+| S-1012-128 | Regelfragen, doppelte Karten, 4-Spalten-Tabellen | umgesetzt | `lektionen/pruef-ausnahmen.json` (6 doppelt, 6 Spalten, Regelfragen-Ausnahme t11b/t14b); alle anderen 18 Themen jetzt ≥ 2 mc mit `x` |
+| S-1012-129 | Bau-Rezept-Hinweise, GLOSS, kaksoisvee, t16d | umgesetzt | „kaksois-vee“ 0×, „kaksoisvee“ 5×; t16d nennt *kuka/kenet*; Hinweise t16 ex5/t16e ex1 ohne Rezept |
+| S-1012-117 | Handy-UI: 6 Befunde | umgesetzt | efd8f6d; `docs/ideen.md:27` [x] |
+| Prüfbericht Z. 30 | `tab` in t03b, t07b, t08c, t10b, t11c, t14c, t15c | umgesetzt | je 1 aktive `tab` |
+| Prüfbericht Z. 31 | t12c ohne Alltagssituation | umgesetzt | t12c hat jetzt `les` |
+
+### 2.5 Berichte 8.10. (Lehrinhalte, Themenplan, Token)
+| Codes | Inhalt | Status | Beleg |
+|---|---|---|---|
+| S-1008-24 … -72 (ohne -32, -33, -45) | 49 Inhaltsbefunde (0 kritisch) | umgesetzt | Archiv `entscheidungen-2026-10-07-bis-20.md:35–39`; Stichprobe: „Kukaan on kotona“ nur noch als Negativbeispiel, „aamupäivälla“ 0×, „Rakastan Suomen“ nur als Distraktor |
+| S-1008-32, -33, -45 | Wörter milloin/…; S-1008-45 | abgelehnt | Archiv `…:40` (Wörter in Theorie-Tabellen, später Karten; -45 keine Änderung nötig) |
+| S-1008-73 | Wortprüfung in `pruefen.mjs` | umgesetzt | Archiv `…:41`, `…:44` (E-1008-29) |
+| S-1008-85 | sechs neue A1-Unterthemen | umgesetzt | t02c, t04c, t12d, t16e, t17d, t18d vorhanden |
+| S-1008-86 | Alternative zu -85 | abgelehnt | Themenplan Z. 420 „nicht gewählt“ |
+| S-1008-87, -88 | Plan an Inhalts-Chat / auf main | umgesetzt | Archiv `…:46`; `docs/pruefungen/2026-10-08-themenplan-bis-b1.md` |
+| S-1008-92 | *isossa talossa*-Hinweis an 13.2 | umgesetzt | t13b enthält „isossa“ |
+| S-1008-77/-79/-81/-83/-90 | Rahmenvorgaben des Plans | erledigt (Vorgaben) | Themenplan Z. 6–10, Z. 21 [x] |
+| S-1008-97 … -107 | Token-Sparen (Werkzeuge, Aufteilung `pruefen.mjs`, `thema.mjs`, CLAUDE.md) | umgesetzt | Commits je Code; `tools/thema.mjs`, `tools/pruefen/*.mjs`, CLAUDE.md „Tokens sparen (S-1008-104)“ |
 
 ## 3. Offene Punkte
 
@@ -241,3 +323,24 @@ Erledigt laut Liste und bestätigt: Dateien teilen (E-1207-15/-17/-19, Dateien j
 | K-DA-15 | `version.json` aus SW-Cache → unnötiger Hinweis „Neue Version“ | unsicher; Bereich G |
 
 Restpunkt bei behobenem K-KI-4: Satz auf der Karte „Meine Schwächen“ (niedrig) noch offen.
+
+## Gut gelöst
+| Punkt | Beleg |
+|---|---|
+| Alte Befunde als Regressionstests festgehalten | `tools/pruefen/befunde.mjs` (28 Verweise auf E-1008), `sync.mjs`, `durchlauf.mjs`, `sprachen.mjs` je S-1012-Code |
+| Engine wirklich gemeinsam | alle 64 Dateien aus `tools/engine-dateien.txt` in beiden Repos gleich (1.1); Engine-Befunde gelten automatisch für DT |
+| Rückverfolgbarkeit | Code-Kommentare und Commit-Nachrichten nennen fast überall den Code (`git log --grep` findet E-1008-, S-1012-, F-1013-, E-1207-Pakete) |
+| Simulation deckt die Szenarien der Gesamtprüfung ab | `tools/simulation.mjs` W10–W12, Themen-Abdeckung, Speicher je Tag |
+| Inhaltsbefunde vollständig abgearbeitet | S-1008-24…-73 und S-1012-127…-129 bis auf begründete Ablehnungen umgesetzt; Ausnahmen in `lektionen/pruef-ausnahmen.json` statt stiller Abweichung |
+| Konflikte dokumentiert | 36 behobene, 43 offene, alle „niedrig“, in `docs/funktionen.md` (3.2) |
+
+## Nicht geprüft
+| Punkt | Grund |
+|---|---|
+| Laufzeitverhalten (App im Browser, Sync gegen Supabase, Gemini) | nur Code und Doku gelesen; `pruefen.mjs`/Simulation nicht ausgeführt (Auftrag: nur lesen) |
+| DT-Tiefenprüfungen 21.–27.10. und DT-Inhaltsprüfungen (S-1011-…) | nur am Rand; gehören dem DT-Chat |
+| S-1012-120 (DT-Chat-Start) | Code im DT-Repo nicht gefunden |
+| S-1008-24…-72 einzeln | nur Archiv-Sammelzeile plus 3 Stichproben |
+| S-1012-101…-119 (Nachtarbeit) | nur laut Morgenbericht; S-1012-108/-109 dort „nicht gewählt“ |
+| Finnische/deutsche Formen inhaltlich | keine Quellenprüfung (`tools/quellen.mjs`) in diesem Teilauftrag |
+

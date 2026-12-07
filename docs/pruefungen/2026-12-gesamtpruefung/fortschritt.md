@@ -19,7 +19,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] R6 KI als Tutor – `R-recherche/R6-ki-tutor.md`
 - [x] R7 Sicherheit von PWAs – `R-recherche/R7-sicherheit.md`
 - [ ] R Soll-Liste (Zusammenfassung R1–R7) – `R-recherche.md`
-- [~] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
+- [x] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
 - [x] V Chronik – `docs/chronik.md` (E-1207-25)
 - [~] A Fortschritt und Daten – `A-daten.md`
 - [ ] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
@@ -52,3 +52,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-07 22:30 Hauptchat: R5 fertig und geprüft (Gliederung, Code-Stichproben FSRS/Notification/importText stimmen). Chronik fertig und geprüft (keine privaten Daten; Zählung 25 Skripte/14.792 Zeilen/58 Themen bestätigt). Zwei Begründungen in der Chronik sind aus dem Zusammenhang abgeleitet und als solche zu lesen.
 - 2026-12-07 22:30 Hauptchat: R1 (34 Soll-Punkte, 13 hoch) und R6 (14 Soll-Punkte) fertig und stichprobenartig am Code geprüft (JUDGE_RULES „Im Zweifel … richtig“, `opt.temp || 0.3`, roher Lernertext in einstufung.js bestätigt). R7 abgehakt; Sicherheitsdetails im privaten Repo abgelegt.
 - 2026-12-07 22:40 Hauptchat: R2 fertig (41 Soll-Punkte); Lernzeit-Beispiel neutral formuliert (keine persönlichen Lernangaben öffentlich). FSI-Werte nur aus Sekundärquellen (state.gov gesperrt).
+- 2026-12-07 22:50 Hauptchat: V-Bestand fertig; geprüft: `-vor-sync` nur eine Generation (sync.js:217/354), uebungen.js 1536 Zeilen, architektur.md nennt noch opi-suomea-v1, keine CSP. Wichtigste offene Altbefunde: E-1013-3 (Sicherungs-Generationen) und E-1008-18 (CSP), beide ohne Nachverfolgung.
