@@ -118,7 +118,7 @@ Folgerungen für die App:
 - Die `-latest`-Aliase wechseln das Modell still. Die Urteilsqualität kann sich dadurch ohne Codeänderung ändern; dass `aiAudit` das Modell mitschreibt (`js/ki.js:398`), ist deshalb wichtig.
 - Mit **20 RPD** für das gute Flash-Modell reicht der Free Tier nicht für eine Lernsitzung mit vielen KI-Urteilen plus Zweitprüfung.
 - Flash-Lite hat mehr Kontingent, ist für Bewertungen aber nachweislich zu schwach (`ki-qualitaet.md`).
-- Der Free Tier ist für diese App nur noch als Notbehelf geeignet. Das deckt sich mit Matthias' Wechsel zu OpenRouter (bezahlt).
+- Der Free Tier ist für diese App nur noch als Notbehelf geeignet. Das deckt sich mit Matthias' Wechsel zu OpenRouter (Modell ohne `:free`, vermutlich kostenpflichtig – ohne Quelle).
 
 Quellen:
 - https://ai.google.dev/gemini-api/docs/rate-limits
@@ -210,7 +210,7 @@ Quellen:
 
 ## 5. Bewertung der Prompts im Code
 
-Alle KI-Aufrufe laufen über `aiCall` (`js/ki.js:82–117`) und `aiJSON` (`js/ki-pruefung.js:25–49`). Anbieter: Gemini direkt (`geminiCall`, `js/ki.js:197–263`) oder OpenAI-kompatibel (`openaiCall`, `js/ki.js:268–310`, z. B. OpenRouter oder Groq). Nach `docs/ki-qualitaet.md` nutzt Matthias seit 09.10.2026 OpenRouter mit Gemini 3 Flash (bezahlt, etwa 1–2 $/Monat).
+Alle KI-Aufrufe laufen über `aiCall` (`js/ki.js:82–117`) und `aiJSON` (`js/ki-pruefung.js:25–49`). Anbieter: Gemini direkt (`geminiCall`, `js/ki.js:197–263`) oder OpenAI-kompatibel (`openaiCall`, `js/ki.js:268–310`, z. B. OpenRouter oder Groq). Nach `docs/ki-qualitaet.md` nutzt Matthias seit 09.10.2026 OpenRouter mit Gemini 3 Flash (vermutlich kostenpflichtig; Betrag ohne Quelle).
 
 ### 5.1 Was gut ist (beibehalten)
 

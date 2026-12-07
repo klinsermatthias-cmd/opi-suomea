@@ -87,7 +87,7 @@ Die 52 Prüfpunkte aus R7 werden in Bereich B abgearbeitet (öffentliche Kurzfas
 
 1. **Lesetexte früher** (S-42) gegen Vorgabe 6 „ab etwa Thema 10“.
 2. **ä/ö-Toleranz der lokalen Prüfung** (S-18) gegen die Forschung zur finnischen Lautlänge und Vokalharmonie.
-3. **Kostenlos** (Vorgabe 3): Laut `docs/ki-qualitaet.md` nutzt Matthias seit 9.10. OpenRouter (bezahlt, etwa 1–2 $/Monat); R6 nennt den Free Tier nur noch als Notbehelf. Klären, ob die Vorgabe angepasst wird.
+3. **Kostenlos** (Vorgabe 3): Laut `docs/ki-qualitaet.md` läuft die KI seit 9.10. über OpenRouter mit `google/gemini-3-flash-preview` – kein `:free`-Modell, also vermutlich kostenpflichtig (Betrag ohne Quelle, von Matthias zu bestätigen); R6 nennt den Gemini-Free-Tier nur noch als Notbehelf. Klären, ob die Vorgabe angepasst wird.
 4. **KI-Übungen erst nach „sitzt“** (Vorgabe 6) gegen R2-2/R2-10 (freie Produktion früh als Pflicht) – möglich wäre eine kleine, nicht-KI-gestützte Produktion früher.
 
 ## 9. Grenzen der Recherche
