@@ -21,7 +21,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [ ] R Soll-Liste (Zusammenfassung R1–R7) – `R-recherche.md`
 - [~] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
 - [x] V Chronik – `docs/chronik.md` (E-1207-25)
-- [ ] A Fortschritt und Daten – `A-daten.md`
+- [~] A Fortschritt und Daten – `A-daten.md`
 - [ ] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
 - [ ] C Lernlogik – `C-lernlogik.md`
 - [ ] D Formate und Bewertung – `D-formate.md`
@@ -29,7 +29,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [ ] F Bedienung – `F-bedienung.md`
 - [ ] G Stabilität, Leistung, Offline – `G-stabilitaet.md`
 - [ ] H Code – `H-code.md`
-- [ ] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
+- [~] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
 - [ ] J Dokumente und Chats – `J-dokumente.md`
 - [ ] N Zukunft – `N-zukunft.md`
 - [ ] Z Abschluss – `ergebnis.md`

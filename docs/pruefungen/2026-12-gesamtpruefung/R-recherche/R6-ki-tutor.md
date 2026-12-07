@@ -98,6 +98,116 @@ Quellen zu 2.3/2.7/2.8:
 
 Quelle zu 2.5: https://genai.owasp.org/llmrisk/llm01-prompt-injection/
 
+## 3. Gemini Free Tier, Datenschutz, kostenlose Alternativen
+
+Stand der Quellen: Google veröffentlicht die Free-Tier-Werte je Modell nicht mehr als feste Tabelle. Die Werte stehen nur in Google AI Studio je Projekt; Drittquellen widersprechen sich. ai.google.dev war in dieser Sitzung nicht direkt abrufbar. Alle Zahlen unten deshalb **vor einer Entscheidung in AI Studio prüfen**.
+
+### 3.1 Modelle und Limits
+
+- **Messgrößen** (Google-Doku): Anfragen pro Minute (RPM), Token pro Minute (TPM) und Anfragen pro Tag (RPD). Die Limits gelten **je Projekt, nicht je Schlüssel**; das Tageslimit wird um Mitternacht pazifischer Zeit zurückgesetzt.
+- **Kürzungen:** Laut Drittquellen kürzte Google im Dezember 2025 die Free-Tier-Kontingente um 50–92 %. Flash fiel dabei von 250 auf 20 RPD.
+- **Stand Oktober/November 2026** (Drittquellen, Schnappschuss):
+  - Kostenlos sind Flash-Modelle der 3.x-Reihe; als Standard für neue Projekte wird „Gemini 3.8 Flash“ genannt, mit etwa **5 RPM und 20 RPD**.
+  - Neuere Flash-Lite-Modelle haben etwa **15 RPM und 500 RPD**.
+  - Gemini 3 Flash Preview ist laut einer Quelle noch frei, kann als Preview aber kurzfristig entfallen.
+  - Pro- und Spitzenmodelle sind kostenpflichtig.
+- **Abschaltungen:** Auf der Deprecation-Seite stand zeitweise der **16.10.2026** als Abschaltdatum für `gemini-2.5-flash`, mit `gemini-3.5-flash` als Nachfolger. Spätere Kopien zeigen kein Datum. Entwickler meldeten 404-Fehler schon am 09.07.2026.
+
+Folgerungen für die App:
+- `GEMINI_MODELS` (`js/ki.js:16`) enthält `gemini-2.5-flash` und `gemini-2.5-flash-lite`. Diese Einträge sind wahrscheinlich tot oder bald tot und kosten bei jedem Fallback einen Fehlversuch (K-KI-6).
+- Die `-latest`-Aliase wechseln das Modell still. Die Urteilsqualität kann sich dadurch ohne Codeänderung ändern; dass `aiAudit` das Modell mitschreibt (`js/ki.js:398`), ist deshalb wichtig.
+- Mit **20 RPD** für das gute Flash-Modell reicht der Free Tier nicht für eine Lernsitzung mit vielen KI-Urteilen plus Zweitprüfung.
+- Flash-Lite hat mehr Kontingent, ist für Bewertungen aber nachweislich zu schwach (`ki-qualitaet.md`).
+- Der Free Tier ist für diese App nur noch als Notbehelf geeignet. Das deckt sich mit Matthias' Wechsel zu OpenRouter (bezahlt).
+
+Quellen:
+- https://ai.google.dev/gemini-api/docs/rate-limits
+- https://ai.google.dev/gemini-api/docs/deprecations
+- https://discuss.ai.google.dev/t/gemini-2-5-flash-and-gemini-2-5-flash-lite-returning-404-no-longer-available-today-july-9-contradicts-oct-16-2026-shutdown-date/174267
+- https://freeinference.dev/providers/google-ai-studio--gemini-api/
+- https://imisofts.com/blog/gemini-api-free-tier-limits/
+- https://www.cometapi.com/gemini-api-free-tier-2026/
+
+### 3.2 Datennutzung im Free Tier
+
+Nach den archivierten Fassungen der „Gemini API Additional Terms“ (2025; aktuelle Fassung vor Ort prüfen) gilt:
+- **Unbezahlte Dienste** (AI Studio, Free-Kontingent der API): Google nutzt Eingaben und Antworten, um Produkte und ML-Technik zu verbessern und zu entwickeln.
+  - **Menschliche Prüfer** dürfen Ein- und Ausgaben lesen und annotieren; Google trennt die Daten vorher vom Konto, Schlüssel und Projekt.
+  - Ausdrücklich: „Do not submit sensitive, confidential, or personal information to the Unpaid Services.“
+- **Bezahlte Dienste** (Cloud-Projekt mit aktivem Abrechnungskonto): Prompts und Antworten werden nicht zur Produktverbesserung genutzt. Google speichert sie nur befristet zur Missbrauchserkennung.
+  - Sobald ein Abrechnungskonto aktiv ist, gilt das auch für die kostenlose Nutzung.
+- **EWR, Schweiz, Vereinigtes Königreich:**
+  - Wer API-Clients für Nutzer in diesen Ländern bereitstellt, darf nur bezahlte Dienste nutzen.
+  - Der Datenabschnitt der bezahlten Dienste gilt dort für alle Dienste, auch für das Free-Kontingent.
+  - Für Nutzer im EWR wären Free-Tier-Daten demnach von der Produktverbesserung ausgenommen. Das ist nur aus Suchauszügen belegt, der Volltext war nicht abrufbar.
+
+Folgerungen:
+- Die App schickt den Vornamen des Lerners in jeder Systemanweisung (`js/app.js:15`) sowie die Lernerantworten, also personenbezogene Daten.
+- Außerhalb des EWR oder ohne klare EWR-Regel widerspricht das Googles Hinweis, keine persönlichen Daten an unbezahlte Dienste zu senden.
+- Im Deutsch-Trainer gehen die Texte einer anderen Person an den Anbieter. Diese Person sollte informiert sein.
+- Der Name ist für die Bewertung unnötig.
+
+Quellen:
+- https://ai.google.dev/gemini-api/terms
+- https://ai.google.dev/gemini-api/terms-archive/terms_10_07_25
+- https://ai.google.dev/gemini-api/terms-archive/terms_09_25_25
+
+### 3.3 OpenRouter (aktueller Weg) und kostenlose Alternativen
+
+| Anbieter | Kostenlos | Daten | Eignung |
+|---|---|---|---|
+| **OpenRouter** (in Gebrauch, bezahlt) | `:free`-Modelle: 20 RPM; 50 RPD, ab 10 gekauften Credits 1000 RPD (dauerhaft) | Getrennte Schalter für bezahlte und freie Modelle: „Anbieter, die trainieren dürfen“. Laut Drittquelle ist „Google AI Studio (free)“ dort als „may train“ geführt. Logging durch OpenRouter selbst ist standardmäßig aus; ZDR (Zero Data Retention) lässt sich erzwingen. | Gut, wenn „training“ für freie Endpunkte ausgeschaltet ist und bezahlte Modelle genutzt werden |
+| **Groq** (Voreinstellung im OpenAI-Pfad: `llama-3.3-70b-versatile`) | etwa 30 RPM, 1000 RPD, 12 000 TPM (Drittquellen, uneinheitlich) | siehe Groq-Bedingungen (nicht geprüft) | Schnell; Llama 3.3 70B für Finnisch deutlich schwächer als Gemini (vgl. K1/K2: ressourcenarme Sprachen); für Deutsch brauchbarer. Ohne JSON-Modus im Code (P3). |
+| **Mistral** (La Plateforme, früher „Experiment“) | kostenloser Plan mit Limits | Anfragen im Gratisplan können zum Training genutzt werden; Opt-out im Admin-Bereich | Möglich für Deutsch; Finnisch ungeprüft |
+
+Folgerung:
+- Für **Finnisch** gibt es keine kostenlose Alternative, die nachweislich an Gemini Flash heranreicht.
+- Der bezahlte Weg über OpenRouter (etwa 1–2 $/Monat) ist die kostengünstigste verlässliche Lösung.
+- Das weicht von Matthias' Ziel „kostenlos“ (CLAUDE.md, Punkt 3) ab und ist eine bewusste Entscheidung. Sie sollte in `docs/entscheidungen.md` stehen, falls noch nicht geschehen; nicht geprüft.
+
+Quellen:
+- https://openrouter.ai/docs/api-reference/limits
+- https://openrouter.ai/docs/faq
+- https://openrouter.ai/docs/guides/privacy/provider-logging
+- https://openrouter.ai/docs/guides/features/zdr
+- https://console.groq.com/docs/rate-limits
+- https://www.mintlify.com/cheahjs/free-llm-api-resources/providers/free/groq
+- https://help.mistral.ai/en/articles/455206-how-can-i-try-the-api-for-free-with-the-experiment-plan
+- https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models
+
+### 3.4 Temperatur
+
+Google empfiehlt für **alle Gemini-3-Modelle dringend die Standardtemperatur 1.0**. Werte unter 1.0 können zu Schleifen oder schlechterer Leistung führen, vor allem bei Aufgaben mit Begründung.
+Die App setzt fest 0.3 (Bewertung) bzw. 0.7 (Erfinden) (`js/ki.js:205`, `js/ki.js:286`). Für das tatsächlich genutzte Gemini 3 Flash läuft sie damit gegen die Herstellerempfehlung. Ob das die beobachtete Nachsicht beeinflusst, ist unbelegt; es sollte mit dem Testsatz (R6-4) gemessen werden.
+Quellen: https://ai.google.dev/gemini-api/docs/gemini-3 · https://docs.cloud.google.com/vertex-ai/generative-ai/docs/start/gemini-3-prompting-guide
+
+## 4. Wie andere Apps KI einsetzen
+
+| App | KI-Einsatz | Was über die Qualität bekannt ist |
+|---|---|---|
+| **Duolingo Max** | „Explain My Answer“ (Erklärung nach Fehler) und „Roleplay“ (Rollenspiel), GPT-4, seit 2023; laut einer Drittquelle ist „Explain My Answer“ seit Januar 2026 für alle frei (ungeprüft) | Duolingo prüft nach eigener Aussage die KI-Erklärungen laufend auf Richtigkeit und Ton. OpenAI und Duolingo nennen als Hauptrisiko „ein falscher Begriff in der Erklärung“. Die Presse (TechRadar, Engadget) betont, dass GPT-4 „nicht perfekt“ ist. Nutzer berichten von vagen Antworten und gelegentlich falscher Grammatik. **Keine unabhängige systematische Studie gefunden.** |
+| **Speak** (OpenAI-Partner) | Gesprächstutor mit Rückmeldung zu Aussprache und Formulierung | Rezensionen: Feedback ist teils **zu nachsichtig**, teils knapp und wenig persönlich. Keine Messwerte. |
+| **Langua** (LanguaTalk) | Korrekturen im Gespräch; die KI kann „ihre Antwort prüfen“ und erklärt Korrekturen | Der Hersteller warnt selbst: Korrekturen „mit Vorsicht genießen“; die KI erkenne gelegentlich eigene Fehler beim Nachprüfen. |
+| **Praktika** (OpenAI-Fallstudie) | Avatar-Tutoren, verfolgen wiederkehrende Fehler | Viele Trustpilot-Beschwerden über ungenaues Feedback und Spracherkennung. |
+
+Muster:
+1. Keine der großen Apps veröffentlicht Genauigkeitszahlen.
+2. „Zu nachsichtig“ ist ein bekanntes Problem bei Gesprächstutoren, also dasselbe, was `ki-qualitaet.md` beobachtet.
+3. Die Anbieter sichern Erklärungen durch eigene Prüfung ab (Duolingo) oder durch Warnhinweise (Langua).
+
+Die App ist hier im Vergleich gut aufgestellt: Musterlösung immer sichtbar, ⚑-Meldung, Audit-Protokoll und Prüfung der erfundenen Übungen durch Claude.
+
+Quellen:
+- https://blog.duolingo.com/duolingo-max/
+- https://openai.com/index/duolingo/
+- https://techradar.com/news/duolingos-new-gpt-4-ai-will-happily-explain-why-your-spanish-is-wrong
+- https://www.engadget.com/duolingos-max-plan-offers-ai-tutoring-for-30-per-month-203625446.html
+- https://courseverdict.vercel.app/languages/duolingo-max-ai-tier
+- https://languatalk.com/blog/speak-app-review/
+- https://support.languatalk.com/article/158-i-am-not-seeing-corrections-how-can-i-get-corrected-on-langua
+- https://openai.com/index/praktika/
+- https://www.trustpilot.com/review/praktika.ai
+
 ## 5. Bewertung der Prompts im Code
 
 Alle KI-Aufrufe laufen über `aiCall` (`js/ki.js:82–117`) und `aiJSON` (`js/ki-pruefung.js:25–49`). Anbieter: Gemini direkt (`geminiCall`, `js/ki.js:197–263`) oder OpenAI-kompatibel (`openaiCall`, `js/ki.js:268–310`, z. B. OpenRouter oder Groq). Nach `docs/ki-qualitaet.md` nutzt Matthias seit 09.10.2026 OpenRouter mit Gemini 3 Flash (bezahlt, etwa 1–2 $/Monat).

@@ -199,3 +199,71 @@ Stand: 07.12.2026 · Teil der Gesamtprüfung 2026-12 · Recherche R1
 - **R1-19 (mittel):** **Kalibrierung sichtbar machen:** Die App zeigt neben dem Sofort-Ergebnis die **verzögerte** Trefferquote je Thema („nach 1 Woche noch gewusst: 72 %“), damit Lernende ihre Selbsteinschätzung korrigieren können.
 - **R1-20 (niedrig):** Kein ablenkendes, personenbezogenes Lob/Tadel bei jeder Antwort; Rückmeldung knapp und sachlich, motivierende Rückmeldung eher auf Sitzungsebene (Fortschritt, Anstrengung).
 
+---
+
+## 4. Motivation, Gewohnheit, Gamification, Tagesbelastung
+
+### 4.1 Selbstbestimmungstheorie (SDT)
+**Kernaussage:** Dauerhafte, selbst getragene Motivation entsteht, wenn drei Grundbedürfnisse erfüllt sind: **Autonomie** (ich entscheide mit), **Kompetenz** (ich merke Fortschritt, Aufgaben sind machbar) und **Verbundenheit**. Belohnungen, die als **Kontrolle** erlebt werden (an Leistung gekoppelte, erwartete Belohnungen), können intrinsische Motivation untergraben; informative Rückmeldung über Kompetenz stärkt sie.
+
+**Evidenz:** **stark** (große Theorie mit vielen Studien; Metaanalyse Deci, Koestner & Ryan 1999: erwartete, leistungsabhängige Belohnungen senken intrinsische Motivation, verbales positives Feedback erhöht sie).
+
+**Quellen:**
+- Ryan, R. M., & Deci, E. L. (2000). *Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being.* American Psychologist 55(1), 68–78. https://doi.org/10.1037/0003-066X.55.1.68
+- Deci, E. L., Koestner, R., & Ryan, R. M. (1999). *A meta-analytic review of experiments examining the effects of extrinsic rewards on intrinsic motivation.* Psychological Bulletin 125(6), 627–668. https://doi.org/10.1037/0033-2909.125.6.627
+
+### 4.2 Ziele und Umsetzungsabsichten
+**Kernaussage:** Konkrete, herausfordernde, aber erreichbare Ziele mit Rückmeldung zum Fortschritt steigern Leistung (Locke & Latham 2002). „Wenn-dann“-Pläne (z. B. „Nach dem Frühstück mache ich meine Wiederholungen“) erhöhen die Umsetzung deutlich (Gollwitzer & Sheeran 2006: d ≈ 0,65). Ziele sollten am **Verhalten** (tägliche Wiederholungen erledigt) ansetzen, nicht nur am Ergebnis.
+
+**Evidenz:** **stark.**
+
+**Quellen:**
+- Locke, E. A., & Latham, G. P. (2002). *Building a practically useful theory of goal setting and task motivation: A 35-year odyssey.* American Psychologist 57(9), 705–717. https://doi.org/10.1037/0003-066X.57.9.705
+- Gollwitzer, P. M., & Sheeran, P. (2006). *Implementation intentions and goal achievement: A meta-analysis of effects and processes.* Advances in Experimental Social Psychology 38, 69–119. https://doi.org/10.1016/S0065-2601(06)38002-1
+
+### 4.3 Gewohnheitsbildung
+**Kernaussage:** Tägliches Wiederholen eines Verhaltens **am selben Auslöser** (Ort, Zeit, vorherige Handlung) macht es automatisch; im Mittel nach **≈ 66 Tagen** (Spanne 18–254 Tage, ca. die Hälfte erreichte in 84 Tagen keinen Gewohnheitswert). **Ein ausgelassener Tag schadet nicht messbar**, häufige Unregelmäßigkeit schon. Einfache Handlungen werden schneller zur Gewohnheit als aufwendige.
+
+**Evidenz:** **mittel** (eine Kernstudie, n = 96, mit Bestätigungen in Folgearbeiten).
+
+**Quellen:**
+- Lally, P., van Jaarsveld, C. H. M., Potts, H. W. W., & Wardle, J. (2010). *How are habits formed: Modelling habit formation in the real world.* European Journal of Social Psychology 40(6), 998–1009. https://doi.org/10.1002/ejsp.674 (UCL-Meldung: https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit)
+- Wood, W., & Rünger, D. (2016). *Psychology of habit.* Annual Review of Psychology 67, 289–314. https://doi.org/10.1146/annurev-psych-122414-033417
+
+### 4.4 Streaks (Serien)
+**Kernaussage:** Eine sichtbare, **ununterbrochene** Serie steigert das weitere Mitmachen, weil sie selbst zum Ziel wird. Nach einem **Bruch** sinkt das Engagement deutlich – stärker, wenn Nutzer sich selbst die Schuld geben; der Schaden ist **kleiner, wenn die Serie „repariert“** werden kann (Silverman & Barasch 2023, sieben Studien). Duolingo berichtet aus eigenen A/B-Tests Effekte von Serien-Funktionen (z. B. Serien-Schutz, Meilenstein-Animationen) im Bereich weniger Prozent auf die Aktivität – **Herstellerangaben, nicht unabhängig geprüft**. Risiko: Die Serie wird zum Selbstzweck („nur schnell eine Mini-Lektion, damit die Flamme bleibt“) und verdrängt echtes Lernen; Schuld-/Verlustdruck widerspricht SDT.
+
+**Evidenz:** **mittel** für den Bruch-Effekt (peer-reviewed, mehrere Studien, aber nicht speziell Sprachlernen); **schwach** für Lerngewinn durch Streaks (keine unabhängigen Lernergebnis-Studien gefunden).
+
+**Quellen:**
+- Silverman, J., & Barasch, A. (2023). *On or off track: How (broken) streaks affect consumer decisions.* Journal of Consumer Research 49(6), 1095–1117. https://doi.org/10.1093/jcr/ucac029 (Zusammenfassung: https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions)
+- Duolingo-Blog/Forschungsberichte zu Streaks (Herstellerangaben, z. B. Streak Wager, Streak Freeze), sekundär zusammengefasst u. a. bei https://yukaichou.com/gamification-study/master-the-art-of-streak-design-for-short-term-engagement-and-long-term-success/ – nur als Hinweis, nicht als Beleg.
+
+### 4.5 Gamification allgemein
+**Kernaussage:** Spielelemente (Punkte, Abzeichen, Ranglisten, Geschichte) haben im Mittel **kleine positive** Effekte auf Lernergebnisse und Motivation; die Wirkung hängt stark von der Gestaltung ab. Robust ist nur der kognitive Effekt; motivationale und Verhaltenseffekte sind in methodisch strengen Studien instabil. Ranglisten, Abzeichen und Münzen können über ein Semester **intrinsische Motivation und Prüfungsleistung senken** (Hanus & Fox 2015). Was hilft: Elemente, die **Kompetenz und Fortschritt informativ** sichtbar machen; was schadet: kontrollierende Belohnungen, sozialer Vergleich, Verlustangst.
+
+**Evidenz:** **mittel** (Sailer & Homner 2020: kognitiv g = 0,49 [0,30–0,69], k = 19; motivational g = 0,36, k = 16; kein Test auf Publikationsbias).
+
+**Quellen:**
+- Sailer, M., & Homner, L. (2020). *The gamification of learning: A meta-analysis.* Educational Psychology Review 32(1), 77–112. https://doi.org/10.1007/s10648-019-09498-w (Volltext: https://opus.bibliothek.uni-augsburg.de/opus4/frontdoor/index/index/docId/109056)
+- Hanus, M. D., & Fox, J. (2015). *Assessing the effects of gamification in the classroom: A longitudinal study on intrinsic motivation, social comparison, satisfaction, effort, and academic performance.* Computers & Education 80, 152–161. https://doi.org/10.1016/j.compedu.2014.08.019
+- Settles & Meeder (2016), s. Abschnitt 1.4 (A/B-Test: besseres Planungsmodell erhöhte Aktivität).
+
+### 4.6 Tagesbelastung und Abbruchrisiko
+**Kernaussage:** In Spaced-Repetition-Systemen bestimmt die Zahl **neuer** Karten von heute die Wiederholungslast der kommenden Wochen (grob: jede neue Karte erzeugt in den ersten Wochen mehrere Wiederholungen). Zu viele Neue und ein **Rückstau** nach Pausen („Review-Berg“) sind in der Praxis die häufigsten Gründe für Abbruch (Anki-Doku und -Forum; Erfahrungswissen, wenig kontrollierte Forschung). Erfolgreiches Wiederanfangen nach Unterbrechungen ist entscheidend (Lally 2010: einzelne Lücken unschädlich; Silverman & Barasch: Bruch-Erleben senkt Weitermachen).
+
+**Evidenz:** **schwach bis mittel** (Praxisdaten, indirekte Befunde).
+
+**Quellen:**
+- Anki-Handbuch, Abschnitt Deck-Optionen (Tageslimits neue Karten/Wiederholungen), https://docs.ankiweb.net/deck-options.html (Sekundärangabe, aus Umgebung nicht abrufbar)
+- Lally u. a. (2010); Silverman & Barasch (2023), s. o.
+
+### 4.7 Folgerungen für die App (Block 4)
+- **R1-21 (hoch):** **Planbare Tageslast:** Tageslimit für neue Karten/Themen; die App zeigt die erwartete Wiederholungslast der nächsten Tage und **drosselt Neues automatisch**, wenn die fälligen Wiederholungen eine Schwelle übersteigen (Wiederholen vor Neuem).
+- **R1-22 (hoch):** **Sanfter Wiedereinstieg nach Pausen:** Rückstau wird über mehrere Tage verteilt (z. B. höchstens X überfällige pro Tag, priorisiert nach Vergessensrisiko), ohne Schuldmeldung; kein „alles ist verloren“-Gefühl.
+- **R1-23 (mittel):** **Streak, wenn überhaupt, fehlertolerant:** zählt erledigte Wiederholungen (Verhalten), nicht Minimalaktionen; Ausgleich/„Ruhetag“ möglich; Bruch ohne Strafe, neutral formuliert; keine Verlustangst-Benachrichtigungen.
+- **R1-24 (mittel):** **Kompetenz sichtbar machen** statt Punkte: Fortschritt je Thema, Anzahl gefestigter Vokabeln, Behaltensrate, freigeschaltete Themen – informativ, nicht kontrollierend. Keine Ranglisten/Vergleiche mit anderen.
+- **R1-25 (mittel):** **Autonomie:** Lernende können Tagesziel, Menge neuer Inhalte und Reihenfolge (innerhalb der Freischaltregeln) selbst einstellen; die App erklärt kurz, *warum* eine Regel gilt (z. B. warum 80 %).
+- **R1-26 (niedrig):** Optionale **Erinnerung zu selbst gewählter Zeit** (Umsetzungsabsicht „Wenn … dann lerne ich“); eine Erinnerung pro Tag, abschaltbar.
+- **R1-27 (niedrig):** Ein **kleines, festes Tagesziel** (z. B. „fällige Wiederholungen erledigt“) als Hauptziel; Zusatzziele optional.
+
