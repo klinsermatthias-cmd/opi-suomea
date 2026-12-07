@@ -161,6 +161,7 @@ small{color:var(--muted)}
 .flash .backside{text-align:center;font-size:22px;font-weight:700;color:var(--sini);padding:4px 0 14px;border-top:1px dashed var(--line)}
 .flash .backside small{display:block;font-size:14px;font-weight:500;margin-top:4px}
 .cmp{font-size:14px;text-align:center;margin-bottom:10px}
+.exsent{display:flex;gap:8px;align-items:flex-start;font-size:15px;line-height:1.4;margin:4px 0 12px;padding:8px 10px;border-radius:10px;background:var(--lumi);border:1px solid var(--line)}.exsent .muted{font-size:13px;margin-top:2px}.exsent b{color:var(--sini)}
 .vrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 .vrow .w{font-weight:650;min-width:0;overflow-wrap:anywhere}
 .vrow .d{color:var(--muted);flex:1;text-align:left;margin-left:10px;min-width:0;overflow-wrap:anywhere}

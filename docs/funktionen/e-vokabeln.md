@@ -68,13 +68,13 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** D-1014-43, D-1025-21
 
 ### Vokabeltrainer-Ansicht (Karte, Eingabe, Aufdecken)
-- **Was:** Vorderseite mit Frage, Wort (Rückwärtskarte ohne Lösungsverrat: Klammern/„: …“ mit Lösungsanfang → „(…)“), optionaler Eingabe; Aufdecken zeigt Lösung, Formen, Vergleich der Eingabe (falsche Buchstaben markiert) und „❓ Frag …“. Die Eingabe ist nur Rückmeldung – bewertet wird immer selbst (4 Knöpfe mit nächstem Termin bzw. „gleich nochmal“). Akzeptiert: ganze Angabe, Teile nach `, / ;`, „(auch: …)“, bei DT-Nomen auch Einzahl allein.
-- **Wo:** `vokabeln.js`: `renderCard`, `flipCard`, `charDiff`, `closest`, `targetAcc`; `lernen.js`: `promptNoSpoiler`; `einstufung.js`: `charKeys`; `bewertung.js`: `localCheck`
+- **Was:** Vorderseite mit Frage, Wort (Rückwärtskarte ohne Lösungsverrat: Klammern/„: …“ mit Lösungsanfang → „(…)“), optionaler Eingabe; Aufdecken zeigt Lösung, Formen, Vergleich der Eingabe (falsche Buchstaben markiert) und „❓ Frag …“. Die Eingabe ist nur Rückmeldung – bewertet wird immer selbst (4 Knöpfe mit nächstem Termin bzw. „gleich nochmal“). Akzeptiert: ganze Angabe, Teile nach `, / ;`, „(auch: …)“, bei DT-Nomen auch Einzahl allein. Die Rückseite zeigt einen Beispielsatz aus den Übungen (`tr`/`ord`, sonst Lückensatz) des eigenen bzw. eines laufenden Themas, Wort fett und antippbar; Zuordnung nur sicher (Grundform, Wörterbuch-Eintrag mit `card`/`base`, nie geratene Endung oder KI-Glosse), Wendungen nur als ganze Folge, ein Satz nur aus der Wendung zählt nicht (E-1207-5).
+- **Wo:** `vokabeln.js`: `renderCard`, `flipCard`, `exampleSentence`, `exampleHTML`, `EXSENT`, `charDiff`, `closest`, `targetAcc`; `lernen.js`: `promptNoSpoiler`; `einstufung.js`: `charKeys`; `bewertung.js`: `localCheck`
 - **Daten:** `SESSION.dir`, `SESSION.typed`
 - **Schalter:** `S.settings.autoplay` (Wort vorlesen); `APP.target.keys` (DT Sonderzeichen-Tasten bei Richtung → Lernsprache); `SP.charNote`, `SP.vocabForms`
 - **Hängt zusammen mit:** KI-Vokabelbewertung, Wortkarten-Felder, Sprachausgabe
-- **Test:** `durchlauf.mjs` („Rückwärts-Karte verrät die Lösung nicht“, „eigene Eingabe bleibt nach dem Aufdecken sichtbar“, `charDiff`)
-- **Codes:** E-1008-57, S-1013-9
+- **Test:** `durchlauf.mjs` („Rückwärts-Karte verrät die Lösung nicht“, „eigene Eingabe bleibt nach dem Aufdecken sichtbar“, `charDiff`); `befunde.mjs` (E-1207-5 Beispielsatz)
+- **Codes:** E-1008-57, S-1013-9, E-1207-5
 
 ### KI-Vokabelbewertung und anerkannte Antworten (va:…)
 - **Was:** Passt die Eingabe lokal nicht, prüft die KI die Bedeutung (DT: Nomen nur mit Artikel); Ergebnis im Speicher gecacht. Als richtig gewertete Alternativen merkt die App je Karte (max. 300) und erkennt sie künftig ohne KI („vorläufig“); Tippfehler-Treffer werden nicht gemerkt, sondern als Ausrutscher gezählt. Bericht listet ungeprüfte als `va:<Karte>:<Antwort>`; Claudes Urteil aus `lektionen/ki-pruefung.json` bestätigt oder verwirft (verworfene: genau diese Antwort ohne KI falsch, bis 5 weitere im KI-Auftrag). ⚑ verwirft eine gemerkte Antwort.

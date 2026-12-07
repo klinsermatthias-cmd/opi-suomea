@@ -134,3 +134,6 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - t04#35 (Doppel von #22) mit `aus: true` ausgeblendet und aus Lernschritt 2 genommen.
 - t01: 5 Lücken (ganzes Wort) und 2 Zuordnungen; kein `ord`, da t01 keine Verben hat. t05–t19c: je 1–2 `zuo`/`ord`, nur hinten an `ex` angehängt.
 - Quellen: alle 254 finnischen Wörter mit `quellen.mjs` (Wiktionary en), 11 Formen über die Beugungsvorlage der Grundform belegt.
+
+## 7.12.2026 – Beispielsatz auf der Vokabelkarte (E-1207-5)
+Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst eines laufenden Themas): erst Übersetzungs- und Satzbau-Übungen mit Übersetzung, sonst ein Lückensatz ohne Übersetzung. Das Wort ist fett, alle Wörter sind antippbar. Zuordnung nur sicher (Grundform oder Wörterbuch-Eintrag der Karte), keine geratenen Endungen; Wendungen nur als ganze Folge. Abdeckung etwa 51 % (Opi) – der Rest hat keinen passenden Satz.

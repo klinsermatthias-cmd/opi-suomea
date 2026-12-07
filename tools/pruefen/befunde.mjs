@@ -24,6 +24,32 @@ export default async function befunde(P) {
     if (!(await m.evaluate(lid => !!T(lid) && !S.packs.length, lid))) fail("E-1008-7: nach Neustart ohne lektionen.json fehlen die Lektionen");
     await m.context().close(); }
 
+  // E-1207-5: Beispielsatz auf der Kartenrückseite – Grundform, Wendung, Lückensatz; keine geratene Endung, nicht die Wendung allein
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(() => {
+      const E = [], t = TOPICS[0], n = t.v.length, id = t.id + "-" + n;
+      t.v.push(["kissa", "Katze"], ["hyvää yötä", "gute Nacht"], ["koira", "Hund"], ["lintu", "Vogel"]);
+      t.ex.push({ t: "tr", dir: "fi", q: "Hyvää yötä!", a: ["Gute Nacht!"] }, { t: "tr", dir: "de", q: "Gute Nacht, Katze!", a: ["Hyvää yötä, kissa!"] },
+        { t: "tr", dir: "fi", q: "Koirassa on vikaa.", a: ["Der Hund hat einen Fehler."] }, { t: "gap", q: "Lintu ___ puussa. (olla)", a: ["on"] });
+      DICT = null;
+      const k = exampleSentence(id), kr = exampleSentence(id + "-r"), h = exampleSentence(t.id + "-" + (n + 1)),
+        d = exampleSentence(t.id + "-" + (n + 2)), l = exampleSentence(t.id + "-" + (n + 3));
+      if (!k || k.fi !== "Hyvää yötä, kissa!" || k.de !== "Gute Nacht, Katze!" || [...k.mark].join() !== "2") E.push("Grundform: " + JSON.stringify(k));
+      if (kr !== k) E.push("Rückwärtskarte zeigt einen anderen Satz");
+      if (!h || h.fi !== "Hyvää yötä, kissa!" || [...h.mark].join() !== "0,1") E.push("Wendung (nicht der Satz, der nur aus ihr besteht): " + JSON.stringify(h));
+      if (d) E.push("geratene Endung „Koirassa“ als Beispiel für „koira“");
+      if (!l || l.fi !== "Lintu on puussa." || l.de !== "") E.push("Lückensatz ohne Hinweis-Klammer: " + JSON.stringify(l));
+      if (!/<b><span class="gw"[^>]*>kissa<\/span><\/b>/.test(exampleHTML(id))) E.push("Wort im Satz nicht hervorgehoben/antippbar");
+      S.cards[id] = JSON.parse(JSON.stringify(Object.values(S.cards)[0] || { isNew: true, due: 0, ease: 2.5, interval: 0, reps: 0 }));
+      SESSION = { kind: "vocab", queue: [id], done: 0, again: 0, shown: false, dir: "fi" }; renderCard(); flipCard();
+      if (!document.querySelector("#back .exsent")) E.push("Rückseite ohne Beispielsatz");
+      SESSION = null; delete S.cards[id]; t.v.splice(n); t.ex.splice(t.ex.length - 4); DICT = null;
+      return E;
+    });
+    if (!r.length) ok("Beispielsatz auf der Vokabelkarte: Grundform, Wendung, Lückensatz, keine geratene Endung (E-1207-5)");
+    else fail("E-1207-5 Beispielsatz: " + r.join(" · "));
+    await q.context().close(); }
+
   // Gesamtprüfung 8.10.2026 (E-1008-1, -2, -3, -4, -6, -10, -12): Sperre, KI-Ausfall, strenge Endungen, Wortstellungen,
   // blockierte Voraussetzung, Themenwörter, Pakete aus fremden Quellen
   { const q = await device({ setupDone: true });

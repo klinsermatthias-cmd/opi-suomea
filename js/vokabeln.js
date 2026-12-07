@@ -316,6 +316,91 @@ function vocabListHTML(v) {
     .map(k => `${k ? `<h4>${esc(k)}</h4>` : ""}<table>${by.get(k).map(row).join("")}</table>`)
     .join("");
 }
+/* Beispielsatz zur Vokabelkarte (E-1207-5): erster Satz aus den Übungen (Übersetzen, Satzbau) zuerst des eigenen
+   Themas, dann der übrigen Themen in Arbeit, in dem das Wort vorkommt – als Grundform oder als Form, die das Wörterbuch
+   sicher zuordnet (Wortschatz-, Tabellen-, Stammformen; keine geratenen Endungen). Keine neuen Daten, beide Apps. */
+let EXSENT = { sig: null, m: new Map() };
+function exampleSentence(id) {
+  const w = cardWord(id),
+    p = cardParse(id);
+  if (!w || !p || p.tid === "own") return null;
+  buildDict();
+  if (EXSENT.sig !== DICT_N) EXSENT = { sig: DICT_N, m: new Map() };
+  if (EXSENT.m.has(id.replace(/-r$/, ""))) return EXSENT.m.get(id.replace(/-r$/, ""));
+  const key = gkey(w[0]),
+    /* Wendung („hyvää huomenta“) = alle Teile hintereinander; Wortkarte mit Artikel/Plural („das Ei, die Eier“) = ein Wort */
+    parts =
+      SP.vocabForms && SP.vocabForms(w[0]).length
+        ? []
+        : key
+            .split(/[\s,;]+/)
+            .map(x => x.replace(/[^a-zäöåüß'’-]/g, ""))
+            .filter(Boolean),
+    sure = g => g && !g.guess && !g.ai,
+    hits = tok => {
+      const k = gkey(tok);
+      if (k === key) return true;
+      const g = DICT[k];
+      return sure(g) && (g.card === w[0] || (g.base && gkey(g.base) === key));
+    };
+  const pool = [T(p.tid), ...TOPICS.filter(t => t.id !== p.tid && S.topics[t.id]?.status === "learning")];
+  const one = a => (Array.isArray(a) ? a[0] : a);
+  /* Satz einer Übung: Übersetzen und Satzbau mit Übersetzung; Lückensatz (mit Lösung gefüllt) ohne Übersetzung */
+  const sent = (e, gap) =>
+    gap
+      ? e.t === "gap" && /___/.test(e.q || "") && one(e.a)
+        ? { fi: e.q.replace("___", one(e.a)).replace(/\s*\([^)]*\)/g, ""), de: "" } /* „(haben)“ = Hinweis */
+        : null
+      : e.t === "tr" && e.dir === "fi"
+        ? { fi: e.q, de: one(e.a) }
+        : e.t === "tr" && e.dir === "de"
+          ? { fi: one(e.a), de: e.q }
+          : e.t === "ord"
+            ? { fi: ordSols(e)[0], de: e.de }
+            : null;
+  let found = null;
+  for (const gap of [false, true])
+    for (const t of pool) {
+      if (!t || found) continue;
+      for (const e of t.ex) {
+        if (e.aus) continue;
+        const s = sent(e, gap);
+        if (!s || !s.fi || (!gap && !s.de) || String(s.fi).split(" ").length < 2) continue;
+        const toks = String(s.fi).split(/([A-Za-zÄÖÅäöåÜüß][A-Za-zÄÖÅäöåÜüß'’-]*)/);
+        const words = toks.filter((x, i) => i % 2).map(gkey);
+        let mark;
+        if (parts.length > 1) {
+          const at = words.findIndex((x, i) => parts.every((q, j) => words[i + j] === q));
+          if (at < 0) continue;
+          mark = new Set(parts.map((q, j) => at + j));
+        } else {
+          const at = toks.filter((x, i) => i % 2).findIndex(hits);
+          if (at < 0) continue;
+          mark = new Set([at]);
+        }
+        /* nur die Wendung selbst („Hyvää yötä!“) ist kein Beispiel */
+        if (mark.size >= words.length) continue;
+        found = { fi: String(s.fi), de: String(s.de), toks, mark };
+        break;
+      }
+    }
+  EXSENT.m.set(id.replace(/-r$/, ""), found);
+  return found;
+}
+function exampleHTML(id) {
+  const x = exampleSentence(id);
+  if (!x) return "";
+  let n = -1;
+  const fi = x.toks
+    .map((q, i) => {
+      if (i % 2 === 0) return esc(q);
+      n++;
+      const g = q.length > 1 ? `<span class="gw" data-act="gloss" data-id="${esc(q)}">${esc(q)}</span>` : esc(q);
+      return x.mark.has(n) ? `<b>${g}</b>` : g;
+    })
+    .join("");
+  return `<div class="exsent">${spk(x.fi)}<div><div>${fi}</div>${x.de ? `<div class="muted">${esc(x.de)}</div>` : ""}</div></div>`;
+}
 function flipCard() {
   const se = SESSION;
   if (se.shown) return;
@@ -359,7 +444,7 @@ function flipCard() {
     } else cmp = `${mine}<div class="cmp" style="color:var(--puolukka)">✗ Stimmt nicht mit der Lösung überein</div>`;
   } else se.typed = "";
   $("#back").innerHTML =
-    `<div class="backside">${esc(dir === "fi" ? w[1] : w[0])}</div>${dir === "de" ? vocabFormsHTML(w) : ""}${dir === "de" ? `<div class="center" style="margin-bottom:12px">${spk(w[0], true)}</div>` : ""}${cmp}<div id="askex"><p class="aiflagp"><a href="#" class="aiflag" data-act="askex">❓ Frag ${esc(APP.teacher)}</a></p></div>`;
+    `<div class="backside">${esc(dir === "fi" ? w[1] : w[0])}</div>${dir === "de" ? vocabFormsHTML(w) : ""}${dir === "de" ? `<div class="center" style="margin-bottom:12px">${spk(w[0], true)}</div>` : ""}${cmp}${exampleHTML(id)}<div id="askex"><p class="aiflagp"><a href="#" class="aiflag" data-act="askex">❓ Frag ${esc(APP.teacher)}</a></p></div>`;
   if (askAI)
     vocabJudge(w, dir, typed, id)
       .then(j => {
