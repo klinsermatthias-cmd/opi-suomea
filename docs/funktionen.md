@@ -311,11 +311,10 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **Kopien und Sicherungserinnerung** (f): `safeCopy` → `freeRoom` → `pruneCopies`; `autoFile` schaltet die Erinnerung ab.
 
 ## Konflikte
-Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 49 niedrig; behoben 30.
+Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 48 niedrig; behoben 31.
 
 | ID | Schwere | Status | Kurz |
 |---|---|---|---|
-| K-LP-4 | niedrig | offen | Unbekannte `req`-ID: gesperrt, Anzeige „erfüllt“, `renderTopic` kann abstürzen. |
 | K-LP-5 | niedrig | offen | Grammatik-Übersicht zeigt gesperrte Abschnitte späterer Lernschritte. |
 | K-LP-6 | niedrig | offen | Tageslimits gelten nur für „Heute“, nicht über die Themenliste. |
 | K-LP-7 | niedrig | offen | DT: Wortpakete verhindern „alle Themen gelernt“ und zählen in „Themen sicher“ mit. |
@@ -394,6 +393,7 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 49 nied
 | K-TE-7 | mittel | behoben (E-1203-3) | Kurzrunde wie volle Wiederholung gewertet → nur Termin (`short`). |
 | K-RU-2 | mittel | behoben (E-1203-3) | Offene Fehler umgingen die Formatgrenzen → `pickRound(…, pre)`. |
 | K-TE-17 | mittel | behoben (E-1202-11) | Themen-Rückstand bremste neue Themen nicht → `topicBacklog`; Zeitmodell in der Simulation. |
+| K-LP-4 | niedrig | behoben (E-1207-1) | Unbekannte `req`-ID: jetzt „fehlt“, gesperrt, kein Absturz. |
 
 ## App-Unterschiede
 Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte.js`, `lektionen/` und das Sprachmodul je `APP.target.code`.

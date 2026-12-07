@@ -114,3 +114,7 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 ## 7.12.2026 – Lint in der Prüfung (E-1207-14)
 - `tools/lint.mjs`: alle 21 Skripte als ein Bereich durch ESLint 9 (nur Fehlerregeln); findet Tippfehler in Namen auch in Pfaden, die kein Test durchläuft.
 - Läuft im Workflow vor `pruefen.mjs` und gehört zur Engine (auch im Deutsch-Trainer). Unbenutzte Variable in `ki.js` entfernt.
+
+## 7.12.2026 – Unbekannte Voraussetzung (E-1207-1)
+- K-LP-4 behoben: Eine `req`-ID ohne Thema (z. B. zur Laufzeit verworfene Lektion) erscheint als „<id> (fehlt)“ mit Bitte um Meldung, das Thema bleibt gesperrt (wie `prereqMet`), die Themenseite stürzt nicht mehr ab.
+- Test in `befunde.mjs` mit Gegenprobe (alter Code: TypeError).

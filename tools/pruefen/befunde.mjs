@@ -1134,4 +1134,25 @@ export default async function befunde(P) {
     else [...r, ...q.errs].forEach(m => fail("E-1031-1: " + m));
     await q.context().close(); }
 
+  // K-LP-4 (E-1207-1): unbekannte req-ID zur Laufzeit → Themenseite und Liste stürzen nicht ab, zeigen „fehlt“, Thema bleibt gesperrt
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(() => {
+      const E = [], t = TOPICS.find(x => S.topics[x.id].status === "locked" && x.req.length) || TOPICS[TOPICS.length - 1];
+      const keep = t.req.slice(), keepS = S.topics[t.id].status;
+      try {
+        t.req.push("gibt-es-nicht"); S.topics[t.id].status = "locked";
+        keep.forEach(id => S.topics[id] && (S.topics[id].unlockFails = 0)); // some() muss bis zur unbekannten ID laufen
+        renderTopic(t.id);
+        const h = document.getElementById("app").innerHTML;
+        if (/class="error|Fehler beim Anzeigen/.test(h) || !/gibt-es-nicht \(fehlt\)/.test(h)) E.push("Themenseite: " + h.slice(0, 200));
+        if (/data-id="gibt-es-nicht"/.test(h)) E.push("Knopf zu fehlendem Thema");
+        if (prereqMet(t) || !/gibt-es-nicht \(fehlt\)|offen/.test(reqOpenText(t))) E.push("Liste: " + reqOpenText(t));
+        renderTopics(); if (!/gibt-es-nicht \(fehlt\)|Noch \d+ Themen offen/.test(document.getElementById("app").innerHTML)) E.push("Themenliste ohne offene Voraussetzung");
+      } catch (e) { E.push(String(e)); } finally { t.req.length = 0; t.req.push(...keep); S.topics[t.id].status = keepS; }
+      return E;
+    });
+    if (!r.length) ok("Unbekannte Voraussetzung: Themenseite zeigt „fehlt“, kein Absturz, Thema bleibt gesperrt (K-LP-4, E-1207-1)");
+    else r.forEach(m => fail("K-LP-4: " + m));
+    await q.context().close(); }
+
 }
