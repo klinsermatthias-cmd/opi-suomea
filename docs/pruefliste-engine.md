@@ -153,3 +153,5 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | Neues Feld im Stand (`defaultState`, `S.<name>`) ohne eigenen Abgleich in `mergeStates` → Änderung eines Geräts geht still verloren | E-1207-13 | `sync.mjs` (Abgleich-Wächter) |
 | Tippfehler in einem Namen, doppelte Deklaration, unbenutzte Variable, doppelter Schlüssel (auch in Pfaden, die kein Test durchläuft) | E-1207-14 | `tools/lint.mjs` (Workflow-Schritt „Lint“) |
 | Zugriff `S.topics[id].x` mit einer ID aus `req`/Daten, die zur Laufzeit fehlen kann (verworfene Lektion) → absichern, einheitlich wie `prereqMet` | E-1207-1 | `befunde.mjs` (K-LP-4) |
+| Auswahl „die n jüngsten“ aus einer Liste, in die Wiederholtes neu vorne einsortiert wird → ältere verhungern; Mischung alt/neu oder Punkte | E-1207-3 | `befunde.mjs` (K-RU-10) |
+| Dieselbe Übung unter zwei Schlüsseln (KI-Fassung `q:…` und Lektion `tid:ei`) → über `gid` zusammenfassen (`errGroup`) | E-1207-3 | `befunde.mjs` (K-RU-9) |

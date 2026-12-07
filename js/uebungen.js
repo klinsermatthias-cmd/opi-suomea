@@ -19,6 +19,10 @@ function solutionText(ex) {
 function errKey(e) {
   return e.ei != null && e.ei >= 0 ? e.topic + ":" + e.ei : "q:" + e.topic + ":" + e.q;
 }
+/* Gleiche Übung über KI-Satz und Lektion hinweg: eine fest übernommene KI-Übung behält ihre gid (K-RU-9) */
+function errGroup(e, ex) {
+  return ex && ex.gid ? "g:" + ex.gid : errKey(e);
+}
 function errEx(e) {
   if (e.gx && validEx(e.gx)) return e.gx;
   const t = T(e.topic);
@@ -48,15 +52,18 @@ function openErrors() {
     .sort((a, b) => (b.d || 0) - (a.d || 0))
     .forEach(e => {
       const ex = errEx(e),
-        k = errKey(e);
+        k = errGroup(e, ex);
       if (seen.has(k)) return;
       seen.add(k);
       if (!e.ok && ex && !ex.aus && !unlearnedOn(e.topic, e.ei)) out.push({ e, ex });
     });
   return out;
 }
+/* Je zur Hälfte die jüngsten und die ältesten offenen Fehler: ein wiederholter Fehler wird wieder „jüngster“,
+   alte offene kommen trotzdem dran (K-RU-10) */
 function startErrors() {
-  const list = openErrors().slice(0, 10);
+  const all = openErrors(),
+    list = all.length <= 10 ? all : [...all.slice(0, 5), ...all.slice(-5)];
   if (!list.length) {
     toast("Keine offenen Fehler – super!");
     return;
@@ -1000,9 +1007,9 @@ function record(ex, user, res) {
   }
   /* Beim ersten Versuch richtig gilt ein offener Fehler als gelöst – im Fehler-Training wie in jeder anderen Runde */
   if (res.correct && !retry && !peek) {
-    const k = errKey({ topic: src.tid, ei: src.ei, q });
+    const k = errGroup({ topic: src.tid, ei: src.ei, q }, ex);
     S.errors.forEach(e => {
-      if (!e.ok && (errEx(e), errKey(e) === k)) {
+      if (!e.ok && errGroup(e, errEx(e)) === k) {
         e.ok = 1;
         rv.errOk.push(e.d);
       }

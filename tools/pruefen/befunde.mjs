@@ -1155,4 +1155,33 @@ export default async function befunde(P) {
     else r.forEach(m => fail("K-LP-4: " + m));
     await q.context().close(); }
 
+  // K-RU-10 / K-RU-9 (E-1207-3): Fehler-Training mischt jüngste und älteste offene Fehler; eine fest übernommene KI-Übung (gleiche gid)
+  // löst den Fehler der KI-Fassung auch in einer normalen Runde, und beide zählen als ein offener Fehler
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(() => {
+      const E = [];
+      try {
+        const pairs = [];
+        TOPICS.forEach(t => t.ex.forEach((x, i) => !x.aus && validEx(x) && !unlearnedOn(t.id, i) && pairs.push({ tid: t.id, ei: i, x })));
+        S.errors = pairs.slice(0, 14).map((p, i) => ({ d: 1000 + i, topic: p.tid, ei: p.ei, q: promptText(p.x), user: "falsch", exp: expectedText(p.x) }));
+        S.active = null; SESSION = null; startErrors();
+        const got = (S.active && S.active.gsrc || []).map(g => g.tid + ":" + g.ei), oldest = pairs[0].tid + ":" + pairs[0].ei, newest = pairs[13].tid + ":" + pairs[13].ei;
+        if (got.length !== 10 || !got.includes(oldest) || !got.includes(newest)) E.push("K-RU-10: Auswahl " + JSON.stringify(got) + " ohne ältesten/jüngsten Fehler");
+        S.active = null; SESSION = null;
+        const t = TOPICS.find(x => x.ex.some(e => !e.aus && validEx(e) && e.t === "mc")), base = t.ex.find(e => !e.aus && validEx(e) && e.t === "mc");
+        const lex = JSON.parse(JSON.stringify({ ...base, gid: "kru9-0" })), L = t.ex.push(lex) - 1;
+        S.errors = [{ d: 5000, topic: t.id, ei: -1, q: promptText(lex), user: "falsch", exp: expectedText(lex), gx: JSON.parse(JSON.stringify(lex)) }, { d: 4000, topic: t.id, ei: L, q: promptText(lex), user: "falsch", exp: expectedText(lex) }];
+        if (openErrors().length !== 1) E.push("K-RU-9: KI-Fassung und Lektionsfassung zählen als " + openErrors().length + " offene Fehler");
+        S.active = { id: "__kru9", mode: "errors", gen: [lex], gsrc: [{ tid: t.id, ei: L }], idxs: [0], rt: [0], idx: 0, results: [], d: Date.now() };
+        SESSION = { id: "__kru9", kind: "ex", mode: "errors", items: [lex], idx: 0, results: [] };
+        record(lex, "x", { correct: true });
+        if (S.errors.some(e => !e.ok)) E.push("K-RU-9: richtige Antwort in der Lektion löst den Fehler der KI-Fassung nicht " + JSON.stringify(S.errors.map(e => [e.ei, e.ok])));
+        t.ex.pop();
+      } catch (e) { E.push(String(e.stack || e)); }
+      return E;
+    });
+    if (!r.length) ok("Fehler-Training mischt alte und neue Fehler, übernommene KI-Übung löst den Fehler der KI-Fassung (K-RU-10, K-RU-9, E-1207-3)");
+    else r.forEach(m => fail("E-1207-3: " + m));
+    await q.context().close(); }
+
 }

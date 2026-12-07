@@ -118,3 +118,8 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 ## 7.12.2026 – Unbekannte Voraussetzung (E-1207-1)
 - K-LP-4 behoben: Eine `req`-ID ohne Thema (z. B. zur Laufzeit verworfene Lektion) erscheint als „<id> (fehlt)“ mit Bitte um Meldung, das Thema bleibt gesperrt (wie `prereqMet`), die Themenseite stürzt nicht mehr ab.
 - Test in `befunde.mjs` mit Gegenprobe (alter Code: TypeError).
+
+## 7.12.2026 – Fehler-Training mischt alt und neu (E-1207-3)
+- K-RU-10: `startErrors` nimmt die 5 jüngsten und die 5 ältesten offenen Fehler; ältere verhungern nicht mehr.
+- K-RU-9: `errGroup` (gleiche `gid`) fasst KI-Fassung und fest übernommene Lektionsübung zusammen – in `record`, `openErrors` und im Bericht.
+- Test in `befunde.mjs`, Gegenprobe mit altem Code: 3 Fehler.
