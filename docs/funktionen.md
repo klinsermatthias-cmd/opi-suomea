@@ -281,7 +281,7 @@
 | Engine-Übernahme in den Deutsch-Trainer | f | `.github/workflows/engine-uebernehmen.yml` |
 | Prüfskript tools/pruefen.mjs | f | `tools/pruefen.mjs` |
 | Simulation | f | `tools/simulation.mjs` |
-| Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status) | f | `tools/thema.mjs`, `tools/quellen.mjs` |
+| Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status, lint) | f | `tools/thema.mjs`, `tools/quellen.mjs` |
 
 ## Knotenpunkte
 Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.

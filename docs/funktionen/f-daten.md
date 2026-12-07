@@ -383,9 +383,9 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Test:** –
 - **Codes:** E-1007-83, S-1014-14
 
-### Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status)
-- **Was:** `thema.mjs`: Themen kompakt ausgeben (`--th`, `--ex`, `--schritt k` …), `--vermerk` schreibt Prüfvermerke. `vorgriff.mjs`: Formen späterer Themen/Schritte in selbst zu bildenden Antworten (Marker `lektionen/vorgriff.json`). `verbformen.mjs`: Verbkarten mit Formzeilen gegen DWDS-Flexionstabellen (nur Deutsch, Netz, auf Abruf). `quellen.mjs`: Wiktionary-Kurzauszug je Wort (`--sprache fi|de`, `--quelle`, `--datei`). `ci-status.mjs`: eine Zeile je GitHub-Prüflauf (`--warten`, `--repo`; Exit 1 bei Fehlschlag).
-- **Wo:** `tools/thema.mjs`, `tools/vorgriff.mjs`, `tools/verbformen.mjs`, `tools/quellen.mjs`, `tools/ci-status.mjs`
+### Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status, lint)
+- **Was:** `thema.mjs`: Themen kompakt ausgeben (`--th`, `--ex`, `--schritt k` …), `--vermerk` schreibt Prüfvermerke. `vorgriff.mjs`: Formen späterer Themen/Schritte in selbst zu bildenden Antworten (Marker `lektionen/vorgriff.json`). `verbformen.mjs`: Verbkarten mit Formzeilen gegen DWDS-Flexionstabellen (nur Deutsch, Netz, auf Abruf). `quellen.mjs`: Wiktionary-Kurzauszug je Wort (`--sprache fi|de`, `--quelle`, `--datei`). `ci-status.mjs`: eine Zeile je GitHub-Prüflauf (`--warten`, `--repo`; Exit 1 bei Fehlschlag). `lint.mjs` (E-1207-14): alle Skripte in der Reihenfolge von `index.html` als ein gemeinsamer Bereich durch ESLint (nur Fehlerregeln: unbekannte Namen, doppelte Deklarationen und Schlüssel, Unbenutztes, Unerreichbares); Meldung als `datei:zeile`; läuft im Workflow vor der Prüfung.
+- **Wo:** `tools/thema.mjs`, `tools/vorgriff.mjs`, `tools/verbformen.mjs`, `tools/quellen.mjs`, `tools/ci-status.mjs`, `tools/lint.mjs`
 - **Daten:** `lektionen/pruefvermerke.json`, `lektionen/vorgriff.json`, Cache `<tmp>/dwds`
 - **Schalter:** Kommandozeilen-Optionen; `GH_TOKEN`/`GITHUB_TOKEN` (ci-status, nur bei Ablehnung)
 - **Hängt zusammen mit:** `statisch.mjs` (Prüfvermerke, Vorgriff als Hinweis, Aufruf-Tests), Quellenpflicht (CLAUDE.md)

@@ -26,6 +26,7 @@ js/start.js
 js/sprache.js
 tools/pruefen.mjs
 tools/ci-status.mjs
+tools/lint.mjs
 tools/quellen.mjs
 tools/pruefen/hilfen.mjs
 tools/pruefen/statisch.mjs

@@ -110,3 +110,7 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 ## 7.12.2026 – Abgleich-Wächter (E-1207-13)
 - `sync.mjs` prüft für jedes Feld aus `defaultState()`, jedes im Code benutzte `S.<name>` und die Merkzeichen (`resets`, `wiped`, `restoreWins` …): Eine Änderung nur auf einem Gerät bleibt nach `mergeStates` in beiden Richtungen erhalten.
 - Ein Feld ohne Beispiel lässt die Prüfung scheitern; Ausnahmen stehen ausdrücklich im Test (`v`, `app`, `updated`). Gegenprobe: ohne Abgleich von `longCheck` schlägt sie an.
+
+## 7.12.2026 – Lint in der Prüfung (E-1207-14)
+- `tools/lint.mjs`: alle 21 Skripte als ein Bereich durch ESLint 9 (nur Fehlerregeln); findet Tippfehler in Namen auch in Pfaden, die kein Test durchläuft.
+- Läuft im Workflow vor `pruefen.mjs` und gehört zur Engine (auch im Deutsch-Trainer). Unbenutzte Variable in `ki.js` entfernt.

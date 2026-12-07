@@ -980,12 +980,7 @@ async function aiDiagnose() {
     const t0 = Date.now();
     let r;
     try {
-      const txt = await geminiCall(
-        "Antworte nur mit dem Wort OK.",
-        "Test",
-        { ...a, model: m },
-        { timeout: 20000, only: true }
-      );
+      await geminiCall("Antworte nur mit dem Wort OK.", "Test", { ...a, model: m }, { timeout: 20000, only: true });
       r = { m, ok: true, ms: Date.now() - t0 };
     } catch (e) {
       r = { m, ok: false, err: e };

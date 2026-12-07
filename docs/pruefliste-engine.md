@@ -151,3 +151,4 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | Simulation: Lektionstext-Proben nie aus den bis REVEAL_DAY zurückgehaltenen letzten zwei Lektionen (sonst falscher Alarm „Notfall-Version ohne Lektionen“) | E-1203-5 | Simulation |
 | Einstellung „Neue Übungen von …“ (`S.settings.aiGen`) überschreibt den Standard der App in beide Richtungen; Fortschritt passt sich an | E-1203-9 | `befunde.mjs` (E-1203-9) |
 | Neues Feld im Stand (`defaultState`, `S.<name>`) ohne eigenen Abgleich in `mergeStates` → Änderung eines Geräts geht still verloren | E-1207-13 | `sync.mjs` (Abgleich-Wächter) |
+| Tippfehler in einem Namen, doppelte Deklaration, unbenutzte Variable, doppelter Schlüssel (auch in Pfaden, die kein Test durchläuft) | E-1207-14 | `tools/lint.mjs` (Workflow-Schritt „Lint“) |
