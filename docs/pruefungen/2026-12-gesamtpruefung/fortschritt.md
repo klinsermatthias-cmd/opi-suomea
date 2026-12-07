@@ -40,7 +40,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [ ] J-Teil: Dokumente des Inhalts-Chats – Abschnitt in `L-inhalte-opi.md`
 
 ## „Deutsch-Trainer (Lehrinhalte)“ (D)
-- [~] R3 Deutsch lernen – `R-recherche/R3-deutsch.md` (hier im opi-suomea-Branch)
+- [x] R3 Deutsch lernen – `R-recherche/R3-deutsch.md` (hier im opi-suomea-Branch)
 - [~] M Inhalte Deutsch-Trainer – im Repo deutsch-trainer, Branch `pruefung/2026-12`, `docs/pruefungen/2026-12-gesamtpruefung/M-inhalte-dt.md` (D-Codes)
 - [ ] J-Teil: Dokumente des DT-Repos – Abschnitt in `M-inhalte-dt.md`
 
