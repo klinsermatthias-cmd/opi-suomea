@@ -167,3 +167,77 @@ Deutsch-Trainer zusätzlich: `docs/entscheidungen.md` (147, eigenes Protokoll), 
 | f – Daten, Sync, Verwaltung, Werkzeuge | 47 | `defaultState`/`migrate`, `save`, `safeCopy`/`pruneCopies`, `pushCloud` (CAS, `NO_CAS`), `pullCloud`, `mergeStates`, `applyResets`/`applyWipe`/`applyRestore`, `replaceState`, Rettungsansicht, Notfall-Version, Bericht, Verlauf, SW/Versionsprüfung, Workflows, `pruefen.mjs`, Simulation |
 | **Summe** | **233** | 23 Knotenpunkte; Konflikte: 79 (43 offen niedrig, 36 behoben) |
 
+
+## 2. Alte Befunde – Nachprüfung
+
+(folgt unten, Abschnitt 2 wird nachgetragen)
+
+## 3. Offene Punkte
+
+### 3.1 `docs/ideen.md` – offen (`[ ]`) und nicht abgehakte Notizen
+
+| Idee (Code) | Stand laut Code/Git (7.12.) | Bewertung |
+|---|---|---|
+| Mischbetrieb Gemini + Claude-API | kein Code | offen, Entscheidung Matthias |
+| Kleinstes Gemini-Modell nur bei Limits | `NO_LITE_KINDS` (E-1203-1) regelt lite schon je Aufgabe | teilweise überholt |
+| E-1007-8 gezielte KI-Übungen zu schwachen Themen | Kern E-1008-22 in `js/termine.js` (Schwächen-Vorzug), Kurzrunde zur schwachen Teilregel (E-1203-3) | offen nur der KI-Übungs-Teil |
+| Dialoge gegenlesen lassen (E-1008-65/-66) | kein Code (`git log --grep` leer) | offen |
+| Einstufungstest verbessern (S-1011-19 Nr. 1–6, E-1012-30) | kein Commit mit den Codes in Opi oder DT | **offen**, vor zweitem Einstufungstest nötig |
+| Alle Formen eines Themas gegen Wiktionary (`quellen.mjs --thema`, E-1009-22 Rest) | `tools/quellen.mjs` ohne `--thema` | offen |
+| Tageslimit für Themen-Runden (E-1008-61) | nur Regel h (`js/termine.js:10, 98`): 2. Runde am Tag ändert Ease/Wdh. nicht; Freischaltung zählt weiter jede Runde | teilweise |
+| Dauerhaft schwächere Phasen (S-1012-130) | Kurzrunde zur schwachen Teilregel vorhanden (Bereich b/c); Bericht-Hinweis nicht gefunden | teilweise, Entscheidung offen |
+| Deutsch-Trainer komplett auf Englisch (S-1014-22/-23) | keine Übersetzungsschicht | offen (bewusst „später“) |
+| Dialogprüfung: unpassende Floskel (S-1013-46, Abschnitt „Übergabe“, ohne Haken) | Regel „passt die Antwort nicht zur Situation, ist sie falsch (D-1025-17)“ in `js/ki-pruefung.js:60` | **umgesetzt durch D-1025-17** – in `ideen.md` abhaken |
+| Lange Lesetexte einklappbar/fixiert (D-1014-45, ohne Haken) | kein `sticky`/Einklappen für `les` gefunden; Code D-1014-45 im Code meint „Merken“ (`js/woerterbuch.js:225`) | offen; **Code doppelt belegt** (Ideenliste vs. Merken) |
+| Vorgemerkt: Architektur überdenken (App-Vorlage, getrennte Clouds …) | Aufgabe dieser Prüfung (Bereich H/N) | offen → H/N |
+
+Erledigt laut Liste und bestätigt: Dateien teilen (E-1207-15/-17/-19, Dateien jetzt alle < 1 600 Z.), Teilpunkte (D-1025-18), „Noch nicht gelernt?“ (E-1012-1), Tastenkürzel, Nomen mit Artikel (S-1012-102), Fehler-melden-Knopf, Prüfvermerk (`lektionen/pruefvermerke.json`), KI-Fehlermeldungen, Handy-Oberfläche, Verbformen. Anmerkung: `ideen.md` führt einige erledigte Punkte noch unter „Offen“ (mit `[x]`) – Aufräumen an J (Dokumente).
+
+### 3.2 Konflikte aus `docs/funktionen.md` (offen: 43, alle „niedrig“; behoben: 36)
+
+| ID | Kurz | Hinweis aus Stichprobe |
+|---|---|---|
+| K-LP-5 | Grammatik-Übersicht zeigt gesperrte Abschnitte späterer Lernschritte | |
+| K-LP-6 | Tageslimits nur für „Heute“, nicht über die Themenliste | |
+| K-LP-7 | DT: Wortpakete verhindern „alle Themen gelernt“, zählen in „Themen sicher“ | |
+| K-LP-8 = K-RU-8 | Ansage der Freischalt-Runde zählt ausgeblendete Übungen mit | im DT mit 1 150 `aus`-Übungen spürbar |
+| K-LP-9 | `loadRepoLessons` vergleicht mit `TOPICS` statt `REPO_PACKS` → falsche „fehlerhaft“-Meldung | |
+| K-LP-10 | Lange `req`-Listen (DT) blockieren oft | Design-Frage |
+| K-TE-8 | KI-Verkürzung über `gone` dauerhaft, Verlängerung nie | |
+| K-TE-10 | Gespeichert/gemeldet wird angeklickter statt gedeckelter Knopf | |
+| K-TE-11 | Abgleich „früherer Termin“ kann KI-Verlängerung zurücksetzen | unsicher |
+| K-TE-12 | `capTopicIntervals` kappt alte KI-Termine mit kleinem `interval` nicht | |
+| K-TE-13 | Nach Zurücksetzen zählen alte Schwächen-Treffer für 30-Tage-Deckel | |
+| K-TE-14 | Gemischte Runde zieht fast nie vor (`minN` 3) | Text ✔ |
+| K-TE-15 | Überfällige Themen ohne angerechnete Verspätung | unsicher, ob gewollt |
+| K-RU-3 | Varianten-Rotation bleibt ab 30 Runden stehen (`hist` gekappt) | |
+| K-RU-5 | „Selbst als richtig“ erhöht `aiOk` trotz KI-„falsch“ | verfälscht KI-Statistik (vgl. K-KI-11) |
+| K-RU-6 | Gemischte Runde/Langzeit-Check ohne Teilpunkte | Rest zu D-1025-18 |
+| K-RU-7 | Langzeit-Check: 3 Übungen je Thema, Kommentar sagt 2 | Kommentar `js/uebungen.js:493` sagt jetzt „je 3“, Aufruf `pullTopics(a.chk, 2, …)` Z. 519 – Eintrag prüfen, evtl. erledigt |
+| K-RU-11 | `luk` bei Groß/klein strenger als `gap`; kein `solution` | |
+| K-RU-12 | Runde „gen“ tot (Altlast) | |
+| K-RU-13 | „Weiß ich nicht“ fehlt in `exStats` | unsicher |
+| K-KI-6 | Prüfungen dauern teils länger als „ca. 40 s“ (keine Gesamtfrist) | |
+| K-KI-7 | Zurückgenommenes „KI lag falsch?“ kommt über Abgleich zurück | Sync-Lücke (Bereich A) |
+| K-KI-8 | „Frag …“ vor dem Prüfen folgenlos, „Regel ansehen“ wertet falsch | |
+| K-KI-9 | `genAutoStock` verbraucht den Tag auch bei Fehlschlag | |
+| K-KI-10 | Einstufungstest: kein „KI lag falsch?“, keine Wiederholung der Gesamtauswertung | hängt an S-1011-19 |
+| K-KI-11 | Modell-Statistik mischt Selbstwertungen und andere `ok` | |
+| K-KI-12 | `aiJudge` ohne `STEP_RULE` | unsicher |
+| K-KI-13 | Eingaben nicht überall als Daten (`JSON.stringify`) im Prompt | teilweise behoben (E-1031-1); offen `ptAIWriting` (`js/einstufung.js:352`), `askExercise` (`js/ki-pruefung.js:591`) → an B (Prompt-Injektion) |
+| K-KI-15 | Wortpakete könnten KI-Grammatikübungen bekommen | unsicher |
+| K-KI-16 | Claudes Urteile wirken nur beim Start, nicht nach späterem Abgleich | |
+| K-VO-5 | Pausiertes Wörterlernen: in normaler Runde gewusste Karten zählen nicht | |
+| K-VO-6 | `S.daily.rev` zählt „Nochmal“-Karten mehrfach | |
+| K-VO-7 | Vokabelhilfe macht nie vergessene Karte nach 4 Tagen zum Problemwort | |
+| K-VO-8 | Eigene Wörter im Wörterbuch nur mit ganzem Text → Dubletten | |
+| K-DA-5 | „Fortschritt löschen“ setzt auch alle Einstellungen geräteübergreifend zurück | Bereich A |
+| K-DA-6 | Nach geopfertem Zwischenspeicher gelten alle Lektionen als „neu“ | |
+| K-DA-7 | `S.lastBackup` wird nie gelesen | bestätigt: nur geschrieben (`js/verwaltung.js:18`, `js/start.js:351`) und abgeglichen (`js/abgleich.js:247`) |
+| K-DA-10 | `replaceState` prüft Ergebnis von `safeCopy` nicht | Bereich A („geht nie verloren“) |
+| K-DA-12 | `stats.sessions/reviews` im Abgleich Maximum statt Summe | |
+| K-DA-13 | Einstellungen als ganzes Objekt abgeglichen | |
+| K-DA-14 | `backupBefore` meldet Erfolg trotz still gescheitertem Download | unsicher; Bereich A |
+| K-DA-15 | `version.json` aus SW-Cache → unnötiger Hinweis „Neue Version“ | unsicher; Bereich G |
+
+Restpunkt bei behobenem K-KI-4: Satz auf der Karte „Meine Schwächen“ (niedrig) noch offen.

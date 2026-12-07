@@ -165,3 +165,266 @@ Wer nur Verstehen übt, wird im Verstehen besser, nicht automatisch im Produzier
 - DeKeyser, R. & Criado, R. (2013): Automatization, skill acquisition, and practice in SLA. In Chapelle (Hg.), *Encyclopedia of Applied Linguistics*. https://digitum.um.es/digitum/bitstream/10201/142072/1/DeKeyser%20and%20Criado_Automatization_Skill%20Acquisition%20and%20Practice%20in%20Second%20Language%20Acquisition_2013.pdf
 
 ---
+
+## 3. Wortschatz
+
+### 3.1 Wie viele Wörter je Niveau?
+**Kernaussage.** Wortschatzgröße und GER-Niveau hängen eng zusammen. Grobe Richtwerte (Englisch, Französisch, Griechisch;
+gemessen mit X_Lex bzw. Levels Test, Einheit meist Lemma oder Wortfamilie der häufigsten 5.000):
+
+| GER | Richtwert (rezeptiv) | Quelle |
+|---|---|---|
+| A1 | unter ca. 1.500 | Milton & Alexiou 2009; Milton 2010 |
+| A2 | ca. 1.500–2.500 | ebd. |
+| B1 | ca. 2.750–3.250 | ebd. |
+| B2 | ca. 3.250–3.750 (bis > 4.000) | ebd. |
+| C1/C2 | über 4.000–5.000 | ebd. |
+
+Die Zahlen hängen stark von der Zähleinheit ab (Wortform, Lemma, Wortfamilie) und unterscheiden sich je Sprache
+(Französisch niedriger). Für Finnisch gibt es keine vergleichbare Studie (ohne Quelle). Wegen der vielen Flexionsformen
+(ein Lemma hat Dutzende Formen) ist „Wort kennen“ im Finnischen stärker an Morphologie gebunden.
+**Evidenz: mittel** (für die Größenordnung), **schwach** (für genaue Grenzwerte und für Finnisch).
+
+### 3.2 Textabdeckung 95 % / 98 % (Nation, Laufer)
+**Kernaussage.** Ein Text wird gut verstanden, wenn der Leser etwa **98 %** der laufenden Wörter kennt (1 unbekanntes Wort
+auf 50); bei **95 %** (1 auf 20) ist Verstehen „annehmbar“, aber nur mit Hilfe (Wörterbuch, Glossen).
+Für authentische englische Texte heißt das ca. 8.000–9.000 Wortfamilien (98 %) bzw. 4.000–5.000 (95 %); für Gesprochenes
+ca. 6.000–7.000 (Nation 2006). Laufer & Ravenhorst-Kalovski (2010): Jeder Zuwachs an Wortschatz verbessert das Verstehen,
+es gibt keine harte Schwelle.
+**Evidenz: stark** (mehrfach repliziert, auch für Hören, z. B. van Zeeland & Schmitt 2013).
+**Folge:** Lerntexte für Anfänger müssen *vereinfacht* sein (Graded Readers, Block 4), sonst ist die Abdeckung zu niedrig.
+
+### 3.3 Häufigkeit
+Die häufigsten 1.000–2.000 Wortfamilien decken im Englischen rund 80–90 % normaler Texte ab (Nation 2013, *Learning Vocabulary
+in Another Language*). Deshalb: zuerst hochfrequente Wörter bewusst lernen, seltene Wörter eher beim Lesen.
+Für Finnisch existieren Häufigkeitslisten (Kotus/Kielipankki; Details in R4), für Deutsch u. a. DWDS und die Goethe-Wortlisten (R3).
+**Evidenz: stark.**
+
+### 3.4 Inzidentelles vs. bewusstes Lernen
+- **Inzidentell** (beim Lesen/Hören nebenbei): wirkt, aber langsam. Meta-Analyse Uchihara, Webb & Yanagisawa (2019):
+  Zusammenhang zwischen Anzahl der Begegnungen und Lernen nur mittel (r ≈ 0,34); oft genannt: ca. **8–12 Begegnungen** für
+  eine stabile Bedeutungsverknüpfung beim Lesen (Webb 2007; Waring & Takaki 2003), mit großer Streuung.
+- **Bewusst** (Wortkarten, Listen): schneller und effizienter je Minute. Meta-Analyse Webb, Yanagisawa & Uchihara (2020):
+  Wortkarten gehören zu den wirksamsten wortbezogenen Aktivitäten; Lernrichtung und Testart beeinflussen das Ergebnis.
+- Konsens (Nation 2013, „Four Strands“): beides kombinieren. Bewusstes Lernen schafft die Basis, Lesen/Hören vertieft
+  (Kollokationen, Grammatik der Wörter, Gebrauch).
+**Evidenz: stark.**
+
+### 3.5 Wortkarten-Forschung (Nakata u. a.)
+Gut belegte Gestaltungsregeln für Karten (Nakata 2011; Nakata 2020; Kim & Webb 2022; Nakata & Webb 2016):
+- **Abruf statt Wiedererkennen:** Die Antwort aktiv erinnern (Karte umdrehen, eintippen) wirkt besser als nur anschauen.
+- **Verteilt statt massiert:** Kim & Webb (2022, Meta-Analyse, 48 Experimente): mittlerer bis großer Vorteil verteilter Übung;
+  längere Abstände sind langfristig besser. **Gleichbleibende vs. wachsende Abstände: kein sicherer Unterschied** – es kommt auf
+  den Abstand an sich an, nicht auf den exakten Algorithmus. (Nakata 2015: wachsende Abstände helfen eher kurzfristig.)
+- **Richtung:** Rezeptives Lernen (Ziel → Muttersprache) erzeugt vor allem rezeptives Wissen, produktives Lernen
+  (Muttersprache → Ziel) vor allem produktives (Webb 2005, 2009). Beide Richtungen sind nötig; produktiv ist schwerer.
+- **Eintippen der Form** (Form-Abruf) stärkt Schreibung und Produktion, ist aber langsamer.
+- **Satzkontext** auf der Karte hilft bei Gebrauch und Kollokation; isolierte Paare sind effizient für die reine Bedeutung.
+- **Mehrere Abrufe in der ersten Sitzung**, bis die Karte einmal richtig ist; danach ist ein weiteres Wiederholen in
+  derselben Sitzung kaum mehr nützlich (Nakata 2017, SSLA „within-session repeated retrieval“).
+- **Feedback sofort** nach jedem Abruf (richtige Form zeigen).
+**Evidenz: stark** (Abruf, Verteilung), **mittel** (Details wie Richtung, Setgröße).
+
+### 3.6 Chunks und Kollokationen
+**Kernaussage.** Ein großer Teil natürlicher Sprache besteht aus festen oder halbfesten Mehrwortverbindungen
+(„Hyvää huomenta“, „Mitä kuuluu?“, „pitää + Elativ“, „Lust haben auf“). Gelernte Chunks verbessern Flüssigkeit und
+Natürlichkeit; Lerner holen Muttersprachler hier nur langsam ein. Wirksam sind: Aufmerksamkeit lenken (hervorheben),
+gezieltes Einprägen, häufige Wiederbegegnung (Pellicer-Sánchez & Boers 2019; Boers & Lindstromberg 2012).
+**Besonders wichtig für Finnisch und Deutsch:** Rektion (welcher Kasus nach Verb/Präposition) ist eine Art Kollokation
+und wird am besten mit dem Verb zusammen gelernt (pitää *jostakin*, odottaa *jotakin*; warten *auf + Akk*).
+**Evidenz: mittel.**
+
+### Folgerungen Block 3
+- **R2-11** Wortschatz nach Häufigkeit auswählen: die ersten ca. 1.000–2.000 häufigsten Lemmata bis B1 bewusst als Karten;
+  je Thema prüfen, ob die Wörter häufig und für die Situation nützlich sind. Ziel-Richtwerte im Lehrplan nennen
+  (A1 ≈ 500–1.000, A2 ≈ 1.500–2.000, B1 ≈ 2.500–3.000, B2 ≈ 3.500–4.000 rezeptiv; grob, ohne Finnisch-Beleg).
+- **R2-12** Karten in **beiden Richtungen** (bereits umgesetzt) mit **aktivem Abruf**; für die Richtung Deutsch → Ziel
+  sollte Eintippen möglich sein (Formabruf), nicht nur Selbstbewertung.
+- **R2-13** Verteilte Wiederholung mit wachsenden Abständen ist richtig; der genaue Algorithmus (SM-2, FSRS) ist laut
+  SLA-Meta-Analysen zweitrangig – wichtig sind ausreichend lange Abstände und dass fällige Karten tatsächlich drankommen.
+- **R2-14** In der ersten Lernsitzung eine Karte so oft abrufen, bis sie einmal richtig ist (nicht beliebig oft), danach
+  über Tage verteilen.
+- **R2-15** Karten mit Beispielsatz bzw. Chunk; Verben mit Rektion lernen (Verb + Kasusfrage), feste Wendungen als
+  eigene Karten.
+- **R2-16** Für Finnisch: Grundform **plus** wichtige Stammformen (Genitiv, Partitiv bzw. Verbstamm) zeigen, weil der
+  Lerner sonst im Text die Formen nicht wiedererkennt (Folgerung aus 3.1, ohne direkte Studie).
+- **R2-17** Lesetexte so wählen, dass ≥ 95 % (besser 98 %) der Wörter bekannt sind; unbekannte Wörter antippbar mit Glosse
+  (bereits angelegt). Die App sollte die Abdeckung eines Textes gegen den gelernten Wortschatz berechnen können.
+
+### Quellen Block 3
+- Milton, J. & Alexiou, T. (2009): Vocabulary size and the Common European Framework of Reference for Languages. In Richards u. a. (Hg.), *Vocabulary Studies in First and Second Language Acquisition*, 194–211. Tabelle zitiert in: https://www.enl.auth.gr/gala/14th/Papers/English%20papers/Milton&Alexiou.pdf
+- Milton, J. (2010): The development of vocabulary breadth across the CEFR levels. In Bartning u. a. (Hg.), *Communicative Proficiency and Linguistic Development*, EUROSLA Monographs 1, 211–232.
+- Nation, I. S. P. (2006): How large a vocabulary is needed for reading and listening? *Canadian Modern Language Review* 63(1), 59–82.
+- Nation, I. S. P. (2013): *Learning Vocabulary in Another Language*, 2. Aufl. Cambridge UP.
+- Laufer, B. & Ravenhorst-Kalovski, G. C. (2010): Lexical threshold revisited. *Reading in a Foreign Language* 22(1), 15–30. https://nflrc.hawaii.edu/rfl/item/206
+- van Zeeland, H. & Schmitt, N. (2013): Lexical coverage in L1 and L2 listening comprehension. *Applied Linguistics* 34(4), 457–479.
+- Uchihara, T., Webb, S. & Yanagisawa, A. (2019): The effects of repetition on incidental vocabulary learning: A meta-analysis of correlational studies. *Language Learning* 69(3), 559–599. https://zendy.io/title/10.1111/lang.12343
+- Webb, S. (2007): The effects of repetition on vocabulary knowledge. *Applied Linguistics* 28(1), 46–65.
+- Waring, R. & Takaki, M. (2003): At what rate do learners learn and retain new vocabulary from reading a graded reader? *Reading in a Foreign Language* 15(2), 130–163.
+- Webb, S., Yanagisawa, A. & Uchihara, T. (2020): How effective are intentional vocabulary-learning activities? A meta-analysis. *Modern Language Journal* 104(4), 715–738. doi:10.1111/modl.12671
+- Nakata, T. (2011): Computer-assisted second language vocabulary learning in a paired-associate paradigm: A critical investigation of flashcard software. *CALL* 24(1), 17–38.
+- Nakata, T. (2015): Effects of expanding and equal spacing on second language vocabulary learning. *SSLA* 37(4), 677–711. https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/effects-of-expanding-and-equal-spacing-on-second-language-vocabulary-learning/D1D796306985C52F9BE7A1200AC50DB9
+- Nakata, T. & Webb, S. (2016): Does studying vocabulary in smaller sets increase learning? *SSLA* 38(3), 523–552.
+- Nakata, T. (2017): Does repeated practice make perfect? The effects of within-session repeated retrieval on second language vocabulary learning. *SSLA* 39(4), 653–679. https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/does-repeated-practice-make-perfect-the-effects-of-withinsession-repeated-retrieval-on-second-language-vocabulary-learning/F14BA8A576CD2563D14CEA46E35D842E
+- Nakata, T. (2020): Learning words with flash cards and word cards. In Webb (Hg.), *The Routledge Handbook of Vocabulary Studies*, 304–319.
+- Kim, S. K. & Webb, S. (2022): The effects of spaced practice on second language learning: A meta-analysis. *Language Learning* 72(1), 269–319.
+- Webb, S. (2005): Receptive and productive vocabulary learning: The effects of reading and writing on word knowledge. *SSLA* 27(1), 33–52. https://www.cambridge.org/core/product/DDF362AE7B13D1949B1CD591DA2F3414
+- Webb, S. (2009): The effects of receptive and productive learning of word pairs on vocabulary knowledge. *RELC Journal* 40(3), 360–376.
+- Boers, F. & Lindstromberg, S. (2012): Experimental and intervention studies on formulaic sequences in a second language. *Annual Review of Applied Linguistics* 32, 83–110. https://www.cambridge.org/core/journals/annual-review-of-applied-linguistics/article/experimental-and-intervention-studies-on-formulaic-sequences-in-a-second-language/A2ACDF54604CFAC4443240748360C403
+- Pellicer-Sánchez, A. & Boers, F. (2019): Pedagogical approaches to the teaching and learning of formulaic language. In Siyanova-Chanturia & Pellicer-Sánchez (Hg.), *Understanding Formulaic Language*, 153–173. https://core.ac.uk/download/492563125.pdf
+
+---
+
+## 4. Extensives Lesen und Hören, Graded Readers, Hören ohne Sprechen, Diktat
+
+### 4.1 Extensives Lesen (ER)
+**Kernaussage.** Viel leichtes, selbst gewähltes Lesen (Verstehen ohne Mühe, kaum Wörterbuch) verbessert Leseverstehen,
+Lesetempo und Wortschatz. Meta-Analysen: Nakanishi (2015) und Jeon & Day (2016) finden positive Effekte; bei Jeon & Day
+(17 Studien) sind die Effekte **bei Erwachsenen größer** als bei Kindern, in Fremdsprachensituationen (EFL) größer als im
+Zielland, und am größten, wenn ER fester Teil des Lehrplans ist (nicht freiwilliges Zusatzangebot).
+Day & Bamford (1998, 2002) formulieren die Prinzipien: leichtes Material, große Auswahl, eigene Wahl, viel Menge,
+Ziel ist Vergnügen und Verstehen, nicht Übungen.
+**Evidenz: mittel bis stark** (Meta-Analysen positiv; Studien aber oft klein, wenig Kontrolle, fast nur Englisch).
+
+### 4.2 Graded Readers
+**Kernaussage.** Für Anfänger ist authentischer Text zu schwer (Abdeckung weit unter 95 %, Block 3). Graded Readers sind
+Texte mit begrenztem Wortschatz (Stufen z. B. 300, 600, 1.000, 2.000 Stichwörter) und einfacher Grammatik. Sie erlauben
+schon ab ca. 300–500 Wörtern zusammenhängendes Lesen. Inzidentelles Lernen aus Graded Readers ist real, aber langsam und
+vergänglich: Waring & Takaki (2003) – nach einer Woche nur wenige neue Wörter gesichert, viele nach drei Monaten vergessen,
+außer bei häufigem Vorkommen. Nation & Wang (1999): Wer viele Graded Readers liest, begegnet hochfrequenten Wörtern oft genug.
+**Folge:** ER ergänzt bewusstes Wortlernen, ersetzt es nicht.
+**Evidenz: mittel.**
+**Für Finnisch:** Es gibt nur wenige Graded Readers (z. B. „selkokieli“-Texte, *Selkosanomat*/*Selkouutiset* von Yle,
+Papunet; Details in R4) – die App muss eigene, auf den gelernten Wortschatz abgestimmte Texte liefern.
+
+### 4.3 Lesen mit gleichzeitigem Hören (Reading while listening)
+Brown, Waring & Donkaewbua (2008): Lesen+Hören brachte tendenziell mehr Wortlernen als nur Lesen, reines Hören am
+wenigsten; Unterschiede teils nicht signifikant. Webb & Chang (2015): Lesen mit Audio-Unterstützung fördert Wortlernen.
+Vorteile: Lerner hört die Aussprache, lernt Wortgrenzen im Fluss, liest in natürlichem Tempo.
+**Evidenz: mittel** (wenige, aber übereinstimmende Studien).
+
+### 4.4 Hören, extensives Hören, Hören ohne Sprechen
+- **Extensives Hören** (viel verständlicher Hörinput, Renandya & Farrell 2011): plausibel und in Einzelstudien positiv
+  (Chang 2012), aber die empirische Basis ist **dünn**.
+- **Metakognitive Hörstrategien** (Vandergrift & Goh 2012): Zyklus Vorhersagen → Hören → Prüfen → Erneut hören → Reflektieren
+  verbessert Hörverstehen besonders schwächerer Lerner (Vandergrift & Tafaghodtari 2010).
+- **Hören ohne Sprechen / Comprehension Approach:** Winitz & Reeds (1973), Postovsky (1974) und später Total Physical Response
+  (Asher) zeigen, dass eine Anfangsphase nur mit Verstehen den Erwerb nicht bremst; Postovsky fand nach Sekundärberichten
+  sogar bessere Ergebnisse bei verzögertem Sprechen. Diese Studien sind alt und klein.
+  **Aber:** Sprechen ist eine eigene Fertigkeit (DeKeyser, Block 2): Wer nie spricht, wird Gehörtes verstehen und
+  schreiben können, spricht aber nicht flüssig.
+- **Folge für „kein Sprechtraining“:** Für Verstehen, Lesen, Schreiben ist der Verzicht unschädlich; für die Sprechfähigkeit
+  muss der Lerner außerhalb der App sorgen. Das sollte offen gesagt werden.
+**Evidenz: schwach bis mittel.**
+
+### 4.5 Diktat
+**Kernaussage.** Diktat verbindet Hören (Lautgrenzen, Endungen) mit Schreiben (Rechtschreibung) und zwingt zur
+genauen Verarbeitung jeder Form – im Finnischen besonders nützlich für Vokal- und Konsonantenlänge (*tuli – tuuli – tulli*)
+und hörbare Endungen, im Deutschen für Endungen und Umlaute. Nation & Newton (2009) empfehlen Diktat und Varianten
+(Dictogloss: Text zweimal hören, Notizen machen, rekonstruieren – Wajnryb 1990). Kontrollierte Studien gibt es nur wenige
+(überwiegend kleine Unterrichtsstudien); Dictogloss gilt als gute „Focus on Form“-Aufgabe, weil der Lerner beim
+Rekonstruieren Lücken bemerkt.
+**Evidenz: schwach bis mittel.**
+
+### Folgerungen Block 4
+- **R2-18** Lesetexte ab früh (nicht erst ab Thema 10, sobald ca. 150–300 Wörter bekannt sind: Mini-Texte, Dialoge),
+  abgestimmt auf den gelernten Wortschatz (≥ 95 % bekannt). Kurze Texte je Thema plus eine wachsende **Lesebibliothek**
+  mit vielen leichten Texten (extensives Lesen braucht Menge).
+- **R2-19** Jeder Lesetext mit Audio (Sprachausgabe) zum gleichzeitigen Mitlesen (Reading while listening) und mit
+  antippbaren Wörtern (Glosse, Grundform, Kasus).
+- **R2-20** Hörübungen mit stufenweiser Unterstützung: erst ohne Text hören → Verständnisfrage → mit Text erneut hören
+  (metakognitiver Zyklus). Abspielgeschwindigkeit verlangsambar.
+- **R2-21** Diktat als Übungsformat (Wort, Satz, kurzer Text; Toleranz einstellbar), für Finnisch gezielt mit
+  Minimalpaaren der Länge (*tuli/tuuli*, *kuka/kukka*).
+- **R2-22** Die App soll ehrlich anzeigen, welche Fertigkeiten sie trainiert (Lesen, Hören, Schreiben, Wortschatz,
+  Grammatik) und welche nicht (Sprechen, spontane Interaktion), und Hinweise geben, wie man Sprechen außerhalb übt.
+
+### Quellen Block 4
+- Day, R. & Bamford, J. (1998): *Extensive Reading in the Second Language Classroom*. Cambridge UP.
+- Day, R. & Bamford, J. (2002): Top ten principles for teaching extensive reading. *Reading in a Foreign Language* 14(2), 136–141.
+- Nakanishi, T. (2015): A meta-analysis of extensive reading research. *TESOL Quarterly* 49(1), 6–37.
+- Jeon, E.-Y. & Day, R. (2016): The effectiveness of ER on reading proficiency: A meta-analysis. *Reading in a Foreign Language* 28(2), 246–265. https://nflrc.hawaii.edu/rfl/item/354
+- Nation, P. & Wang, K. (1999): Graded readers and vocabulary. *Reading in a Foreign Language* 12(2), 355–380.
+- Waring, R. & Takaki, M. (2003): siehe Block 3.
+- Brown, R., Waring, R. & Donkaewbua, S. (2008): Incidental vocabulary acquisition from reading, reading-while-listening, and listening to stories. *Reading in a Foreign Language* 20(2), 136–163. https://nflrc.hawaii.edu/rfl/item/174
+- Webb, S. & Chang, A. (2015): Second language vocabulary learning through extensive reading with audio support. *Language Teaching Research* 19(6), 667–686.
+- Renandya, W. & Farrell, T. (2011): 'Teacher, the tape is too fast!' Extensive listening in ELT. *ELT Journal* 65(1), 52–59.
+- Chang, A. (2012): Improving listening fluency through extensive listening (Bericht zitiert in Sekundärliteratur, Details nicht geprüft).
+- Vandergrift, L. & Goh, C. (2012): *Teaching and Learning Second Language Listening: Metacognition in Action*. Routledge.
+- Vandergrift, L. & Tafaghodtari, M. (2010): Teaching L2 learners how to listen does make a difference. *Language Learning* 60(2), 470–497.
+- Winitz, H. & Reeds, J. (1973): Rapid acquisition of a foreign language (German) by the avoidance of speaking. *IRAL* 11, 295–317.
+- Postovsky, V. (1974): Effects of delay in oral practice at the beginning of second language learning. *Modern Language Journal* 58(5–6), 229–239. doi:10.1111/j.1540-4781.1974.tb05104.x
+- Nation, I. S. P. & Newton, J. (2009): *Teaching ESL/EFL Listening and Speaking*. Routledge.
+- Wajnryb, R. (1990): *Grammar Dictation*. Oxford UP.
+
+---
+
+## 5. Korrektives Feedback und Fehlerarten
+
+### 5.1 Feedbackarten (Lyster & Ranta 1997)
+Lyster & Ranta beobachteten Unterricht und unterschieden sechs Arten der Korrektur:
+1. **Explizite Korrektur** – „Nicht *talossa*, sondern *taloon*.“
+2. **Recast** – die Äußerung wird ohne Fehler wiederholt, ohne den Fehler zu benennen.
+3. **Klärungsfrage** – „Wie bitte?“
+4. **Metasprachlicher Hinweis** – „Nach *mennä* steht ein Richtungskasus.“
+5. **Elicitation** – „Er geht in…?“ (Lerner soll selbst ergänzen)
+6. **Wiederholung des Fehlers** mit Betonung.
+3–6 heißen zusammen **Prompts**: Sie geben die Lösung nicht vor, sondern fordern Selbstkorrektur.
+Befund: Recasts waren am häufigsten, führten aber am seltensten zu „Uptake“ (Lerner greift die Korrektur auf);
+Prompts führten öfter zur Selbstkorrektur.
+
+### 5.2 Meta-Analysen
+| Studie | Umfang | Ergebnis |
+|---|---|---|
+| Lyster & Saito 2010 | 15 Unterrichtsstudien, N = 827 | Feedback wirkt; **Prompts > Recasts** (groß vs. mittel); Wirkung auch bei freier Produktion. |
+| Li 2010 | 33 Studien, Labor + Unterricht | Mittlerer Gesamteffekt, **bleibt über die Zeit erhalten**; explizites Feedback kurzfristig stärker, implizites hält länger. |
+| Kang & Han 2015 | schriftliches Feedback | Schriftliche Korrektur verbessert die Genauigkeit; direkt (Lösung zeigen) tendenziell wirksamer als indirekt, Unterschied nicht sicher. |
+| Schenck 2020 | Technik und Zeitpunkt | Explizites Feedback (direkt + metasprachlich) nützt besonders bei komplexen Strukturen. |
+
+**Kernaussage.** Korrektives Feedback wirkt – das ist einer der am besten belegten Befunde der Unterrichtsforschung.
+Für schriftliche, computergestützte Übungen gilt nach den CALL-Studien: Die wirksamste Form ist meist
+**Fehler markieren + kurzer metasprachlicher Hinweis + Chance zur Selbstkorrektur**, danach die richtige Lösung
+(Heift 2004: metasprachliches Feedback mit Hervorhebung führte zu den meisten Selbstkorrekturen; Angabe aus eigenem Wissen,
+online nicht erneut geprüft). Reine „falsch“-Meldung ohne Information ist am schwächsten.
+**Evidenz: stark** (Feedback wirkt), **mittel** (welche Art am besten; hängt von Struktur, Niveau und Messung ab).
+
+### 5.3 Fehlerarten
+- **Fehler vs. Versehen** (Corder 1967): *error* = systematisch, Regel nicht gelernt; *mistake* = Flüchtigkeit,
+  Lerner könnte es richtig. Nur systematische Fehler brauchen Erklärung.
+- **Interlingual** (Übertragung aus der Muttersprache, z. B. deutsche Wortstellung im Finnischen, Artikel im Finnischen
+  suchen) vs. **intralingual** (Übergeneralisierung innerhalb der Zielsprache, z. B. falscher Stufenwechsel analog zu
+  einem anderen Wort) (Richards 1971).
+- **Ebenen:** Rechtschreibung/Länge (im Finnischen bedeutungstragend!), Morphologie (Endung, Stufenwechsel,
+  Vokalharmonie), Syntax (Wortstellung, Rektion), Lexik (falsches Wort), Pragmatik (zu umgangssprachlich/unhöflich).
+- Für die App wichtig: Ein Tippfehler (*talosa*) und ein Regelfehler (*talossa* statt *taloon*) sind verschiedene Dinge –
+  im Finnischen kann aber ein „Tippfehler“ bei der Länge ein echtes anderes Wort sein (*tuli/tuuli*).
+
+### Folgerungen Block 5
+- **R2-23** Auf jede falsche Antwort folgt informatives Feedback: Fehlerstelle markieren, richtige Form zeigen,
+  kurze Regel nennen (verlinkt zur Theorie des Themas). Nie nur „falsch“.
+- **R2-24** Bei Grammatikübungen erst einen **Prompt** (Hinweis + zweiter Versuch), dann die Lösung. Das entspricht dem
+  bestehenden Prinzip „nach zwei Fehlversuchen andere Übung derselben Regel“; der erste Fehlversuch sollte einen
+  regelbezogenen Hinweis liefern, nicht nur „nochmal“.
+- **R2-25** Fehler nach Art klassifizieren und speichern (Regel/Thema, Ebene: Länge, Endung, Stufenwechsel,
+  Vokalharmonie, Wortstellung, Wortwahl), damit die App gezielt wiederholen und dem Lerner seine typischen Fehler
+  zeigen kann.
+- **R2-26** Tippfehler-Toleranz nur dort, wo kein Bedeutungsunterschied entsteht; Länge (Doppelvokal/-konsonant) und
+  Umlaute/ä-ö-y im Finnischen nie als bloßen Tippfehler werten, aber den Hinweis gezielt geben
+  („Achte auf die Länge: *tuuli* = Wind“).
+- **R2-27** KI-Feedback zu freien Antworten soll dieselbe Struktur haben (Fehler, Korrektur, Regel, ggf. „auch richtig“),
+  auf Deutsch, knapp, und Fehler nicht stillschweigend „verbessern“ (Recast allein ist zu schwach).
+- **R2-28** Fehlerhafte Items in derselben Runde und später verteilt wiederholen (bereits umgesetzt) – Feedback wirkt
+  dauerhaft (Li 2010), wenn es wieder angewendet wird.
+
+### Quellen Block 5
+- Lyster, R. & Ranta, L. (1997): Corrective feedback and learner uptake: Negotiation of form in communicative classrooms. *SSLA* 19(1), 37–66.
+- Lyster, R. & Saito, K. (2010): Oral feedback in classroom SLA: A meta-analysis. *SSLA* 32(2), 265–302. https://www.cambridge.org/core/product/4999EE1C8379B2BF026B148EAF373CA1 ; Manuskript: https://discovery-pp.ucl.ac.uk/10066737/1/Saito%20AAM%20LIA-Lyster%20%26%20Saito-2010.pdf
+- Li, S. (2010): The effectiveness of corrective feedback in SLA: A meta-analysis. *Language Learning* 60(2), 309–365. doi:10.1111/j.1467-9922.2010.00561.x ; https://researchspace.auckland.ac.nz/handle/2292/24985
+- Kang, E. & Han, Z. (2015): The efficacy of written corrective feedback in improving L2 written accuracy: A meta-analysis. *Modern Language Journal* 99(1), 1–18. doi:10.1111/modl.12189
+- Bitchener, J. & Ferris, D. (2012): *Written Corrective Feedback in Second Language Acquisition and Writing*. Routledge.
+- Schenck, A. (2020): Using meta-analysis of technique and timing to optimize corrective feedback for specific grammar features. *Asian-Pacific Journal of Second and Foreign Language Education* 5, 16. https://link.springer.com/article/10.1186/s40862-020-00097-9
+- Heift, T. (2004): Corrective feedback and learner uptake in CALL. *ReCALL* 16(2), 416–431. (aus eigenem Wissen, nicht online geprüft)
+- Corder, S. P. (1967): The significance of learners' errors. *IRAL* 5(4), 161–170.
+- Richards, J. C. (1971): A non-contrastive approach to error analysis. *English Language Teaching* 25(3), 204–219.
+
+---
