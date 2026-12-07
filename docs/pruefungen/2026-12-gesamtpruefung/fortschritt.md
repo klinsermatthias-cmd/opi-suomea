@@ -35,8 +35,8 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [ ] Z Abschluss – `ergebnis.md`
 
 ## „Opi suomea (Lerninhalte)“ (F)
-- [~] R4 Finnisch lernen – `R-recherche/R4-finnisch.md`
-- [ ] L Inhalte Opi suomea – `L-inhalte-opi.md` (F-Codes)
+- [x] R4 Finnisch lernen – `R-recherche/R4-finnisch.md`
+- [~] L Inhalte Opi suomea – `L-inhalte-opi.md` (F-Codes)
 - [ ] J-Teil: Dokumente des Inhalts-Chats – Abschnitt in `L-inhalte-opi.md`
 
 ## „Deutsch-Trainer (Lehrinhalte)“ (D)
