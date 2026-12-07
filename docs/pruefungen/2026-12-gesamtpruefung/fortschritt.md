@@ -1,0 +1,48 @@
+# Gesamtprüfung Dezember 2026 – Fortschritt (bei Unterbrechung hier weitermachen)
+
+Plan: `plan.md` (freigegeben E-1207-21 bis -25). Branch: `pruefung/2026-12` (Repo opi-suomea). Während der Prüfung
+**nichts an der App ändern**. Ergebnisse sofort in die Bereichsdatei schreiben und auf den Branch pushen
+(`git push origin pruefung/2026-12`). Sicherheitsdetails nur ins private Repo `lernprotokoll-privat`
+(`pruefung-2026-12/`). Wecker: stündlich in allen drei Chats bis Do 10.12. 23:59.
+
+**Wecker-Regel:** Bei jedem Wecken diese Datei lesen (`git fetch origin pruefung/2026-12` und
+`git show origin/pruefung/2026-12:docs/pruefungen/2026-12-gesamtpruefung/fortschritt.md`). Läuft dein Teil
+gerade, nichts tun. Ist er stehen geblieben, beim ersten offenen Punkt deines Chats weitermachen. Ist alles erledigt,
+nichts tun.
+
+Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt „Gut gelöst“ und „Nicht geprüft“)
+
+## Hauptchat „App-Engine: Funktionen“ (E)
+- [ ] R1 Lernwissenschaft – `R-recherche/R1-lernwissenschaft.md`
+- [ ] R2 Zweitspracherwerb – `R-recherche/R2-zweitspracherwerb.md`
+- [ ] R5 Vergleich mit Apps – `R-recherche/R5-apps.md`
+- [ ] R6 KI als Tutor – `R-recherche/R6-ki-tutor.md`
+- [ ] R7 Sicherheit von PWAs – `R-recherche/R7-sicherheit.md`
+- [ ] R Soll-Liste (Zusammenfassung R1–R7) – `R-recherche.md`
+- [ ] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
+- [ ] V Chronik – `docs/chronik.md` (E-1207-25)
+- [ ] A Fortschritt und Daten – `A-daten.md`
+- [ ] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
+- [ ] C Lernlogik – `C-lernlogik.md`
+- [ ] D Formate und Bewertung – `D-formate.md`
+- [ ] E KI – `E-ki.md`
+- [ ] F Bedienung – `F-bedienung.md`
+- [ ] G Stabilität, Leistung, Offline – `G-stabilitaet.md`
+- [ ] H Code – `H-code.md`
+- [ ] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
+- [ ] J Dokumente und Chats – `J-dokumente.md`
+- [ ] N Zukunft – `N-zukunft.md`
+- [ ] Z Abschluss – `ergebnis.md`
+
+## „Opi suomea (Lerninhalte)“ (F)
+- [ ] R4 Finnisch lernen – `R-recherche/R4-finnisch.md`
+- [ ] L Inhalte Opi suomea – `L-inhalte-opi.md` (F-Codes)
+- [ ] J-Teil: Dokumente des Inhalts-Chats – Abschnitt in `L-inhalte-opi.md`
+
+## „Deutsch-Trainer (Lehrinhalte)“ (D)
+- [ ] R3 Deutsch lernen – `R-recherche/R3-deutsch.md` (hier im opi-suomea-Branch)
+- [ ] M Inhalte Deutsch-Trainer – im Repo deutsch-trainer, Branch `pruefung/2026-12`, `docs/pruefungen/2026-12-gesamtpruefung/M-inhalte-dt.md` (D-Codes)
+- [ ] J-Teil: Dokumente des DT-Repos – Abschnitt in `M-inhalte-dt.md`
+
+## Protokoll
+- 7.12. 21:20 UTC: Freigabe, Branch angelegt, Wecker gestellt, Aufträge an die Inhalts-Chats.
