@@ -281,7 +281,7 @@
 | Engine-Übernahme in den Deutsch-Trainer | f | `.github/workflows/engine-uebernehmen.yml` |
 | Prüfskript tools/pruefen.mjs | f | `tools/pruefen.mjs` |
 | Simulation | f | `tools/simulation.mjs` |
-| Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status) | f | `tools/thema.mjs`, `tools/quellen.mjs` |
+| Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status, lint) | f | `tools/thema.mjs`, `tools/quellen.mjs` |
 
 ## Knotenpunkte
 Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
@@ -311,11 +311,10 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **Kopien und Sicherungserinnerung** (f): `safeCopy` → `freeRoom` → `pruneCopies`; `autoFile` schaltet die Erinnerung ab.
 
 ## Konflikte
-Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 49 niedrig; behoben 30.
+Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 43 niedrig; behoben 36.
 
 | ID | Schwere | Status | Kurz |
 |---|---|---|---|
-| K-LP-4 | niedrig | offen | Unbekannte `req`-ID: gesperrt, Anzeige „erfüllt“, `renderTopic` kann abstürzen. |
 | K-LP-5 | niedrig | offen | Grammatik-Übersicht zeigt gesperrte Abschnitte späterer Lernschritte. |
 | K-LP-6 | niedrig | offen | Tageslimits gelten nur für „Heute“, nicht über die Themenliste. |
 | K-LP-7 | niedrig | offen | DT: Wortpakete verhindern „alle Themen gelernt“ und zählen in „Themen sicher“ mit. |
@@ -334,8 +333,6 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 49 nied
 | K-RU-6 | niedrig | offen | Gemischte Runde/Langzeit-Check zählen keine Teilpunkte. |
 | K-RU-7 | niedrig | offen | Langzeit-Check nimmt 3 Übungen je Thema, Kommentar sagt 2. |
 | K-RU-8 | niedrig | offen | = K-LP-8. |
-| K-RU-9 | niedrig | offen | Fehler einer in die Lektion übernommenen KI-Übung wird in normalen Runden nie gelöst. |
-| K-RU-10 | niedrig | offen | Fehler-Training nimmt immer die 10 jüngsten – ältere kommen nicht dran. |
 | K-RU-11 | niedrig | offen | `luk` bei Groß/klein strenger als `gap`; kein `solution`. |
 | K-RU-12 | niedrig | offen | Runde „gen“ ist tot (Altlast). |
 | K-RU-13 | niedrig | offen | „Weiß ich nicht“ fehlt in `exStats` (unsicher, ob gewollt). |
@@ -353,13 +350,10 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 49 nied
 | K-VO-6 | niedrig | offen | `S.daily.rev` zählt „Nochmal“-Karten in jeder Runde erneut. |
 | K-VO-7 | niedrig | offen | Vokabelhilfe macht eine nie vergessene Karte nach 4 Tagen zum Problemwort. |
 | K-VO-8 | niedrig | offen | Eigene Wörter im Wörterbuch nur mit ganzem Text → Dubletten über „Merken“. |
-| K-DA-4 | niedrig | offen | NO_CAS-Ausweichweg nicht atomar – Änderungen eines Geräts können verloren gehen. |
 | K-DA-5 | niedrig | offen | „Fortschritt löschen“ setzt auch alle Einstellungen geräteübergreifend zurück. |
 | K-DA-6 | niedrig | offen | Nach geopfertem Zwischenspeicher gelten alle Lektionen als „neu“. |
 | K-DA-7 | niedrig | offen | `S.lastBackup` wird nie gelesen. |
-| K-DA-9 | niedrig | offen | Unlesbarer Stand: leerer Start ohne Hinweis, defekte Kopie nach 7 Tagen weg. |
 | K-DA-10 | niedrig | offen | `replaceState` prüft das Ergebnis von `safeCopy` nicht. |
-| K-DA-11 | niedrig | offen | Gemeinsames Supabase-Konto beider Apps: Tagesstände überschreiben sich. |
 | K-DA-12 | niedrig | offen | `stats.sessions/reviews` im Abgleich Maximum statt Summe. |
 | K-DA-13 | niedrig | offen | Einstellungen als ganzes Objekt abgeglichen – parallele Änderungen gehen verloren. |
 | K-DA-14 | niedrig | offen | `backupBefore` meldet Erfolg, auch wenn der Download still scheitert (unsicher). |
@@ -394,6 +388,12 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 49 nied
 | K-TE-7 | mittel | behoben (E-1203-3) | Kurzrunde wie volle Wiederholung gewertet → nur Termin (`short`). |
 | K-RU-2 | mittel | behoben (E-1203-3) | Offene Fehler umgingen die Formatgrenzen → `pickRound(…, pre)`. |
 | K-TE-17 | mittel | behoben (E-1202-11) | Themen-Rückstand bremste neue Themen nicht → `topicBacklog`; Zeitmodell in der Simulation. |
+| K-LP-4 | niedrig | behoben (E-1207-1) | Unbekannte `req`-ID: jetzt „fehlt“, gesperrt, kein Absturz. |
+| K-RU-9 | niedrig | behoben (E-1207-3) | Übernommene KI-Übung löst den Fehler ihrer KI-Fassung (`errGroup`). |
+| K-RU-10 | niedrig | behoben (E-1207-3) | Fehler-Training: 5 jüngste + 5 älteste offene Fehler. |
+| K-DA-4 | niedrig | behoben (E-1207-2) | Ausweichweg: nachlesen nach POST, danach Holen zusammenführen. |
+| K-DA-9 | niedrig | behoben (E-1207-2) | Unlesbarer Stand: Hinweis, Löschen nur nach Bestätigung, Rohdaten → bester Stand. |
+| K-DA-11 | niedrig | behoben (E-1207-2) | Cloud der anderen App: nichts übernehmen oder überschreiben, klarer Hinweis. |
 
 ## App-Unterschiede
 Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte.js`, `lektionen/` und das Sprachmodul je `APP.target.code`.

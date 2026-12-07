@@ -65,13 +65,13 @@ Mode `unlock`: bis `UNLOCK_MAX` = 25 Lektionsübungen (Punkte-Auswahl ohne Ruhe)
 - **Codes:** E-1007-17, E-1007-61, S-1014-8
 
 ### Fehler-Training
-- **Was:** Die 10 jüngsten offenen Fehler (je Übung der jüngste Eintrag; ohne ausgeblendete und „Noch nicht gelernt“-Übungen; KI-Übungen über gespeichertes `gx`) in zufälliger Reihenfolge; richtig beim ersten Versuch = gelöst (in jeder Runde, nicht nur hier).
-- **Wo:** `uebungen.js`: `startErrors`, `openErrors`, `errEx`, `errKey`, `record`, `finishTopic`
+- **Was:** Bis zu 10 offene Fehler, je zur Hälfte die 5 jüngsten und die 5 ältesten (K-RU-10; je Übung der jüngste Eintrag; ohne ausgeblendete und „Noch nicht gelernt“-Übungen; KI-Übungen über gespeichertes `gx`) in zufälliger Reihenfolge; richtig beim ersten Versuch = gelöst (in jeder Runde, nicht nur hier).
+- **Wo:** `uebungen.js`: `startErrors`, `openErrors`, `errEx`, `errKey`, `errGroup`, `record`, `finishTopic`
 - **Daten:** `S.errors`
 - **Schalter:** –
 - **Hängt zusammen mit:** Fehlerliste, Noch nicht gelernt? (blendet aus), KI-Prüfung durch Claude (`kiFalsch` setzt gelöst, ki-auswertung.js)
-- **Test:** `durchlauf.mjs` („Fehler-Training“, „Freie Runden … Fehler aus KI-Übungen“)
-- **Codes:** E-1007-63
+- **Test:** `durchlauf.mjs` („Fehler-Training“, „Freie Runden … Fehler aus KI-Übungen“); `befunde.mjs` (Mischung alt/neu, E-1207-3)
+- **Codes:** E-1007-63, E-1207-3
 
 ### Runde „gen“ (Altlast)
 - **Was:** Freie Runde mit KI-Übungen vor Claudes Prüfung; nichts startet sie mehr (KI-Übungen kommen nur noch geprüft über `approvedGen`), nur alte pausierte Stände/Test.
@@ -419,13 +419,13 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Codes:** E-1008-58, E-1009-10
 
 ### Fehlerliste
-- **Was:** Jeder falsche erste Versuch (nicht nachgeschaut) → Eintrag {d, topic, ei, q, user, exp, fix?, gx?}; richtiger erster Versuch irgendwo löst alle offenen Einträge derselben Übung; als richtig gilt immer die Musterlösung (KI-Korrektur nur als `fix`). Begrenzung: offene bis 200, gelöste füllen bis 80.
-- **Wo:** `uebungen.js`: `record`, `errKey`, `errEx`, `capErrors`, `openErrors`, `topicErrors`
+- **Was:** Jeder falsche erste Versuch (nicht nachgeschaut) → Eintrag {d, topic, ei, q, user, exp, fix?, gx?}; richtiger erster Versuch irgendwo löst alle offenen Einträge derselben Übung (gleich = `errGroup`: gleiche `gid`, sonst `errKey` – eine fest übernommene KI-Übung ist dieselbe wie ihre KI-Fassung, K-RU-9); als richtig gilt immer die Musterlösung (KI-Korrektur nur als `fix`). Begrenzung: offene bis 200, gelöste füllen bis 80.
+- **Wo:** `uebungen.js`: `record`, `errKey`, `errGroup`, `errEx`, `capErrors`, `openErrors`, `topicErrors`; Bericht: `ki-auswertung.js` (offen/gelöst über `errGroup`)
 - **Daten:** `S.errors`
 - **Schalter:** –
 - **Hängt zusammen mit:** Fehler-Training, Wiederholung (bis 4 fest), Schwache Teilregel, Sync (gelöst gewinnt, daten.js), Claudes ✗ (`kiFalsch`)
-- **Test:** `durchlauf.mjs` („Fehlerliste: offene Fehler gehen beim Kürzen nicht verloren“)
-- **Codes:** E-1007-63, E-1007-50
+- **Test:** `durchlauf.mjs` („Fehlerliste: offene Fehler gehen beim Kürzen nicht verloren“); `befunde.mjs` (übernommene KI-Übung, E-1207-3)
+- **Codes:** E-1007-63, E-1007-50, E-1207-3
 
 ### Übungsprotokoll (exLog)
 - **Was:** Je Übung (`tid:ei` bzw. `g:gid`) bei jedem ersten Versuch: zuletzt gesehen, Versuche, falsch, abklingende Fehlerneigung r (0,6 alt + 0,4 bei Fehler) und Ruhefelder.
@@ -460,7 +460,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Rundenergebnis (`SESSION.score`):** `record` (erster Versuch, `pt` ungerundet) → Ersatzübung (zählt nicht, E-1031-1) → Regel ansehen (0) → Selbst als richtig werten (`correct`) → Antwort ändern (kürzt `results`) → Noch nicht gelernt? (filtert) → `finishTopic`. Verbraucher: `rateTopic`/`topicRate` (deckelt die Selbsteinschätzung) → `s.last` → Freischaltung; `stepFinish` (≥ 0,8). Gemischte Runde/Langzeit-Check zählen getrennt in `chk` (ohne Teilpunkte). **Gewinnt:** `results` bei `finishTopic`.
 - **Zusammensetzung der Runde (`S.active.idxs`/`gen`):** Start (`startSession` mit Varianten-Rotation → `reviewList`: offene Fehler + `pickRound` bzw. Kurzrunde; `startStep`, `startMix`, `startCheck`, `startErrors`, `startFixed`) → `record` (Wiederholung +4 oder `stepSwap`) → Selbst als richtig werten / `revertRec` (entfernen Wiederholung/Ersatz) → `openSession` (wirft Fehlendes raus) → Sync (weiter fortgeschrittene Runde gewinnt). **Gewinnt:** letzter Schreiber in `S.active`.
 - **Übungsprotokoll (`S.exLog[k]`):** `exLogAdd` in `record` (nur erster Versuch, nicht nachgeschaut) → `selfTypoAccept` (alter Stand + neu als richtig) → `revertRec` (alter Stand) → `mergeExLog` beim Abgleich. Verbraucher: `exScore`, `exResting`, `topicAvail`, `weakStep`, `genStock`. **Gewinnt:** neuester `s` für r/c/z/p, Maximum für n/w.
-- **Fehlerliste (`S.errors`):** `record` (neu / gelöst) → `selfTypoAccept` (ok, self) → `revertRec` (entfernt bzw. öffnet) → `capErrors` → `loadGenVerdicts` (✗ → ok + `kiFalsch`, ✓ → offen) → Sync (gelöst gewinnt je d|q) → `openErrors` (jüngster je Übung, ohne `aus`/„Noch nicht gelernt“). Verbraucher: Fehler-Training, `topicErrors`, `weakStep`. **Gewinnt:** jüngster Eintrag je Übung; „gelöst“ gewinnt im Sync.
+- **Fehlerliste (`S.errors`):** `record` (neu / gelöst) → `selfTypoAccept` (ok, self) → `revertRec` (entfernt bzw. öffnet) → `capErrors` → `loadGenVerdicts` (✗ → ok + `kiFalsch`, ✓ → offen) → Sync (gelöst gewinnt je d|q) → `openErrors` (jüngster je Übung bzw. je `gid`, ohne `aus`/„Noch nicht gelernt“). Verbraucher: Fehler-Training, `topicErrors`, `weakStep`. **Gewinnt:** jüngster Eintrag je Übung; „gelöst“ gewinnt im Sync.
 - **Pausierte Runde (`S.active`):** Start (über `guardActive` mit Rückfrage) → jede Antwort (`record`) → Pause (`abort`: bleibt) → `endActive` (fertig, verwerfen, „Trotzdem neu starten“) → Sync (`activeDone` sperrt Beendetes, sonst lokal vor Cloud bzw. die weiter fortgeschrittene). **Gewinnt:** `activeDone` vor allem anderen.
 - **Ruhe einer Übung (`exLog.p`):** `exLogAdd` (Serie → Ruhe; Fehler hebt auf) → `exScore` (−20, außer `noRest`) → `pickRound` (Ruhende nur als Auffüllung). Lern-, Freischalt- und Schritt-Runde ignorieren die Ruhe, schreiben sie aber fort.
 
@@ -474,8 +474,8 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **K-RU-6 (niedrig):** Teilpunkte fehlen in `chk`. `uebungen.js:record` zählt für gemischte Runde und Langzeit-Check nur `res.correct` → eine halb richtige Tabelle ist dort 0, im Rundenergebnis 0,5; im Langzeit-Check (3 Übungen, Grenze 0,69) zieht schon eine fast richtige Tabelle das Thema auf morgen. Fix: `c[0] += res.correct ? 1 : res.pt || 0`.
 - **K-RU-7 (niedrig):** Langzeit-Check nimmt 3 Übungen je Thema (`startCheck`: `pickRound(…, 3)`), der Kommentar über `CHECK_DAYS` sagt „je 2“ (Doku korrigiert); der Test akzeptiert 2–6. Mit 3 Übungen genügt ein Fehler (67 % ≤ 69 %) zum Vorziehen. Fix: Zahl als Konstante festlegen, Kommentar angleichen.
 - **K-RU-8 (niedrig):** Ansage der Freischalt-Runde zu groß. `ansichten.js` zeigt „alle ${t.ex.length} Übungen“ bzw. „25 aus N“ inklusive ausgeblendeter Übungen und der weggelassenen les/sch/dlg-Varianten, `startSession` nimmt weniger. Fix: Anzahl aus derselben Filterung wie `startSession` berechnen.
-- **K-RU-9 (niedrig):** Fehler aus einer KI-Übung, die Claude später in die Lektion übernommen hat (gleiche `gid`), wird in normalen Runden nie gelöst: `uebungen.js:record` vergleicht `errKey` (`tid:ei` gegen `q:tid:q` mit `gx`), nur das Fehler-Training löst ihn. Fix: in `record` zusätzlich über `gx.gid === ex.gid` lösen.
-- **K-RU-10 (niedrig):** Fehler-Training kann verhungern: `uebungen.js:startErrors` nimmt immer die 10 jüngsten offenen Fehler; ein erneuter Fehler erzeugt einen neuen jüngsten Eintrag → ältere offene (bis 200) kommen erst, wenn diese gelöst sind. Fix: Auswahl mit Punkten (`exScore`) oder Mischung alt/neu.
+- **K-RU-9 (niedrig) ✔ behoben (E-1207-3: `errGroup` fasst gleiche `gid` zusammen, in `record`, `openErrors` und im Bericht):** Fehler aus einer KI-Übung, die Claude später in die Lektion übernommen hat (gleiche `gid`), wird in normalen Runden nie gelöst: `uebungen.js:record` vergleicht `errKey` (`tid:ei` gegen `q:tid:q` mit `gx`), nur das Fehler-Training löst ihn. Fix: in `record` zusätzlich über `gx.gid === ex.gid` lösen.
+- **K-RU-10 (niedrig) ✔ behoben (E-1207-3: 5 jüngste + 5 älteste offene Fehler):** Fehler-Training kann verhungern: `uebungen.js:startErrors` nimmt immer die 10 jüngsten offenen Fehler; ein erneuter Fehler erzeugt einen neuen jüngsten Eintrag → ältere offene (bis 200) kommen erst, wenn diese gelöst sind. Fix: Auswahl mit Punkten (`exScore`) oder Mischung alt/neu.
 - **K-RU-11 (niedrig):** `luk` ist bei Groß/klein strenger als `gap`: `bewertung.js:caseFree` kennt `luk` nicht → im DT ist `[Ich] bin …` am Satzanfang nicht frei, `___` in `gap` schon; `FMT.luk` hat kein `solution` (KI/„Frag …“ sehen nur die erste Alternative). Fix: `luk` in `caseFree` wie Lücke am Zeilenanfang behandeln, `solution` ergänzen.
 - **K-RU-12 (niedrig):** Runde „gen“ ist tot: nur `tools/pruefen/durchlauf.mjs` startet mode „gen“; Zweige in `isFree`, `showFb` (`genAid`), `finishTopic` bleiben für alte pausierte Stände. Fix: entfernen, wenn kein alter Stand mehr betroffen ist.
 - **K-RU-13 (niedrig, unsicher):** „Weiß ich nicht“ fehlt in `exStats` (`record`: `!res.dunno`), zählt aber in exLog und Ergebnis als falsch → Erfolgsquote je Format in der Gesamtanalyse zu hoch, falls Absicht unklar. Fix: Entscheidung festhalten oder `dunno` als Versuch zählen.

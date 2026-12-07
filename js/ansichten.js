@@ -82,6 +82,12 @@ async function doAuth(kind) {
     );
     renderSetup();
   } catch (e) {
+    /* K-DA-11 (E-1207-2): Konto der anderen App – Verbindung nicht behalten */
+    if (/anderen App/.test(e.message || "")) {
+      CFG.session = null;
+      saveCfg();
+      setSync("local");
+    }
     bad(authErr(e.message || String(e)));
   }
 }
@@ -147,7 +153,7 @@ async function loadSnap(day, b) {
     render();
     toast("Stand geladen ✓");
   } catch (e) {
-    toast("Laden fehlgeschlagen");
+    toast(/anderen App/.test((e && e.message) || "") ? e.message : "Laden fehlgeschlagen");
   }
 }
 
@@ -334,6 +340,12 @@ function renderToday() {
   // Hinweise gebündelt in einer Karte
   {
     const hints = [];
+    const bc = brokenCopies();
+    if (bc.length)
+      /* K-DA-9 (E-1207-2): unlesbarer Stand – nie still verwerfen, erst sichern, dann bewusst löschen */
+      hints.push(
+        `<div class="row"><div><b>Unlesbarer Lernstand aufgehoben</b><small>Am ${fmtDate(bc[0].t)} war der gespeicherte Stand auf diesem Gerät unlesbar${bc.length > 1 ? ` (${bc.length} Kopien)` : ""}. Bitte die Rohdaten sichern und Claude schicken. Ist dein Fortschritt vollständig da, kannst du die Kopie löschen.</small></div><span style="display:flex;gap:6px;flex-shrink:0"><button class="btn sm ghost" data-act="rescuedl">Sichern</button><button class="btn sm ghost" data-act="dropbroken">Löschen</button></span></div>`
+      );
     const n = genUnreviewed().length;
     if (n)
       hints.push(
@@ -383,14 +395,14 @@ function blockingReq() {
   }
   return null;
 }
+/* Unbekannte req-ID (z. B. Lektion zur Laufzeit verworfen) bleibt sichtbar als „fehlt“ und gilt wie in prereqMet als nicht erfüllt (K-LP-4) */
 function reqInfo(t) {
-  return (t.req || [])
-    .map(id => {
-      const rt = T(id),
-        s = S.topics[id] || {};
-      return { id, t: rt, s, ok: s.last != null && s.last >= 0.8 };
-    })
-    .filter(r => r.t);
+  return (t.req || []).map(id => {
+    const rt = T(id),
+      s = (rt && S.topics[id]) || {};
+    if (!rt) return { id, t: { title: id + " (fehlt)" }, s, ok: false, missing: true };
+    return { id, t: rt, s, ok: s.last != null && s.last >= 0.8 };
+  });
 }
 /* Kurzform für die Themenliste: nur die offenen Voraussetzungen zählen (Details auf der Themenseite) */
 function reqOpenText(t) {
@@ -402,6 +414,7 @@ function reqOpenText(t) {
 }
 function reqHint(r) {
   const s = r.s;
+  if (r.missing) return "Dieses Thema fehlt gerade (Lektion nicht geladen) – bitte im Bericht melden.";
   if (s.status === "locked") return "Noch gesperrt – zuerst dessen Voraussetzungen schaffen.";
   if (s.status === "new") return "Noch nicht geübt – Thema öffnen und die Übungen machen.";
   if (r.ok) return "Erfüllt.";
@@ -658,11 +671,11 @@ function renderTopic(id) {
     )
       .map(
         r =>
-          `<div class="reqrow"><div class="rq"><b>${esc(r.t.title)}</b> <span class="req"><span class="${r.ok ? "ok" : "no"}">${r.ok ? "✓" : "✗"}</span></span><small>${r.s.last != null ? "Zuletzt " + pct(r.s.last) + " · " : ""}${esc(reqHint(r))}</small></div>${r.ok ? "" : r.s.status === "learning" && !(S.active && S.active.id === r.id) ? `<button class="btn sm" data-act="unlock" data-id="${r.id}">Zeigen, dass ich es kann</button>` : `<button class="btn sm ghost" data-act="topic" data-id="${r.id}">Öffnen</button>`}</div>`
+          `<div class="reqrow"><div class="rq"><b>${esc(r.t.title)}</b> <span class="req"><span class="${r.ok ? "ok" : "no"}">${r.ok ? "✓" : "✗"}</span></span><small>${r.s.last != null ? "Zuletzt " + pct(r.s.last) + " · " : ""}${esc(reqHint(r))}</small></div>${r.ok || r.missing ? "" : r.s.status === "learning" && !(S.active && S.active.id === r.id) ? `<button class="btn sm" data-act="unlock" data-id="${r.id}">Zeigen, dass ich es kann</button>` : `<button class="btn sm ghost" data-act="topic" data-id="${r.id}">Öffnen</button>`}</div>`
       )
       .join("")}</div>`;
     /* Stockt eine Voraussetzung (3 Freischaltversuche unter 80 %): die Wörter dieses Themas schon vorab lernen (E-1007-62) */
-    if (t.req.some(r => (S.topics[r].unlockFails || 0) >= 3) && t.v.length && topicWords(t))
+    if (t.req.some(r => ((S.topics[r] || {}).unlockFails || 0) >= 3) && t.v.length && topicWords(t))
       h += `<div class="card"><div class="label">Schon vorbereiten</div><p class="muted">Eine Voraussetzung hakt gerade. Damit du trotzdem weiterkommst, kannst du die ${t.v.length} Wörter dieses Themas schon jetzt lernen – die Übungen kommen, sobald es frei ist.</p><button class="btn ghost" data-act="prevocab" data-id="${esc(t.id)}">Wörter vorab lernen</button></div>`;
     if (pruefOn()) {
       h += pruefPreviewHTML(t, true);

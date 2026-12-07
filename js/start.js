@@ -370,6 +370,24 @@ const A = {
     save();
     render();
   },
+  /* K-DA-9 (E-1207-2): unlesbare Kopien nur nach Bestätigung löschen */
+  dropbroken: () => {
+    const bc = brokenCopies();
+    if (!bc.length) return;
+    if (
+      !confirm(
+        `${bc.length === 1 ? "Die unlesbare Kopie" : `Die ${bc.length} unlesbaren Kopien`} endgültig löschen? Vorher am besten „Sichern“ tippen – danach lässt sich daraus nichts mehr retten.`
+      )
+    )
+      return;
+    bc.forEach(c => {
+      try {
+        localStorage.removeItem(c.k);
+      } catch (e) {}
+    });
+    render();
+    toast("Unlesbare Kopie gelöscht");
+  },
   /* Rohdaten sichern: nur Browser-Funktionen, damit es auch geht, wenn andere Dateien nicht geladen wurden */
   rescuedl: () => {
     const id = rescueId(),

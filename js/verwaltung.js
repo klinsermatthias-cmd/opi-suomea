@@ -108,11 +108,39 @@ async function downloadOffline() {
     toast("Download nicht möglich");
   }
 }
+/* K-DA-9 (E-1207-2): aus einer Rohdaten-Datei den besten Stand wählen – „aktuell“ ist nach einem unlesbaren Stand leer.
+   Reihenfolge: neuester lesbarer Stand mit Fortschritt (aktuell, gespeicherter Stand), sonst neueste Sicherheitskopie
+   mit Fortschritt, sonst wie bisher „aktuell“ */
+function rawPick(d) {
+  const parse = v => {
+      try {
+        const o = typeof v === "string" ? JSON.parse(v) : v;
+        return o && typeof o === "object" && o.topics && typeof o.topics === "object" ? o : null;
+      } catch (e) {
+        return null;
+      }
+    },
+    best = list =>
+      list
+        .map(parse)
+        .filter(o => o && hasProgress(o))
+        .sort((a, b) => (b.updated || 0) - (a.updated || 0))[0],
+    key = APP.id + "-v1";
+  return (
+    best([d.aktuell, d[key]]) ||
+    best(
+      Object.keys(d)
+        .filter(k => k.startsWith(key + "-vor-"))
+        .map(k => d[k])
+    ) ||
+    JSON.parse(d.aktuell || d[key])
+  );
+}
 function importText(txt) {
   try {
     let d = JSON.parse(txt);
     /* „Rohdaten sichern“-Datei aus der Rettungsansicht: den Stand der App heraussuchen (E-1007-69) */
-    if (d && !d.topics && (d.aktuell || d[APP.id + "-v1"])) d = JSON.parse(d.aktuell || d[APP.id + "-v1"]);
+    if (d && !d.topics && (d.aktuell || d[APP.id + "-v1"])) d = rawPick(d);
     if (ptOn() && isPlacementExport(d)) {
       CUR = { tab: "topics", arg: "pt" };
       render();

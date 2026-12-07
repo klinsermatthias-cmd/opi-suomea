@@ -119,7 +119,11 @@ const server = http.createServer((req, res) => {
       }
       if (req.method === "POST") {
         const b = JSON.parse(body); if (db.progress.has(b.user_id) && !u.searchParams.get("on_conflict")) return send(409, {});
-        db.progress.set(b.user_id, { data: b.data, at: Date.parse(b.updated_at), us: db.micro ? 456 : 0 }); return send(201);
+        const prev = db.progress.get(b.user_id);
+        db.progress.set(b.user_id, { data: b.data, at: Date.parse(b.updated_at), us: db.micro ? 456 : 0 });
+        /* db.afterPost: ein anderes Gerät speichert direkt danach (K-DA-4, E-1207-2) */
+        if (db.afterPost) { const f = db.afterPost; db.afterPost = null; f(prev, db.progress.get(b.user_id)); }
+        return send(201);
       }
       send(405, {});
     });

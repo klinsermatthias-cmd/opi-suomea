@@ -57,7 +57,7 @@ Stand: 4.12.2026 (Generation 5 ab 4.12.; seit 31.10. wieder **Hauptchat**: Engin
 - github.io ist aus der Cloud gesperrt; GitHub per `gh` bzw. MCP. Nicht im Prüfskript nutzen.
 
 ## Arbeitsweise Engine-Push (bewährt)
-1. Sicherungs-Branch bei Umbauten, Prüfliste, Prettier, `node tools/pruefen.mjs` (Kurzmodus: nur ✗/! + Schluss, alles mit `--lang`; gemessen 39 s am 12.10., sicherheitshalber mit `timeout 580` aufrufen).
+1. Sicherungs-Branch bei Umbauten, Prüfliste, Prettier, `node tools/pruefen.mjs` (Kurzmodus: nur ✗/! + Schluss, alles mit `--lang`; gemessen 39 s am 12.10., sicherheitshalber mit `timeout 580` aufrufen). Dazu `node tools/lint.mjs` (E-1207-14, läuft auch in der Prüfung auf GitHub; einmalig `npm install --no-save --no-package-lock eslint@9.15.0 globals@15.12.0`).
 2. Neuer Test + Gegenprobe (Code kaputt → Test schlägt an). Tests, die Kindprozesse gegen die nachgebaute Cloud starten, **asynchron** (`execFile`), sonst blockiert der Server. Nie `pkill -f` mit Mustern, die im eigenen Befehl stehen.
 3. Simulation: `DAYS=n [APP_ROOT=…] node tools/simulation.mjs > <Scratchpad>/sim.txt` (Abdeckungsmeldungen bei kurzen Läufen normal). Warten auf Läufe nur mit `run_in_background` oder einer until-Schleife, nie nacktes `sleep`.
 4. Deutsch-Trainer lokal **nur bei sprachabhängigen Änderungen** (`js/sprache.js`, Texte über `APP`, Einstufungstest, Bewertung; T-1012-16) – sonst prüft die Action „Engine übernehmen“ selbst mit den Deutsch-Trainer-Inhalten und übernimmt nur bei Grün: Kopie nach Scratchpad, Engine-Dateien + `js/*.js` + `tools/pruefen/` hinein, `js/app.js`/`js/inhalte.js` zurück, `node tools/pruefen.mjs`.

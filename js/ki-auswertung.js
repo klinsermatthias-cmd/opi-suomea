@@ -407,15 +407,16 @@ function progressSummary(forReport) {
   const rx = roundsLine();
   if (rx) L.push("\n" + rx);
   /* Für die KI nur offene Fehler (gelöste kosten nur Tokens, E-1007-77); der Bericht für Claude zeigt beide */
-  const open = new Set(openErrors().map(o => errKey(o.e))),
-    er = S.errors.filter(e => forReport || open.has(errKey(e))).slice(0, 20),
-    solvedN = S.errors.slice(0, 20).filter(e => !open.has(errKey(e))).length;
+  const open = new Set(openErrors().map(o => errGroup(o.e, o.ex))),
+    isOpen = e => !e.ok && open.has(errGroup(e, errEx(e))),
+    er = S.errors.filter(e => forReport || isOpen(e)).slice(0, 20),
+    solvedN = S.errors.slice(0, 20).filter(e => !isOpen(e)).length;
   if (!forReport && solvedN) L.push(`\n(${solvedN} der letzten Fehler sind im Fehler-Training schon gelöst.)`);
   if (er.length) {
     L.push(forReport ? "\nLETZTE FEHLER:" : "\nOFFENE FEHLER:");
     er.forEach(e =>
       L.push(
-        `- [${e.topic}] ${e.q} → „${e.user}“ (richtig: ${e.exp}${e.fix ? `; KI-Korrektur: ${e.fix}` : ""}) ${open.has(errKey(e)) ? "– offen" : "– ✓ gelöst"}`
+        `- [${e.topic}] ${e.q} → „${e.user}“ (richtig: ${e.exp}${e.fix ? `; KI-Korrektur: ${e.fix}` : ""}) ${isOpen(e) ? "– offen" : "– ✓ gelöst"}`
       )
     );
   }

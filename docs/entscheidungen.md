@@ -106,3 +106,26 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - Statt des festen Code-Schalters (E-1202-4) gibt es in beiden Apps die Einstellung „Neue Übungen von …“ (`S.settings.aiGen`, wird synchronisiert).
 - `null` = Standard der App: `APP.features.noAiGen` legt nur noch den Standard fest (Deutsch-Trainer aus, Opi suomea an).
 - Eingeschaltet gilt wieder die Freischaltung je Thema (sitzt oder schwach) bzw. nach der Gesamtanalyse; geübt wird erst nach Claudes Prüfung.
+
+## 7.12.2026 – Abgleich-Wächter (E-1207-13)
+- `sync.mjs` prüft für jedes Feld aus `defaultState()`, jedes im Code benutzte `S.<name>` und die Merkzeichen (`resets`, `wiped`, `restoreWins` …): Eine Änderung nur auf einem Gerät bleibt nach `mergeStates` in beiden Richtungen erhalten.
+- Ein Feld ohne Beispiel lässt die Prüfung scheitern; Ausnahmen stehen ausdrücklich im Test (`v`, `app`, `updated`). Gegenprobe: ohne Abgleich von `longCheck` schlägt sie an.
+
+## 7.12.2026 – Lint in der Prüfung (E-1207-14)
+- `tools/lint.mjs`: alle 21 Skripte als ein Bereich durch ESLint 9 (nur Fehlerregeln); findet Tippfehler in Namen auch in Pfaden, die kein Test durchläuft.
+- Läuft im Workflow vor `pruefen.mjs` und gehört zur Engine (auch im Deutsch-Trainer). Unbenutzte Variable in `ki.js` entfernt.
+
+## 7.12.2026 – Unbekannte Voraussetzung (E-1207-1)
+- K-LP-4 behoben: Eine `req`-ID ohne Thema (z. B. zur Laufzeit verworfene Lektion) erscheint als „<id> (fehlt)“ mit Bitte um Meldung, das Thema bleibt gesperrt (wie `prereqMet`), die Themenseite stürzt nicht mehr ab.
+- Test in `befunde.mjs` mit Gegenprobe (alter Code: TypeError).
+
+## 7.12.2026 – Fehler-Training mischt alt und neu (E-1207-3)
+- K-RU-10: `startErrors` nimmt die 5 jüngsten und die 5 ältesten offenen Fehler; ältere verhungern nicht mehr.
+- K-RU-9: `errGroup` (gleiche `gid`) fasst KI-Fassung und fest übernommene Lektionsübung zusammen – in `record`, `openErrors` und im Bericht.
+- Test in `befunde.mjs`, Gegenprobe mit altem Code: 3 Fehler.
+
+## 7.12.2026 – Datensicherheit: unlesbarer Stand, Ausweichweg, fremde App (E-1207-2)
+- K-DA-11: Cloud-Zeile der anderen App wird nie übernommen oder überschrieben (`foreignCloud`, Status „Cloud gehört zur anderen App“); `firstLink`, Anmelden und Tagesstände melden es klar.
+- K-DA-4: Ausweichweg ohne Vergleich liest nach dem POST nach; `CFG.noCas` lässt das Holen 30 Tage lang zusammenführen, `CFG.mergedRemote` verhindert doppeltes Warten.
+- K-DA-9: unlesbarer Stand bleibt als `-defekt-`-Kopie, bis sie nach Bestätigung gelöscht wird; Hinweis auf „Heute“; Rohdaten-Import nimmt den besten lesbaren Stand.
+- Tests in `sync.mjs`/`befunde.mjs`, Gegenprobe mit altem Code schlägt fehl.

@@ -72,13 +72,13 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 `orderTopics`, `subParent`, `topicNum` (daten.js). Beschreibung: a-lernpfad.md „Unterthemen“.
 
 ### Cloud einrichten und anmelden
-- **Was:** Einrichtung (einmal je Gerät): Supabase-URL, anon-Key, E-Mail/Passwort (≥ 6), Anmelden/Registrieren oder „Ohne Cloud starten“; erste Verbindung führt zusammen, wenn beide Seiten Fortschritt haben, sonst Cloud übernehmen bzw. hochladen; Abmelden mit zweitem Tippen.
+- **Was:** Einrichtung (einmal je Gerät): Supabase-URL, anon-Key, E-Mail/Passwort (≥ 6), Anmelden/Registrieren oder „Ohne Cloud starten“; erste Verbindung führt zusammen, wenn beide Seiten Fortschritt haben, sonst Cloud übernehmen bzw. hochladen; gehört die Cloud-Zeile der anderen App, bricht `firstLink` sofort mit klarer Meldung ab und `doAuth` meldet ab (K-DA-11); Abmelden mit zweitem Tippen.
 - **Wo:** `ansichten.js`: `renderSetup`, `doAuth`, `authErr`; `daten.js`: `authCall`, `setSession`, `firstLink`; `start.js`: `A.setup`, `A.setupdone`, `A.login`, `A.signup`, `A.logout`
 - **Daten:** `CFG.sbUrl/sbKey/session/lastMail/setupDone/remoteAt`
 - **Schalter:** `CFG.setupDone` (ohne: jede Ansicht zeigt die Einrichtung)
 - **Hängt zusammen mit:** Zusammenführen, Sicherheitskopie `-vor-sync`, `sameApp`
 - **Test:** keiner in `pruefen.mjs` (Geräte starten mit fertiger Session); `tools/simulation.mjs` (login/signup)
-- **Codes:** E-1007-76, D-1025-22 (F6)
+- **Codes:** E-1007-76, D-1025-22 (F6), E-1207-2 (K-DA-11)
 
 ### Anmelde-Token und Cloud-Anfragen
 - **Was:** Alle Supabase-Aufrufe per REST mit Zeitlimit `SB_TIMEOUT` (25 s); Token wird 60 s vor Ablauf erneuert, bei 401 einmal erzwungen; 4xx außer 408/429 meldet ab (vorher Token eines anderen Tabs übernehmen), Netzfehler nie.
@@ -90,22 +90,22 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** S-1012-125, E-1010-4
 
 ### Hochladen mit Vergleich (und Ausweichweg NO_CAS)
-- **Was:** `pushCloud` schreibt per PATCH nur, wenn `updated_at` der Cloud auf die Millisekunde gleich `CFG.remoteAt` ist (gte/lt); sonst holen, zusammenführen (nicht während Runde, Einstufungstest oder Schließen), bis 3 Versuche; leere Cloud → POST. Upload 1,2 s nach Änderung, in einer Runde 30 s, nach Rundenende ~1 s; alle 60 s erneut; beim Verlassen `keepalive` (< 60 000 Zeichen), beim Zurückkehren Nachholen (F2). Lehnt die Cloud den Vergleich ab (HTTP 400) oder bleibt ein PATCH wirkungslos: für die Sitzung `NO_CAS` = holen → zusammenführen → POST-Upsert, Grund ins Fehlerprotokoll.
-- **Wo:** `daten.js`: `pushCloud`, `pushDone`, `fetchRemote`, `pgMs`, `save`, `PUSH_TIMER`, `PUSH_AT`, `NO_CAS`
-- **Daten:** Tabelle `progress(user_id, data, updated_at)`, `CFG.remoteAt`, `CFG.syncedAt`, `DIRTY`
+- **Was:** `pushCloud` schreibt per PATCH nur, wenn `updated_at` der Cloud auf die Millisekunde gleich `CFG.remoteAt` ist (gte/lt); sonst holen, zusammenführen (nicht während Runde, Einstufungstest oder Schließen), bis 3 Versuche; leere Cloud → POST. Upload 1,2 s nach Änderung, in einer Runde 30 s, nach Rundenende ~1 s; alle 60 s erneut; beim Verlassen `keepalive` (< 60 000 Zeichen), beim Zurückkehren Nachholen (F2). Lehnt die Cloud den Vergleich ab (HTTP 400) oder bleibt ein PATCH wirkungslos: für die Sitzung `NO_CAS` = holen → zusammenführen → POST-Upsert, Grund ins Fehlerprotokoll; danach nachlesen – hat ein anderes Gerät gleichzeitig gespeichert, nächster Durchgang führt zusammen; `CFG.noCas` merkt den Ausweichweg 30 Tage (K-DA-4). Cloud-Zeile der anderen App → nichts schreiben, `foreignCloud` (K-DA-11).
+- **Wo:** `daten.js`: `pushCloud`, `pushDone`, `fetchRemote`, `pgMs`, `save`, `foreignCloud`, `PUSH_TIMER`, `PUSH_AT`, `NO_CAS`
+- **Daten:** Tabelle `progress(user_id, data, updated_at)`, `CFG.remoteAt`, `CFG.syncedAt`, `CFG.noCas` (Zeitpunkt), `CFG.mergedRemote` (`updated` des zuletzt eingearbeiteten Cloud-Stands), `DIRTY`
 - **Schalter:** `SESSION`, `ptBusy()`, `NO_CAS` (je Seitenaufruf)
 - **Hängt zusammen mit:** Zusammenführen, Cloud-Tagesstände und Bericht in die Cloud (nach `pushDone`), Sync-Status, App-Fehler-Protokoll
-- **Test:** `tools/pruefen/sync.mjs` (zwei Geräte, Rundenende, Schließen, Mikrosekunden, Ausweichweg)
-- **Codes:** E-1007-82, E-1010-3, E-1010-4, D-1025-22
+- **Test:** `tools/pruefen/sync.mjs` (zwei Geräte, Rundenende, Schließen, Mikrosekunden, Ausweichweg, K-DA-4 gleichzeitiger POST, K-DA-11 fremde App)
+- **Codes:** E-1007-82, E-1010-3, E-1010-4, D-1025-22, E-1207-2
 
 ### Abgleich beim Start und beim Zurückkehren
-- **Was:** App zeigt sofort den lokalen Stand; `startupPull` holt die Cloud im Hintergrund, erst danach automatische Gesamtanalyse und `ownEnrich`. Cloud neuer und lokal ungesendet (`DIRTY` oder `S.updated !== CFG.syncedAt` – Gleichheit, kein Uhrvergleich; Mikrosekunden auf ms gekürzt) → zusammenführen, sonst ersetzen; Cloud älter/anders → hochladen. Nicht während Runde/Einstufungstest. Auch bei `visibilitychange`, `online`; neuer Tag → neu zeichnen.
+- **Was:** App zeigt sofort den lokalen Stand; `startupPull` holt die Cloud im Hintergrund, erst danach automatische Gesamtanalyse und `ownEnrich`. Cloud-Zeile der anderen App → zuerst abbrechen, nichts merken (K-DA-11). Cloud neuer und lokal ungesendet (`DIRTY` oder `S.updated !== CFG.syncedAt` – Gleichheit, kein Uhrvergleich; Mikrosekunden auf ms gekürzt – oder Ausweichweg in den letzten 30 Tagen, `CFG.noCas`, K-DA-4) → zusammenführen (`CFG.mergedRemote` merken, damit der Upload beim Schließen nicht erneut wartet), sonst ersetzen; Cloud älter/anders → hochladen. Nicht während Runde/Einstufungstest. Auch bei `visibilitychange`, `online`; neuer Tag → neu zeichnen.
 - **Wo:** `daten.js`: `pullCloud`, `startupPull`, `pgMs`, `STARTUP_SYNCED`, `SHOWN_DAY`
 - **Daten:** `CFG.remoteAt/syncedAt`, `DIRTY`, `-vor-sync`
 - **Schalter:** –
 - **Hängt zusammen mit:** Gesamtanalyse (wartet auf `STARTUP_SYNCED`), Zusammenführen, Theme (`applyTheme`)
-- **Test:** `tools/pruefen/sync.mjs` (Uhr geht vor, Mikrosekunden), `tools/pruefen/befunde.mjs` (Gesamtanalyse nach Start-Abgleich)
-- **Codes:** S-1012-121, S-1008-15, E-1010-3
+- **Test:** `tools/pruefen/sync.mjs` (Uhr geht vor, Mikrosekunden, K-DA-4, K-DA-11), `tools/pruefen/befunde.mjs` (Gesamtanalyse nach Start-Abgleich)
+- **Codes:** S-1012-121, S-1008-15, E-1010-3, E-1207-2
 
 ### Zusammenführen zweier Stände
 - **Was:** `mergeStates(L, R)`: Thema mit jüngster Runde gewinnt, Runden beider Seiten im `hist` (max. 30), `best` = Max, Lernschritt `st` der weitere, bei Gleichstand früherer Termin; Karte mit jüngerem `last`; Listen vereinigt und gekappt (gelöst bleibt gelöst); Zähler Max; `daily` gleicher Tag Max je Feld (auch `revTopics`, `newPacks`), sonst jüngerer Tag; Einstellungen: ganzes Objekt mit neuerem `settingsAt`; `sinceGlobal` vom Gerät mit jüngster Gesamtanalyse; je-Gerät-Objekte (`aiStats`, `exStats`, `usage`, `listen`) nach Umfang.
@@ -113,8 +113,8 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Daten:** fast alle `S.*` (nicht: `S.app`, `S.v`)
 - **Schalter:** –
 - **Hängt zusammen mit:** Hochladen, Abgleich, zweiter Tab, erste Verbindung; am Ende überschreiben Zurücksetzen-/Lösch-Merkzeichen
-- **Test:** `tools/pruefen/sync.mjs`, `tools/pruefen/durchlauf.mjs` (Einstellungen, Pakete, Fehlerprotokoll/Nutzung/exLog), `tools/pruefen/befunde.mjs` (je Liste „Abgleich …“), `tools/pruefen/ki.mjs`
-- **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63
+- **Test:** `tools/pruefen/sync.mjs` (Abgleich-Wächter E-1207-13: jedes Feld aus `defaultState()` und jedes `S.<name>` im Code braucht ein Beispiel und bleibt in beiden Richtungen erhalten; Ausnahmen `v`, `app`, `updated`), `tools/pruefen/durchlauf.mjs` (Einstellungen, Pakete, Fehlerprotokoll/Nutzung/exLog), `tools/pruefen/befunde.mjs` (je Liste „Abgleich …“), `tools/pruefen/ki.mjs`
+- **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63, E-1207-13
 
 ### Zurücksetzen- und Lösch-Merkzeichen im Abgleich
 - **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt. `applyRestore` (E-1203-2, K-DA-2): was ein anderes Gerät im Fenster (from, at] einer eingespielten Sicherung gelernt hat, fällt weg.
@@ -147,13 +147,13 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1007-64, E-1007-66
 
 ### Sync-Status und Hinweise
-- **Was:** Anzeige oben rechts (Synchronisiert ✓, Speichert …, Offline, Lokal gespeichert, Sync-Fehler, Bitte neu anmelden, Lädt …); einmaliger Hinweis auf pausiertes Supabase-Projekt; Abbrüche im Hintergrund/≤ 5 s nach Rückkehr nicht ins Fehlerprotokoll.
-- **Wo:** `daten.js`: `setSync`, `syncHint`, `syncErrQuiet`, `VIS_AT`
+- **Was:** Anzeige oben rechts (Synchronisiert ✓, Speichert …, Offline, Lokal gespeichert, Sync-Fehler, Bitte neu anmelden, Lädt …, „Cloud gehört zur anderen App · lokal gesichert“ mit einmaligem Hinweis, `foreignCloud`, K-DA-11); einmaliger Hinweis auf pausiertes Supabase-Projekt; Abbrüche im Hintergrund/≤ 5 s nach Rückkehr nicht ins Fehlerprotokoll.
+- **Wo:** `daten.js`: `setSync`, `syncHint`, `syncErrQuiet`, `foreignCloud`, `VIS_AT`
 - **Daten:** –
 - **Schalter:** –
 - **Hängt zusammen mit:** Hochladen, Abgleich, App-Fehler-Protokoll
 - **Test:** `tools/pruefen/befunde.mjs` (Hintergrund-Abbruch)
-- **Codes:** E-1009-8
+- **Codes:** E-1009-8, E-1207-2
 
 ### Supabase wach halten und Zugriffsschutz prüfen
 - **Was:** Workflow alle 3 Tage: Anfrage an `progress`; ohne Anmeldung dürfen `progress`, `snapshots`, `berichte` weder lesbar noch beschreibbar sein (sonst rot).
@@ -165,22 +165,22 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1008-12, E-1010-6
 
 ### Sicherheitskopien im Gerät
-- **Was:** `safeCopy` legt `<KEY>-vor-sync|-vor-import|-vor-wiederherstellung|-vor-reset|-vor-reset-info|-vor-loeschen` an (Fehler nie werfend, Rückgabe true/false). Den Zeitpunkt jeder `-vor-`-Kopie merkt sie in `<KEY>-kopien-zeit` (`COPY_TIMES`, `copyTimes`; die Kopie selbst bleibt unverändert einspielbar, E-1031-1). `pruneCopies` beim Start: Alter = Kopierzeitpunkt (ohne Angabe: `updated` des kopierten Stands), neueste allgemeine Kopie bleibt, ältere nach `COPY_DAYS` = 7 Tagen weg, Zeitpunkte entfernter Kopien werden vergessen; Reset-Kopie bis Rückgängig oder 7 Tage; `-defekt-` 7 Tage; `-vor-loeschen` bleibt.
-- **Wo:** `daten.js`: `safeCopy`, `pruneCopies`, `COPY_DAYS`, `COPY_TIMES`, `copyTimes`
+- **Was:** `safeCopy` legt `<KEY>-vor-sync|-vor-import|-vor-wiederherstellung|-vor-reset|-vor-reset-info|-vor-loeschen` an (Fehler nie werfend, Rückgabe true/false). Den Zeitpunkt jeder `-vor-`-Kopie merkt sie in `<KEY>-kopien-zeit` (`COPY_TIMES`, `copyTimes`; die Kopie selbst bleibt unverändert einspielbar, E-1031-1). `pruneCopies` beim Start: Alter = Kopierzeitpunkt (ohne Angabe: `updated` des kopierten Stands), neueste allgemeine Kopie bleibt, ältere nach `COPY_DAYS` = 7 Tagen weg, Zeitpunkte entfernter Kopien werden vergessen; Reset-Kopie bis Rückgängig oder 7 Tage; `-defekt-` bleibt, bis sie nach Bestätigung gelöscht wird (K-DA-9); `-vor-loeschen` bleibt. `freeRoom` opfert `-defekt-` erst nach allen anderen Kopien.
+- **Wo:** `daten.js`: `safeCopy`, `pruneCopies`, `freeRoom`, `brokenCopies`, `COPY_DAYS`, `COPY_TIMES`, `copyTimes`
 - **Daten:** localStorage `<APP.id>-v1-vor-*`, `-defekt-<ms>`, `-kopien-zeit` ({Name: Zeitpunkt})
 - **Schalter:** `COPY_DAYS`
 - **Hängt zusammen mit:** Speicher voll (opfert sie), Löschen/Zurücksetzen rückgängig, Rettungsansicht (lädt sie mit herunter)
 - **Test:** `tools/pruefen/befunde.mjs` (D-1014-81, E-1031-1)
-- **Codes:** D-1014-81, S-1012-126, E-1031-1
+- **Codes:** D-1014-81, S-1012-126, E-1031-1, E-1207-2 (K-DA-9)
 
 ### Unlesbarer Speicher und Rettungsansicht
-- **Was:** Unlesbarer Lernstand → `-defekt-<Zeit>`, App startet leer; gesperrter Speicher → Hinweis. Startfehler → Rettungsansicht mit „Rohdaten sichern“ (alle `<id>-v1*` + S, nie CFG) und „Neu laden“; bei Mischversions-Fehlern einmal automatisch neu laden (≤ alle 10 min). Ansichtsfehler → Hinweiskarte.
-- **Wo:** `daten.js`: `load`; `start.js`: `rescue`, `rescueId`, `rescueKey`, `showViewError`, `A.rescuedl`, `A.reload`, Listener `error`; `ansichten.js`: `render`
+- **Was:** Unlesbarer Lernstand → `-defekt-<Zeit>`, App startet leer; „Heute“ zeigt dann „Unlesbarer Lernstand aufgehoben“ mit „Rohdaten sichern“ und „Löschen“ (Rückfrage), bis die Kopie gelöscht ist (K-DA-9); gesperrter Speicher → Hinweis. Startfehler → Rettungsansicht mit „Rohdaten sichern“ (alle `<id>-v1*` + S, nie CFG) und „Neu laden“; bei Mischversions-Fehlern einmal automatisch neu laden (≤ alle 10 min). Ansichtsfehler → Hinweiskarte.
+- **Wo:** `daten.js`: `load`, `brokenCopies`; `start.js`: `rescue`, `rescueId`, `rescueKey`, `showViewError`, `A.rescuedl`, `A.dropbroken`, `A.reload`, Listener `error`; `ansichten.js`: `render`, `renderToday`
 - **Daten:** `<APP.id>-v1-defekt-*`, `sessionStorage <id>-neustart`
 - **Schalter:** –
-- **Hängt zusammen mit:** Sicherung einspielen (versteht Rohdaten-Datei über `aktuell`), App-Fehler-Protokoll
-- **Test:** `tools/pruefen/sync.mjs` (kaputte Daten, Startfehler)
-- **Codes:** E-1007-69
+- **Hängt zusammen mit:** Sicherung einspielen (versteht Rohdaten-Datei über `rawPick`: bester lesbarer Stand statt leerem `aktuell`), App-Fehler-Protokoll
+- **Test:** `tools/pruefen/sync.mjs` (kaputte Daten, K-DA-9, Startfehler), `tools/pruefen/befunde.mjs` (alte `-defekt-`-Kopie bleibt)
+- **Codes:** E-1007-69, E-1207-2 (K-DA-9)
 
 ### Sicherung herunterladen/teilen und Erinnerung
 - **Was:** Datei `<id>-sicherung-<Datum>.json` per Teilen-Menü (Handy) oder Download; Erinnerung auf „Heute“ täglich ohne Cloud, wöchentlich mit Cloud, nie mit Sicherungsdatei am PC; „Später“ = 1 Tag. Nach gescheitertem Teilen wird heruntergeladen, die Erinnerung bleibt.
@@ -193,12 +193,12 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Backup kopieren und Sicherung einspielen
 - **Was:** „Backup kopieren“ zeigt S als Text; „Sicherung einspielen“ nimmt Datei oder Text, auch Rohdaten-Datei und (DT) Einstufungs-Export; Sicherung > 1 Tag älter als der Stand → Rückfrage mit beiden Daten (F7); ersetzt den Stand (`replaceState`, Kopie `-vor-import`).
-- **Wo:** `verwaltung.js`: `importText`, `showOut`, `copyOut`; `start.js`: `A.export`, `A.importopen`, `A.importdo`, `A.pasteimport`, `A.copy`, change `impfile`
+- **Wo:** `verwaltung.js`: `importText`, `rawPick`, `showOut`, `copyOut`; `start.js`: `A.export`, `A.importopen`, `A.importdo`, `A.pasteimport`, `A.copy`, change `impfile`
 - **Daten:** `S.lastBackup`, `-vor-import`, `S.restoreWins`
 - **Schalter:** `APP.features.placement` (`ptImport`)
 - **Hängt zusammen mit:** Zurücksetzen-/Lösch-Merkzeichen (neutralisiert sie im Fenster), Hochladen
 - **Test:** `tools/pruefen/durchlauf.mjs` (Rohdaten, F7), `tools/pruefen/sicherungen.mjs` (Sicherungsdatei einspielen)
-- **Codes:** D-1025-22 (F7), E-1007-69
+- **Codes:** D-1025-22 (F7), E-1007-69, E-1207-2 (K-DA-9: Rohdaten → bester Stand)
 
 ### Automatische Sicherungsdatei am PC
 - **Was:** Nur Chrome/Edge (`showSaveFilePicker`): Datei wählen, wird 3 s nach jeder Änderung überschrieben; Dateizugriff in IndexedDB; nach Neustart ggf. „Sicherungsdatei freigeben“; Ändern/Aus (zweimal tippen).
@@ -210,7 +210,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** –
 
 ### Cloud-Tagesstände und „Älteren Stand laden“
-- **Was:** Nach dem ersten erfolgreichen Upload des Tages je Gerät Upsert in `snapshots(user_id, day)`; älter als 30 Tage gelöscht. Einstellungen listen die Tage; Laden mit zweitem Tippen ersetzt den Stand (Kopie `-vor-wiederherstellung`).
+- **Was:** Nach dem ersten erfolgreichen Upload des Tages je Gerät Upsert in `snapshots(user_id, day)`; älter als 30 Tage gelöscht. Einstellungen listen die Tage; Laden mit zweitem Tippen ersetzt den Stand (Kopie `-vor-wiederherstellung`); Daten der anderen App werden mit klarer Meldung abgelehnt (K-DA-11). Tagesstände entstehen nur nach eigenem Schreiben – bei fremder `progress`-Zeile also nie.
 - **Wo:** `daten.js`: `cloudSnapshot`; `ansichten.js`: `listSnaps`, `loadSnap`; `start.js`: `A.snaps`, `A.loadsnap`
 - **Daten:** Tabelle `snapshots`, `CFG.lastSnapDay`
 - **Schalter:** –
@@ -383,9 +383,9 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Test:** –
 - **Codes:** E-1007-83, S-1014-14
 
-### Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status)
-- **Was:** `thema.mjs`: Themen kompakt ausgeben (`--th`, `--ex`, `--schritt k` …), `--vermerk` schreibt Prüfvermerke. `vorgriff.mjs`: Formen späterer Themen/Schritte in selbst zu bildenden Antworten (Marker `lektionen/vorgriff.json`). `verbformen.mjs`: Verbkarten mit Formzeilen gegen DWDS-Flexionstabellen (nur Deutsch, Netz, auf Abruf). `quellen.mjs`: Wiktionary-Kurzauszug je Wort (`--sprache fi|de`, `--quelle`, `--datei`). `ci-status.mjs`: eine Zeile je GitHub-Prüflauf (`--warten`, `--repo`; Exit 1 bei Fehlschlag).
-- **Wo:** `tools/thema.mjs`, `tools/vorgriff.mjs`, `tools/verbformen.mjs`, `tools/quellen.mjs`, `tools/ci-status.mjs`
+### Werkzeuge für Claude (thema, vorgriff, verbformen, quellen, ci-status, lint)
+- **Was:** `thema.mjs`: Themen kompakt ausgeben (`--th`, `--ex`, `--schritt k` …), `--vermerk` schreibt Prüfvermerke. `vorgriff.mjs`: Formen späterer Themen/Schritte in selbst zu bildenden Antworten (Marker `lektionen/vorgriff.json`). `verbformen.mjs`: Verbkarten mit Formzeilen gegen DWDS-Flexionstabellen (nur Deutsch, Netz, auf Abruf). `quellen.mjs`: Wiktionary-Kurzauszug je Wort (`--sprache fi|de`, `--quelle`, `--datei`). `ci-status.mjs`: eine Zeile je GitHub-Prüflauf (`--warten`, `--repo`; Exit 1 bei Fehlschlag). `lint.mjs` (E-1207-14): alle Skripte in der Reihenfolge von `index.html` als ein gemeinsamer Bereich durch ESLint (nur Fehlerregeln: unbekannte Namen, doppelte Deklarationen und Schlüssel, Unbenutztes, Unerreichbares); Meldung als `datei:zeile`; läuft im Workflow vor der Prüfung.
+- **Wo:** `tools/thema.mjs`, `tools/vorgriff.mjs`, `tools/verbformen.mjs`, `tools/quellen.mjs`, `tools/ci-status.mjs`, `tools/lint.mjs`
 - **Daten:** `lektionen/pruefvermerke.json`, `lektionen/vorgriff.json`, Cache `<tmp>/dwds`
 - **Schalter:** Kommandozeilen-Optionen; `GH_TOKEN`/`GITHUB_TOKEN` (ci-status, nur bei Ablehnung)
 - **Hängt zusammen mit:** `statisch.mjs` (Prüfvermerke, Vorgriff als Hinweis, Aufruf-Tests), Quellenpflicht (CLAUDE.md)
@@ -407,14 +407,14 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **K-DA-1 (mittel) – ✔ behoben (E-1031-1):** `applyWipe` filtert jetzt auch `history` (Feld `d`); offen bleiben `aiAudit`, `aiStats`, `created`. Test `befunde.mjs`. Früher: „Fortschritt löschen“ verspricht, auch den Verlauf auf allen Geräten zu löschen, aber `applyWipe` filtert `S.history` nicht (ebenso bleiben `aiAudit`, `aiStats`, `S.created` per Minimum). `daten.js:applyWipe`. Fix: `history` (und `aiAudit`) in die Filterliste aufnehmen, `created` vom löschenden Gerät.
 - **K-DA-2 (mittel) – ✔ behoben (E-1203-2):** `applyRestore` (nach `applyWipe` in `mergeStates`) verwirft alles aus den Fenstern (max(`from`, `fc`), at] eingespielter Sicherungen mit bekanntem Stand (`from` > 0 und `fc` = jüngster Inhalt der Sicherung, `stateLatest`, weil `updated` nach einem Abgleich älter sein kann als enthaltene Runden; Fenster älterer Versionen ohne `fc` wirken nur auf Merkzeichen): Themen mit Runde im Fenster nimmt es von der anderen Seite (Runden im Fenster aus `hist`, `best` neu), Karten mit `cardMod` im Fenster ebenso (sonst neu), Listen mit `d`, eigene Wörter (`u`), `exLog` (`s`), pausierte Runde. Lerntage und Zähler bleiben.
 - **K-DA-3 (mittel) – ✔ behoben (E-1203-4):** Weicht eine Workflow-Datei ab, übernimmt „Engine übernehmen“ nichts und endet rot (`::error::` je Datei), bis der Hauptchat den Workflow im anderen Repo eingetragen hat.
-- **K-DA-4 (niedrig):** NO_CAS ist nicht atomar (holen → mergen → POST): bei zwei Geräten gewinnt der letzte POST; der Verlierer hat `syncedAt = S.updated` gesetzt und übernimmt später den Cloud-Stand ohne Merge. `daten.js:pushCloud/pullCloud`. Fix: nach dem POST erneut lesen bzw. `syncedAt` erst danach setzen.
+- **K-DA-4 (niedrig) ✔ behoben (E-1207-2: nach dem POST nachlesen, `CFG.noCas` → Holen führt 30 Tage lang zusammen; Test `sync.mjs`):** NO_CAS ist nicht atomar (holen → mergen → POST): bei zwei Geräten gewinnt der letzte POST; der Verlierer hat `syncedAt = S.updated` gesetzt und übernimmt später den Cloud-Stand ohne Merge. `daten.js:pushCloud/pullCloud`. Fix: nach dem POST erneut lesen bzw. `syncedAt` erst danach setzen.
 - **K-DA-5 (niedrig):** „Fortschritt löschen“ setzt auch alle Einstellungen zurück und verteilt sie mit neuem `settingsAt`; der Dialog sagt es nicht. `ansichten.js:doDeleteAll`. Fix: `S.settings`/`settingsAt` übernehmen.
 - **K-DA-6 (niedrig):** Nach geopfertem Lektions-Zwischenspeicher (`freeRoom`) meldet `loadRepoLessons` alle Lektionen als „neu“; offline ohne SW-Kopie fehlen sie ganz. `verwaltung.js:loadRepoLessons`. Fix: Themen mit Eintrag in `S.topics` als bekannt zählen.
 - **K-DA-7 (niedrig):** `S.lastBackup` wird geschrieben und synchronisiert, aber nie gelesen; „Backup kopieren“ beendet die Erinnerung nicht. `start.js` Aktion `export`, `verwaltung.js:backupDue`. Fix: Feld entfernen oder nutzen.
 - **K-DA-8 (niedrig) – ✔ behoben (E-1031-1):** `safeCopy` merkt den Kopierzeitpunkt in `-kopien-zeit`, `pruneCopies` misst daran (Rückfall `updated`) und liest Kopien nur noch ohne Zeitangabe. Test `befunde.mjs`. Früher: `pruneCopies` altert allgemeine Kopien nach `updated` des gesicherten Stands statt nach Kopierzeit → eine frische `-vor-sync`-Kopie eines lange unbenutzten Geräts verschwindet beim nächsten Start. `daten.js:pruneCopies`. Fix: Kopierzeitpunkt mitspeichern.
-- **K-DA-9 (niedrig):** Unlesbarer Lernstand: ohne Cloud startet die App leer ohne Hinweis, die `-defekt-`-Kopie verschwindet nach 7 Tagen; Einspielen einer Rohdaten-Datei nimmt `aktuell` (leer). `daten.js:load/pruneCopies`, `verwaltung.js:importText`. Fix: Hinweis + Löschen nur nach Bestätigung.
+- **K-DA-9 (niedrig) ✔ behoben (E-1207-2: Hinweis auf „Heute“, Löschen nur nach Bestätigung, `freeRoom` opfert sie zuletzt, `rawPick`; Tests `sync.mjs`, `befunde.mjs`):** Unlesbarer Lernstand: ohne Cloud startet die App leer ohne Hinweis, die `-defekt-`-Kopie verschwindet nach 7 Tagen; Einspielen einer Rohdaten-Datei nimmt `aktuell` (leer). `daten.js:load/pruneCopies`, `verwaltung.js:importText`. Fix: Hinweis + Löschen nur nach Bestätigung.
 - **K-DA-10 (niedrig):** `replaceState` ignoriert das Ergebnis von `safeCopy`, obwohl die Rückfrage eine Kopie verspricht (S-1012-126). Fix: bei fehlgeschlagener Kopie warnen wie `doDeleteAll`.
-- **K-DA-11 (niedrig):** Teilen beide Apps ein Supabase-Konto, überschreiben sich die Tagesstände und `progress` bleibt „Sync-Fehler“; nur ein Hinweistext schützt. `daten.js:cloudSnapshot`, `ansichten.js:loadSnap`. Fix: `firstLink` bricht bei fremdem `app` klar ab; Tagesstand nur bei eigener `progress`-Zeile.
+- **K-DA-11 (niedrig) ✔ behoben (E-1207-2: `pullCloud`/`pushCloud` brechen bei fremder Zeile vor allem anderen ab – vorher merkte `pullCloud` deren Zeitstempel und der nächste Upload überschrieb sie –, `firstLink` bricht ab, Hinweis `foreignCloud`; Test `sync.mjs`):** Teilen beide Apps ein Supabase-Konto, überschreiben sich die Tagesstände und `progress` bleibt „Sync-Fehler“; nur ein Hinweistext schützt. `daten.js:cloudSnapshot`, `ansichten.js:loadSnap`. Fix: `firstLink` bricht bei fremdem `app` klar ab; Tagesstand nur bei eigener `progress`-Zeile.
 - **K-DA-12 (niedrig):** `stats.sessions`/`reviews` werden beim Abgleich als Maximum statt Summe geführt – offline auf zwei Geräten Geübtes zählt zu niedrig. `daten.js:mergeStates`. Fix: Zähler je Gerät (wie `usage`).
 - **K-DA-13 (niedrig):** Einstellungen werden als ganzes Objekt nach `settingsAt` übernommen: Theme auf Gerät A und Wörter/Tag offline auf Gerät B → eine Änderung geht verloren. Fix: Zeitstempel je Einstellung.
 - **K-DA-14 (niedrig, unsicher):** `backupBefore` meldet Erfolg, sobald `dl()` nicht wirft; scheitert der Download still, wird ohne Datei gelöscht/zurückgesetzt (Rückgängig-Kopie und Cloud bleiben). `ansichten.js:backupBefore`.
