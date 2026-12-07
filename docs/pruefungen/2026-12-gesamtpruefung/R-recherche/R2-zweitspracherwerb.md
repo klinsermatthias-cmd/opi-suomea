@@ -428,3 +428,156 @@ online nicht erneut geprüft). Reine „falsch“-Meldung ohne Information ist a
 - Richards, J. C. (1971): A non-contrastive approach to error analysis. *English Language Teaching* 25(3), 204–219.
 
 ---
+
+## 6. GER, Can-do-Beschreibungen, Companion Volume 2020, Fortschritt messen, TBLT
+
+### Kernaussage
+- Der **GER** (Europarat 2001) beschreibt Sprachkönnen **handlungsorientiert**: als „Ich kann …“-Beschreibungen (Can-do-Deskriptoren) je Niveau A1–C2 und je Fertigkeit, nicht als Liste von Grammatikkapiteln.
+- Das **Companion Volume 2020** (CV) ergänzt den GER, ersetzt ihn aber nicht:
+  - neue Stufe **Pre-A1** und feinere Beschreibungen für A1 und die C-Stufen;
+  - neue Skalen für **Mediation** (Inhalte für andere zusammenfassen oder erklären), **Online-Interaktion** (Online-Gespräch und -Diskussion; zielgerichtete Online-Transaktionen und Zusammenarbeit), plurilinguale und plurikulturelle Kompetenz sowie Gebärdensprache;
+  - eine überarbeitete **Phonologie-Skala**;
+  - Deskriptoren, die unabhängig von der Modalität (mündlich oder schriftlich) und geschlechtsneutral formuliert sind.
+- **Fortschritt messen:** Ein Niveau ist erst erreicht, wenn man die Can-do-Aufgaben **in der Fertigkeit selbst** lösen kann (Lesen, Hören, Schreiben, Sprechen). Gute Ergebnisse in Lückentests zu einer Grammatikregel sagen das nicht voraus (siehe R2-10).
+- **TBLT** (Task-Based Language Teaching): Man lernt an bedeutungsvollen Aufgaben mit einem Ziel außerhalb der Sprache, z. B. eine Wohnung per Nachricht anfragen. Die Form wird dabei nebenbei gefördert (FonF).
+  - Meta-Analysen finden **positive Effekte**: Bryfonski & McKay 2019 kommen auf d = 0,93. Eine Neuauswertung (Xuan, Cheung & Liu 2025) kommt auf kleinere, aber immer noch mittlere Effekte (g ≈ 0,61).
+  - Kritik (Boers, Bryfonski, Faez & McKay 2021): Was in Studien „TBLT“ heißt, ist sehr uneinheitlich. Die Zahlen sind deshalb vorsichtig zu lesen.
+
+### Evidenz
+- **GER/CV:** Das ist ein **Referenzrahmen, keine Lerntheorie**. Die Deskriptoren sind empirisch skaliert (North 2000; Validierung für das CV 2014–2017). Ihre Aussagekraft zur Lernreihenfolge ist begrenzt. Als gemeinsamer Maßstab für Ziele und Prüfungen (Goethe, telc, YKI) ist er aber **Standard**.
+- **TBLT:** **mittel**. Die Effekte sind positiv, aber die Studien sind uneinheitlich und finden meist im Unterricht statt, mit Sprechen und Partnerarbeit. Für eine Solo-App mit Schreibaufgaben ist der Nutzen **plausibel, aber nicht direkt belegt**.
+- **Selbsteinschätzung mit Can-do-Listen:** Sie hängt mäßig mit Testergebnissen zusammen. Anfänger überschätzen sich eher (Ross 1998, Meta-Analyse, r ≈ 0,6 für Lesen; aus eigenem Wissen, nicht online geprüft). Deshalb besser **Selbsteinschätzung plus Prüfaufgabe** als nur Selbsteinschätzung.
+
+### Folgerungen für die App
+- **R2-29** Jedes Thema bekommt 2–4 **Can-do-Ziele** in einfacher Sprache mit GER-Bezug (z. B. „Ich kann im Café bestellen und nach dem Preis fragen – A1, schriftliche Interaktion“). Sie werden in der Theorie angezeigt und nach dem Thema abgehakt.
+- **R2-30** Eine **Fortschrittsansicht nach Fertigkeit und GER-Niveau** zeigt Lesen, Hören, Schreiben und Wortschatz getrennt und ausdrücklich ohne Sprechen. Die Ansicht beruht auf gelösten Aufgaben, nicht auf der Zahl der freigeschalteten Themen.
+- **R2-31** Jedes Thema endet mit einer **Abschlussaufgabe als echte Alltagsaufgabe**, schriftlich: Nachricht, Formular, E-Mail, Chat-Antwort oder Antwort auf einen Lesetext. Die KI bewertet sie nach Aufgabenerfüllung **und** Form. Das passt zum Grundsatz „Alltagssituation + Grammatik-Baustein“.
+- **R2-32** Die CV-Skala **Online-Interaktion** (Chat, Nachrichten) ist für eine App ohne Sprechtraining die passendste produktive Fertigkeit. Ab A2 sollte es simulierte **Chat-Dialoge** geben, in denen die KI als Gegenüber schriftlich antwortet.
+- **R2-33** Regelmäßige **Standprüfungen nach GER-Niveau**, etwa nach je 8–10 Themen, mit gemischten Aufgaben ohne Themenangabe und ohne Hinweise. So sieht man, was sitzt, wenn man nicht weiß, welche Regel gefragt ist. Prüfungsformate (YKI, Goethe, telc) gehören zu R3/R4.
+- **R2-34** Eine **Wortschatzgrößen-Schätzung** aus dem Kartenstand: gelernte und gefestigte Wörter nach Häufigkeitsband, zusammen mit dem Ziel aus R2-11.
+- **R2-35** **Mediation** auf einfache Art: Ab B1 gibt es für Aurora (Deutsch-Trainer) Aufgaben wie „Fasse diesen deutschen Text in drei Sätzen zusammen“. Für Opi suomea ist das erst später sinnvoll (niedrige Priorität).
+
+### Quellen
+- Council of Europe (2001): *Common European Framework of Reference for Languages: Learning, teaching, assessment.* Cambridge University Press.
+- Council of Europe (2020): *CEFR – Companion Volume.* Strasbourg. https://rm.coe.int/common-european-framework-of-reference-for-languages-learning-teaching/16809ea0d4
+- Piccardo, E. & North, B. (2019/2020): *The CEFR Companion Volume and the action-oriented approach.* Council of Europe. https://rm.coe.int/the-cefr-companion-volume-and-the-action-oriented-approach/1680a88678
+- North, B. (2000): *The development of a common framework scale of language proficiency.* Peter Lang. (aus eigenem Wissen)
+- Bryfonski, L. & McKay, T. H. (2019): TBLT implementation and evaluation: A meta-analysis. *Language Teaching Research* 23(5), 603–632. https://doi.org/10.1177/1362168817744389
+- Boers, F., Bryfonski, L., Faez, F. & McKay, T. (2021): A call for cautious interpretation of meta-analytic reviews. *Studies in Second Language Acquisition* 43(1), 2–24.
+- Xuan, Cheung & Liu (2025): Neuauswertung der TBLT-Meta-Analyse, g ≈ 0,61. (Titel und Zeitschrift nicht online geprüft)
+- Ellis, R. (2003): *Task-based language learning and teaching.* Oxford University Press. (aus eigenem Wissen)
+- Long, M. H. (2015): *Second language acquisition and task-based language teaching.* Wiley-Blackwell. (aus eigenem Wissen)
+- Ross, S. (1998): Self-assessment in second language testing: A meta-analysis and analysis of experiential factors. *Language Testing* 15(1), 1–20. (aus eigenem Wissen, nicht online geprüft)
+
+---
+
+## 7. Erwachsene Selbstlerner: Lernzeit, Erwartungen, Motivation
+
+### Kernaussage
+- **Lernzeit (FSI):** Das Foreign Service Institute der USA schätzt die Unterrichtswochen, die englischsprachige Diplomaten bis zu „professional working proficiency“ (ILR 3, grob B2/C1) brauchen:
+  - **Finnisch: 44 Wochen ≈ 1.100 Unterrichtsstunden.** Im amtlichen 4-Kategorien-Schema ist das **Kategorie III** („hard languages“). Viele populäre Listen verwenden ein 5-Kategorien-Schema und nennen dieselben 44 Wochen „Kategorie IV“. Die Stundenzahl ist überall gleich, nur die Bezeichnung der Kategorie schwankt.
+  - **Deutsch: Kategorie II, 30–36 Wochen ≈ 750–900 Stunden.**
+  - Zum Vergleich Kategorie IV im amtlichen Schema: 88 Wochen ≈ 2.200 Stunden (Arabisch, Chinesisch, Japanisch, Koreanisch).
+  - **Einschränkungen:** Die Zahlen gelten für Englisch als Ausgangssprache und für Intensivunterricht (etwa 25 Stunden pro Woche plus Selbststudium) mit ausgewählten, sprachbegabten Lernern. Sie sind nicht 1:1 auf Selbstlerner mit Deutsch als Ausgangssprache übertragbar.
+  - Die Seite state.gov war im Netz dieser Sitzung **nicht erreichbar**. Die Angaben sind deshalb **nicht amtlich geprüft**, aber über mehrere Sekundärquellen gleich.
+- **Lernzeit (GER):** Cambridge English nennt „guided learning hours“ kumulativ ab null, also Unterrichtsstunden mit Lehrer:
+  - A1 ≈ 90–100, A2 ≈ 180–200, B1 ≈ 350–400, B2 ≈ 500–600.
+  - Alliance Française nennt für B2 560–650 Stunden.
+  - Diese Werte gelten für europäische Sprachen mit verwandter Ausgangssprache. Für **Finnisch mit Deutsch als Ausgangssprache** liegt die Zeit wegen fremden Wortschatzes und Kasussystems deutlich höher. Grobe eigene Schätzung: Faktor 1,5–2, ohne Quelle.
+- **Realistische Erwartung (Rechenbeispiel)** (eigene grobe Schätzung, ohne Quelle): Bei 30 Minuten pro Tag sind das rund 180 Stunden im Jahr. Daraus folgen etwa **A1 nach 4–6 Monaten, A2 nach etwa einem Jahr und B1 eher nach 2–3 Jahren oder mehr.** Lernzeit in der App zählt nur teilweise: Lesen und Hören außerhalb der App sind nötig, um schneller voranzukommen (siehe Block 4).
+- **Motivation:**
+  - **L2 Motivational Self System** (Dörnyei 2005/2009) mit drei Teilen: das Ideal-Selbst („ich als jemand, der Finnisch kann“), das Soll-Selbst (Erwartungen anderer) und die **Lernerfahrung**.
+  - Al-Hoorie 2018 (Meta-Analyse, 32 Berichte, N ≈ 32.000): Alle drei Teile sagen **Anstrengung und Absicht** gut voraus, **tatsächliche Leistung aber nur schwach**.
+  - Neuere Kritik (Al-Hoorie, Hiver & In'nami, SSLA, um 2024) sieht eine „Validierungskrise“: Das Ideal-Selbst lässt sich kaum von Selbstvertrauen trennen.
+- **Selbstbestimmungstheorie** (Deci & Ryan): Motivation hält, wenn **Autonomie, Kompetenzerleben und Eingebundenheit** erfüllt sind. Kompetenzerleben ist in einer Lern-App der stärkste Hebel: sichtbarer, ehrlicher Fortschritt.
+- **Apps und Durchhalten:**
+  - Loewen et al. 2019 (Duolingo, 9 Lerner, ein Semester): Mehr Lernzeit hing mit mehr Lernzuwachs zusammen. Die Motivation schwankte, und die Lerner ärgerten sich über die Lernmaterialien.
+  - Jiang et al. 2021 (Foreign Language Annals): Nach den Anfängerkursen lagen die Lerner beim Lesen und Hören etwa auf dem Stand von Studierenden am Ende des 4. Semesters. Gemessen wurde nur Rezeption, und die Studie wurde von der Firma mitgetragen.
+  - Shortt et al. 2023 (Übersicht zur Duolingo-Forschung 2012–2020): Gamification (Streaks, Punkte) hält Lerner bei der Stange. Die Forschung untersucht aber vor allem Gestaltung und Zufriedenheit, kaum den langfristigen Lernerfolg.
+  - **Kleine tägliche Einheiten** und feste Gewohnheiten helfen beim Dranbleiben. Das ist gut belegt in der Gewohnheitsforschung (Lally et al. 2010; aus eigenem Wissen).
+
+### Evidenz
+- **FSI- und GLH-Zahlen:** **schwach bis mittel**. Es sind institutionelle Erfahrungswerte, keine Studien. Die Größenordnung ist aber stabil und als Erwartungsrahmen brauchbar.
+- **L2MSS:** **mittel** für Motivation und Anstrengung, **schwach** für Leistung. Die Konstrukte werden derzeit methodisch kritisiert.
+- **Gamification und Apps:** **schwach**. Es gibt wenige unabhängige Studien, kleine Stichproben und häufig eine Beteiligung der Anbieter. Plausibel ist: Gamification hilft beim Durchhalten, aber nicht direkt beim Lernen.
+- **Tägliche kleine Einheiten:** **stark** für das Gedächtnis (Spacing, Block 3) und **mittel** für das Durchhalten.
+
+### Folgerungen für die App
+- **R2-36** Eine **ehrliche Prognose „Zeit bis Niveau“**, berechnet aus der tatsächlichen Lernzeit und dem bisherigen Tempo, mit einer Spanne statt Scheingenauigkeit. Eine Erklärung dazu, dass FSI-Werte für Finnisch etwa 1.100 Stunden bis B2/C1 angeben (Deutsch 750–900) und dass Lesen und Hören außerhalb der App die Zeit verkürzen.
+- **R2-37** Ein **frei einstellbares Tagesziel** in Minuten oder Karten, standardmäßig klein (10–20 Minuten). Eine Serie (Streak) mit **Pausentagen bzw. Schutz**, damit ein verpasster Tag nicht alles „zerstört“ und die Motivation nicht kippt.
+- **R2-38** Ein **Schutz gegen Wiederholungsberge**: eine Obergrenze für neue Karten pro Tag und eine Warnung, wenn die Fälligkeiten der nächsten Tage zu hoch werden. Nach einer Pause werden fällige Karten verteilt nachgeholt, nicht alle auf einmal.
+- **R2-39** **Kompetenzerleben sichtbar machen:**
+  - kleine Meilensteine (z. B. „500 Wörter gefestigt“, „erster Lesetext ohne Nachschlagen“);
+  - Rückblick „vor 4 Wochen konntest du das noch nicht“;
+  - Can-do-Ziele aus R2-29 abhaken.
+  
+  Das alles muss ehrlich sein und darf nicht schönfärben (siehe CLAUDE.md, Rolle Opettaja).
+- **R2-40** **Autonomie:** Der Lerner kann selbst wählen, z. B. Thema wiederholen, Lesetext, nur Vokabeln oder nur Hören, innerhalb der strengen Freischaltung. Die App soll keinen Zwang zu einer einzigen Reihenfolge der Übungsarten aufbauen.
+- **R2-41** Das **Ideal-Selbst** stärken, mit niedriger Priorität: Der Lerner nennt beim Start sein persönliches Ziel (z. B. „mit Kollegen in Finnland Nachrichten schreiben“), und die App zeigt es gelegentlich an.
+
+### Quellen
+- Foreign Service Institute (U.S. Department of State): *Foreign Language Training* (Sprachkategorien und Unterrichtswochen). https://www.state.gov/foreign-language-training/ (**in dieser Sitzung nicht erreichbar, Werte über Sekundärquellen**)
+- Cambridge English: *Guided learning hours.* https://support.cambridgeenglish.org/hc/en-gb/articles/202838506-Guided-learning-hours
+- Dörnyei, Z. (2005): *The psychology of the language learner.* Erlbaum. / Dörnyei, Z. (2009): The L2 Motivational Self System. In Dörnyei & Ushioda (Hrsg.), *Motivation, language identity and the L2 self*, 9–42. Multilingual Matters.
+- Al-Hoorie, A. H. (2018): The L2 motivational self system: A meta-analysis. *Studies in Second Language Learning and Teaching* 8(4), 721–754.
+- Al-Hoorie, A. H., Hiver, P. & In'nami, Y. (2024): The validation crisis in the L2 motivational self system tradition. *Studies in Second Language Acquisition.* https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/validation-crisis-in-the-l2-motivational-self-system-tradition/B3C44AE6CCAB93C1C68605A5BFBBF34C
+- Deci, E. L. & Ryan, R. M. (2000): The „what“ and „why“ of goal pursuits. *Psychological Inquiry* 11(4), 227–268. (aus eigenem Wissen)
+- Loewen, S. et al. (2019): Mobile-assisted language learning: A Duolingo case study. *ReCALL* 31(3), 293–311. https://www.cambridge.org/core/journals/recall/article/abs/mobileassisted-language-learning-a-duolingo-case-study/A4D7C8F71782A37D258C19F357DDBCBE
+- Jiang, X. et al. (2021): Evaluating the reading and listening outcomes of beginning-level Duolingo courses. *Foreign Language Annals* 54(4), 974–1002. https://experts.nau.edu/en/publications/evaluating-the-reading-and-listening-outcomes-of-beginning-level-/
+- Shortt, M., Tilak, S., Kuznetcova, I., Martens, B. & Akinkuolie, B. (2023): Gamification in mobile-assisted language learning: a systematic review of Duolingo literature from public release of 2012 to early 2020. *Computer Assisted Language Learning* 36(3), 517–554.
+- Lally, P. et al. (2010): How are habits formed. *European Journal of Social Psychology* 40(6), 998–1009. (aus eigenem Wissen)
+
+---
+
+## Soll-Anforderungen R2
+
+Priorität: **hoch** = gut belegt und für beide Apps zentral; **mittel** = belegt oder plausibel, deutlicher Nutzen; **niedrig** = schwach belegt oder später sinnvoll.
+
+| Nr. | Anforderung | Begründung / Quelle | Priorität |
+|---|---|---|---|
+| R2-1 | Viel verständlicher Input (Lese- und Hörtexte), nicht nur Karten und Lückensätze | Krashen 1982; Block 4 (Jeon & Day 2016) | hoch |
+| R2-2 | Schriftlicher Output als Pflicht (Übersetzen ins Ziel, freie Sätze, Dialoge) | Swain 1985/1995 | hoch |
+| R2-3 | Rückmeldung zu freier Produktion zeigt die Lücke zur richtigen Form | Long 1996; Schmidt 1990 | hoch |
+| R2-4 | Zielformen im Input hervorheben (Endung, Stufenwechsel) | Schmidt 1990; Input Enhancement | mittel |
+| R2-5 | Grammatik erst explizit erklären, dann üben | Norris & Ortega 2000; Spada & Tomita 2010 | hoch |
+| R2-6 | Verstehensübungen im Stil der Processing Instruction (Form trägt die Bedeutung) | VanPatten; Shintani, Li & Ellis 2013 | mittel |
+| R2-7 | Produktive Übungen zu jeder Regel | DeKeyser 2007 (Übung ist fertigkeitsspezifisch) | hoch |
+| R2-8 | Übungsweg je Regel von kontrolliert zu frei | DeKeyser 2007, Skill Acquisition | hoch |
+| R2-9 | Grammatik kehrt später in bedeutungsorientierten Aufgaben wieder | Long 1991 (FonF); Spacing | mittel |
+| R2-10 | Erfolg nicht nur mit Lückentests messen | Norris & Ortega 2000 (Effekte bei freier Produktion kleiner) | hoch |
+| R2-11 | Wortschatz nach Häufigkeit; Ziele A1 ≈ 500–1.000 … B2 ≈ 3.500–4.000 | Milton & Alexiou 2009; Nation 2006 | hoch |
+| R2-12 | Beide Richtungen mit aktivem Abruf, Richtung Deutsch → Ziel getippt | Webb 2009; Nakata 2011 | hoch |
+| R2-13 | Wachsende Abstände wichtiger als der genaue Algorithmus | Kim & Webb 2022; Nakata 2015 | mittel |
+| R2-14 | Neue Karte in der ersten Sitzung bis zum ersten richtigen Abruf | Nakata 2017 | mittel |
+| R2-15 | Beispielsatz bzw. Chunk auf der Karte; Verben mit Rektion | Boers & Lindstromberg 2012; Pellicer-Sánchez & Boers 2019 | mittel |
+| R2-16 | Finnisch: Stammformen (Genitiv, Partitiv, Verbstamm) auf der Karte | Folgerung aus Nation 2013 (Wortwissen umfasst Form) | hoch |
+| R2-17 | Lesetexte mit ≥ 95 % (besser 98 %) bekannter Wörter; App berechnet die Abdeckung | Hu & Nation 2000; Laufer & Ravenhorst-Kalovski 2010 | hoch |
+| R2-18 | Lesetexte früh, nicht erst ab Thema 10; Lesebibliothek | Nakanishi 2015; Waring & Takaki 2003 | hoch |
+| R2-19 | Audio zu jedem Text zum Mitlesen; Wörter antippbar | Brown, Waring & Donkaewbua 2008; Webb & Chang 2015 | mittel |
+| R2-20 | Hörzyklus mit Stufen und langsamer Wiedergabe | Vandergrift & Goh 2012 | mittel |
+| R2-21 | Diktat-Format, für Finnisch mit Längen-Minimalpaaren | Nation & Newton 2009; Wajnryb 1990 | mittel |
+| R2-22 | Offen anzeigen, welche Fertigkeiten trainiert werden (kein Sprechen) | Folgerung aus Swain und DeKeyser | mittel |
+| R2-23 | Informatives Feedback bei jeder falschen Antwort | Li 2010; Lyster & Ranta 1997 | hoch |
+| R2-24 | Erst Prompt (Hinweis, zweiter Versuch), dann Lösung | Lyster & Saito 2010 | hoch |
+| R2-25 | Fehler nach Art klassifizieren und speichern | Corder 1967; Richards 1971 | mittel |
+| R2-26 | Keine Tippfehler-Toleranz bei Länge und ä/ö/y | Finnische Phonologie (Länge unterscheidet Bedeutung) | hoch |
+| R2-27 | KI-Feedback mit fester Struktur: Fehler, Korrektur, Regel | Lyster & Ranta 1997; Heift 2004 | hoch |
+| R2-28 | Fehlerhafte Items sofort und später verteilt wiederholen | Li 2010; Spacing (Block 3) | hoch |
+| R2-29 | 2–4 Can-do-Ziele je Thema mit GER-Bezug | Europarat 2001/2020 | mittel |
+| R2-30 | Fortschritt je Fertigkeit und GER-Niveau statt Themenzahl | Europarat 2020 (CV) | mittel |
+| R2-31 | Jedes Thema endet mit einer schriftlichen Alltagsaufgabe | Bryfonski & McKay 2019; Ellis 2003 | mittel |
+| R2-32 | Schriftliche Chat-Dialoge mit KI-Gegenüber ab A2 | CV 2020, Skala Online-Interaktion | mittel |
+| R2-33 | Gemischte Standprüfungen ohne Themenangabe je 8–10 Themen | Folgerung aus R2-10; DeKeyser 2007 | mittel |
+| R2-34 | Wortschatzgröße nach Häufigkeitsband schätzen und anzeigen | Milton & Alexiou 2009 | niedrig |
+| R2-35 | Mediationsaufgaben (zusammenfassen) ab B1, zuerst im Deutsch-Trainer | CV 2020, Mediationsskalen | niedrig |
+| R2-36 | Ehrliche Prognose „Zeit bis Niveau“ mit Spanne | FSI (Finnisch ≈ 1.100 h, Deutsch 750–900 h); Cambridge GLH | mittel |
+| R2-37 | Kleines, einstellbares Tagesziel; Serie mit Pausenschutz | Lally et al. 2010; Deci & Ryan 2000 | mittel |
+| R2-38 | Schutz gegen Wiederholungsberge (Limit neue Karten, verteiltes Nachholen) | Spacing (Block 3); Durchhalten | hoch |
+| R2-39 | Kompetenzerleben ehrlich sichtbar machen (Meilensteine, Rückblick) | Deci & Ryan 2000; Dörnyei 2009 (Lernerfahrung) | mittel |
+| R2-40 | Wahlfreiheit bei der Übungsart innerhalb der Freischaltung | Deci & Ryan 2000 (Autonomie) | niedrig |
+| R2-41 | Persönliches Ziel (Ideal-Selbst) erfassen und gelegentlich zeigen | Dörnyei 2009; Al-Hoorie 2018 (schwacher Leistungsbezug) | niedrig |
+
+### Hinweise zur Prüfbarkeit
+- **Nicht online geprüft** (aus eigenem Wissen): Heift 2004, Ross 1998, Lally et al. 2010, Deci & Ryan 2000, North 2000, Ellis 2003, Long 2015; die genaue Angabe zu Xuan, Cheung & Liu 2025; die Autoren von Kang, Sok & Han 2019; Chang 2012.
+- **Nicht erreichbar** im Netz dieser Sitzung: `www.state.gov` (FSI-Liste) und `www.switchboardta.org`. Die FSI-Werte stammen deshalb aus Sekundärquellen. Für eine amtliche Prüfung müssten diese Hosts in den Netzwerkeinstellungen erlaubt werden.
+- **Eigene Schätzungen ohne Quelle:** Faktor 1,5–2 für Finnisch gegenüber GLH-Werten; Zeitprognose bei angenommenen 30 Minuten pro Tag.
