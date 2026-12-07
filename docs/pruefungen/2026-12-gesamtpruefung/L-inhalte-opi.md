@@ -26,11 +26,13 @@ Chat „Opi suomea (Lerninhalte)“, 7.12.2026, Effort high. Während der Prüfu
 | **F-1207-10** | `lektionen/auswertung-starter.md` und `auswertung-auftrag.md` beschreiben eine Routine, die seit 13.10. abgeschaltet ist (F-1013-12). | gering | klein | inhalte.md, Abschnitt „Routine … ABGESCHALTET“ | Beide Dateien nach `docs/archiv/` verschieben und in inhalte.md auf das Archiv verweisen. Das spart Suchtreffer und vermeidet Verwechslungen. |
 
 ### Formen und Quellen
-`quellen.mjs` (Wiktionary) über die Liste der 1796 verschiedenen Formen. Stand beim Schreiben: 1446 abgefragt, der Lauf geht weiter.
-- **772 mit Eintrag** (Wortart/Deklination/Bedeutung gefunden).
-- **501 als Formseite** („Abschnitt gefunden, aber keine Vorlagen“). Wiktionary kennt die Form also als finnische Flexionsform, z. B. *aamiaista*.
-- **173 nicht erreichbar**. Das kommt fast sicher von Netz- bzw. Ratenlimit: Darunter sind Grundwörter wie *kauppa, keittiö, Helsingissä*, die es sicher gibt. Ich habe alle 173 von Hand durchgesehen und jede Form gegen ihre Grundform und Endung geprüft (z. B. *pukeudun/pukeudut/pukeutuu* Typ 1 mit Stufenwechsel t:d, *imuroin* Typ 1, *raiteelle* ← *raide*, *kahdeltatoista*, *kymmenentenä*). Gefunden habe ich **keine falsche Form**. Echte Nicht-Treffer sind nur Bruchstücke und nichtfinnische Wörter: Endungen (*-ssä, -issä*), deutsche Wörter aus Erklärungen (*Montag, Mehrzahl*) und Eigennamen (*Linz, Steyr, Graz, Matthias*).
-- Die übrigen ≈ 350 Formen (Buchstaben *t*–*ö*) waren beim Schreiben noch nicht abgefragt. Gibt es dort Auffälligkeiten, kommen sie als Nachtrag.
+`quellen.mjs` (Wiktionary) über alle 1796 verschiedenen Formen. Der Lauf ist abgeschlossen (Endstand, Nachtrag 7.12. abends).
+- **965 mit Eintrag**: Wortart, Deklination oder Bedeutung gefunden.
+- **632 als Formseite** („Abschnitt gefunden, aber keine Vorlagen“). Wiktionary führt sie also als finnische Flexionsform, z. B. *aamiaista*.
+- **199 nicht erreichbar**: Darunter sind Grundwörter wie *kauppa*, *keittiö* und *Helsingissä*, die es sicher gibt. Wahrscheinlich hat ein Netz- oder Abruflimit die Antwort verhindert.
+  - Alle 199 habe ich von Hand gegen Grundform und Endung geprüft, z. B. *pukeudun/pukeudut/pukeutuu* (Typ 1, Stufenwechsel t:d), *imuroin* (Typ 1), *raiteelle* ← *raide*, *kahdeltatoista*, *kymmenentenä*, *yhdeksäntenä*, *vappuna*, *villapaitaa*, *(ei) väsytä*.
+  - **Keine falsche Form** darunter.
+  - Echte Nicht-Treffer sind nur: Endungen (*-ssä, -issä*), deutsche Wörter aus Erklärungen (*Montag, Mehrzahl*) und Eigennamen (*Linz, Steyr, Graz, Matthias, Virtanen*).
 - **Ergebnis:** In Übungen und Vokabeln habe ich keinen Formfehler gefunden. Schon vor der Prüfung hatten `pruefen.mjs` und die Prüfvermerke alle Themen abgedeckt.
 
 ### Erklärungen (Regel- und Tipp-Absätze aller 58 Themen)
