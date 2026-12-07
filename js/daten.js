@@ -837,14 +837,10 @@ async function pushCloud(keepalive) {
           setSync("err");
           return;
         }
-        applyTheme();
         S.updated = Date.now();
         writeLocal();
         merged = row.data.updated;
-        if (!SESSION) {
-          render();
-          toast("Mit anderem Gerät zusammengeführt ✓");
-        }
+        onStateReplaced("Abgleich beim Hochladen", "Mit anderem Gerät zusammengeführt ✓");
       }
       CFG.remoteAt = ru;
       saveCfg();
@@ -1009,7 +1005,7 @@ function replaceState(o, copyName) {
   }
   if (copyName && prev) safeCopy(copyName, prev);
   SETTINGS_SNAP = JSON.stringify(S.settings || {});
-  applyTheme();
+  onStateReplaced("Wiederherstellen", false);
   save();
 }
 /* Wort-Erklärungen des Coachs (S.gloss): lokale Fassung gewinnt; dieselbe Erklärung (gleiche aid) mit ⚑ auf einem Gerät –
@@ -1419,13 +1415,13 @@ async function pullCloud() {
         if (!adoptState(() => mergeStates(S, remote), "Abgleich (Zusammenführen)")) return false;
         CFG.mergedRemote = remote.updated;
         saveCfg();
-        applyTheme();
+        onStateReplaced("Abgleich", false);
         save();
         return true;
       }
       if (!adoptState(() => JSON.parse(JSON.stringify(remote)), "Abgleich (Übernehmen)")) return false;
       writeLocal();
-      applyTheme();
+      onStateReplaced("Abgleich", false);
       DIRTY = false;
       CFG.syncedAt = S.updated;
       saveCfg();
@@ -1461,7 +1457,7 @@ async function firstLink() {
     /* Beide haben Fortschritt (auch nur Einstufungstest): zusammenführen statt einen Stand zu ersetzen */
     safeCopy("-vor-sync", S); /* Zusammenführen verliert nichts; die Kopie bleibt für den Notfall */
     if (!adoptState(() => mergeStates(S, remote), "Erste Verbindung")) throw new Error("Cloud-Stand ungültig");
-    applyTheme();
+    onStateReplaced("Erste Verbindung", false);
     CFG.remoteAt = pgMs(
       row.updated_at
     ); /* F6 (D-1025-22): wie überall Postgres-Zeitstempel über pgMs */ /* Hochladen vergleicht mit diesem Cloud-Stand – kein zweites Zusammenführen */
@@ -1473,7 +1469,7 @@ async function firstLink() {
     if (!adoptState(() => JSON.parse(JSON.stringify(remote)), "Erste Verbindung"))
       throw new Error("Cloud-Stand ungültig");
     writeLocal();
-    applyTheme();
+    onStateReplaced("Erste Verbindung", false);
     DIRTY = false;
     CFG.syncedAt = S.updated;
     CFG.remoteAt = pgMs(row.updated_at);
@@ -1514,10 +1510,7 @@ async function load() {
 let STARTUP_SYNCED = false;
 async function startupPull() {
   try {
-    if (cloudOn() && (await pullCloud())) {
-      if (!SESSION) render();
-      toast("Fortschritt aus der Cloud geladen ✓");
-    }
+    if (cloudOn() && (await pullCloud())) onStateReplaced("Start", "Fortschritt aus der Cloud geladen ✓");
   } finally {
     STARTUP_SYNCED = true;
     maybeAutoGlobal();
@@ -1563,10 +1556,8 @@ document.addEventListener("visibilitychange", async () => {
   const day = todayKey(),
     newDay = day !== SHOWN_DAY;
   SHOWN_DAY = day;
-  if (await pullCloud()) {
-    render();
-    toast("Mit anderem Gerät synchronisiert ✓");
-  } else if (newDay && !SESSION) render(); /* über Nacht offen gelassen: Heute zeigt den neuen Tag */
+  if (await pullCloud()) onStateReplaced("Rückkehr zur App", "Mit anderem Gerät synchronisiert ✓");
+  else if (newDay) onStateReplaced("Neuer Tag", true); /* über Nacht offen gelassen: Heute zeigt den neuen Tag */
 });
 window.addEventListener("pagehide", () => {
   flushSave();
@@ -1594,11 +1585,7 @@ window.addEventListener("storage", e => {
   if (!adoptState(() => mergeStates(S, o), "Zweiter Tab")) return;
   S.updated = o.updated;
   writeLocal();
-  DICT = null;
-  if (!SESSION) {
-    applyTheme();
-    render();
-  }
+  onStateReplaced("Zweiter Tab", true);
 });
 window.addEventListener("online", () => {
   if (DIRTY) pushCloud();
@@ -1661,8 +1648,10 @@ async function setupAutoFile(change) {
       (change ? "Neuer Speicherort gewählt" : "Sicherungsdatei eingerichtet") +
         " – wird nach jeder Änderung überschrieben ✓"
     );
-    render();
-  } catch (e) {}
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 async function stopAutoFile() {
   clearTimeout(FILE_TIMER);
@@ -1674,7 +1663,6 @@ async function stopAutoFile() {
   CFG.lastFileWrite = 0;
   saveCfg();
   toast("Automatische Sicherung ausgeschaltet – die bisherige Datei bleibt erhalten");
-  render();
 }
 async function writeAutoFile(interactive) {
   if (!CFG.autoFile) return;

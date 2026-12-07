@@ -137,3 +137,8 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 
 ## 7.12.2026 – Beispielsatz auf der Vokabelkarte (E-1207-5)
 Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst eines laufenden Themas): erst Übersetzungs- und Satzbau-Übungen mit Übersetzung, sonst ein Lückensatz ohne Übersetzung. Das Wort ist fett, alle Wörter sind antippbar. Zuordnung nur sicher (Grundform oder Wörterbuch-Eintrag der Karte), keine geratenen Endungen; Wendungen nur als ganze Folge. Abdeckung etwa 51 % (Opi) – der Rest hat keinen passenden Satz.
+
+## 7.12.2026 – Speicher-Schicht meldet Übernahmen über eine Stelle (E-1207-16)
+- `daten.js` ruft `render`/`applyTheme` nicht mehr direkt auf; alle 8 Übernahme-Stellen (Abgleich, erste Verbindung, Wiederherstellen, zweiter Tab, Start, Rückkehr, neuer Tag) rufen `onStateReplaced(reason, show)` in `start.js`.
+- Der Haken verwirft zusätzlich Wörterbuch und Beispielsatz-Zwischenspeicher bei jeder Übernahme (vorher nur beim zweiten Tab); sonst unverändert.
+- Sicherungsdatei: neu gezeichnet wird in den Aktionen. Wächter in `statisch.mjs`, Laufzeittest in `befunde.mjs`; Vorbereitung für E-1207-17.

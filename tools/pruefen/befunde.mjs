@@ -24,6 +24,22 @@ export default async function befunde(P) {
     if (!(await m.evaluate(lid => !!T(lid) && !S.packs.length, lid))) fail("E-1008-7: nach Neustart ohne lektionen.json fehlen die Lektionen");
     await m.context().close(); }
 
+  // E-1207-16: Stand aus zweitem Tab → onStateReplaced: Wörterbuch verworfen, Farbschema übernommen, neu gezeichnet
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(() => {
+      buildDict();
+      const o = JSON.parse(JSON.stringify(S));
+      o.updated = (S.updated || 0) + 1000; o.settings.theme = "dark";
+      let drawn = 0, why = ""; const r0 = render, h0 = onStateReplaced;
+      render = () => { drawn++; r0(); }; onStateReplaced = (w, sh) => { why = w; h0(w, sh); };
+      window.dispatchEvent(new StorageEvent("storage", { key: KEY, newValue: JSON.stringify(o) }));
+      render = r0; onStateReplaced = h0;
+      return { why, dict: DICT === null, theme: document.documentElement.dataset.theme, drawn, s: S.settings.theme };
+    });
+    if (r.why === "Zweiter Tab" && r.dict && r.theme === "dark" && r.drawn === 1 && r.s === "dark") ok("Stand-Wechsel aus zweitem Tab läuft über onStateReplaced (E-1207-16)");
+    else fail("E-1207-16 onStateReplaced: " + JSON.stringify(r));
+    await q.context().close(); }
+
   // E-1207-5: Beispielsatz auf der Kartenrückseite – Grundform, Wendung, Lückensatz; keine geratene Endung, nicht die Wendung allein
   { const q = await device({ setupDone: true });
     const r = await q.evaluate(() => {

@@ -253,7 +253,7 @@
 | Zurücksetzen- und Lösch-Merkzeichen im Abgleich | f | `applyResets`, `applyWipe` |
 | Pausierte Runde | f → c | `activeDone`, `applyWipe` |
 | Zweiter Tab | f | `storage`, `adoptState` |
-| Sichere Übernahme fremder Stände | f | `adoptState`, `sameApp`, `replaceState` |
+| Sichere Übernahme fremder Stände | f | `adoptState`, `sameApp`, `replaceState`, `onStateReplaced` |
 | Sync-Status und Hinweise | f | `setSync`, `syncHint`, `syncErrQuiet` |
 | Supabase wach halten und Zugriffsschutz prüfen | f | `.github/workflows/supabase-wach-halten.yml` |
 | Sicherheitskopien im Gerät | f | `safeCopy`, `pruneCopies`, `COPY_DAYS` |
@@ -305,7 +305,7 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **„Nochmal“ `c.ag`, Problemwort** (e): `rateCard`/`practiceRate`, `leechTick`. Gewinnt: letzte lokale Bewertung.
 - **Wörterbuch `DICT`** (e): `GLOSS_EXTRA` > Kurs > Formen > eigene Wörter > Ableitungen; dann `S.gloss` > Heuristiken. Erster Treffer gewinnt.
 - **Eigene Wörter `S.own`** (e): Speichern, Merken, `ownEnrich`, Löschen → `mergeOwn`. Gewinnt: höheres `u`.
-- **Lernstand und Cloud** (f): `save` → zweiter Tab → `pullCloud` → `pushCloud` → `replaceState`. Inhaltlich `mergeStates`, zuletzt `applyResets`/`applyWipe` (außer im `restoreWins`-Fenster).
+- **Lernstand und Cloud** (f): `save` → zweiter Tab → `pullCloud` → `pushCloud` → `replaceState`. Jede Übernahme meldet sich bei der Anzeige nur über `onStateReplaced` (E-1207-16). Inhaltlich `mergeStates`, zuletzt `applyResets`/`applyWipe` (außer im `restoreWins`-Fenster).
 - **Einstellungen `S.settings`** (f): ganzes Objekt, jüngstes `settingsAt` gewinnt (K-DA-13).
 - **Themenliste `TOPICS`** (a, f): `BASE_TOPICS` + `REPO_PACKS` + `S.packs` → `rebuildTopics`. Gewinnt: größte gültige Fassung.
 - **Kopien und Sicherungserinnerung** (f): `safeCopy` → `freeRoom` → `pruneCopies`; `autoFile` schaltet die Erinnerung ab.

@@ -65,6 +65,12 @@ const REAL = vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/app.js"), "u
   else if (dup.length || miss.length || orphan.length) fail(`Aktionen: doppelt ${dup.join(", ") || "–"}, Knöpfe ohne Aktion ${miss.join(", ") || "–"}, Aktionen ohne Knopf ${orphan.join(", ") || "–"}`);
   else ok(`Aktionen: ${keys.length} eindeutig, jeder Knopf hat eine Aktion und jede Aktion einen Knopf`); }
 
+/* E-1207-16: Speicher/Sync (daten.js) erreicht die Anzeige nur über onStateReplaced – kein direktes Neuzeichnen */
+{ const d = fs.readFileSync(path.join(ROOT, "js/daten.js"), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  const hits = ["render(", "applyTheme(", "DICT = null"].filter(x => d.includes(x));
+  if (hits.length) fail("daten.js ruft die Anzeige direkt auf (" + hits.join(", ") + ") – über onStateReplaced melden (E-1207-16)");
+  else ok("daten.js meldet Stand-Wechsel nur über onStateReplaced (E-1207-16)"); }
+
 /* Hover-Effekte nur für Maus/Touchpad (am Handy bleibt sonst die zuletzt getippte Stelle eingefärbt) */
 { const css = fs.readFileSync(path.join(ROOT, "app.css"), "utf8").replace(/@media \(hover:hover\)\{[^{}]*\{[^}]*\}\}/g, "");
   if (/:hover/.test(css)) fail("CSS: :hover außerhalb von @media (hover:hover)"); else ok("Hover-Effekte nur mit Maus"); }

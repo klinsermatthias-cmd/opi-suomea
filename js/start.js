@@ -59,7 +59,7 @@ const A = {
   },
   snaps: () => listSnaps(),
   loadsnap: (day, b) => loadSnap(day, b),
-  autofile: () => setupAutoFile(false),
+  autofile: () => setupAutoFile(false).then(ok => ok && render()),
   resettopic: id => {
     $("#topresetbox").innerHTML =
       `<p>Zur Bestätigung <b>ZURÜCKSETZEN</b> eintippen. Vorher wird automatisch eine Sicherungsdatei gespeichert.</p><input id="topconf" class="inp" autocomplete="off" autocapitalize="characters" spellcheck="false" autocorrect="off" placeholder="ZURÜCKSETZEN"><div class="btnrow"><button class="btn ghost" data-act="topresetno">Abbrechen</button><button class="btn danger" id="topgo" data-act="topresetgo" data-id="${id}" disabled>Thema zurücksetzen</button></div>`;
@@ -67,14 +67,14 @@ const A = {
   },
   topresetgo: id => doResetTopic(id),
   topresetno: () => render(),
-  autofilechange: () => setupAutoFile(true),
+  autofilechange: () => setupAutoFile(true).then(ok => ok && render()),
   autofileoff: (id, b) => {
     if (!b.dataset.sure) {
       b.dataset.sure = "1";
       b.textContent = "Wirklich aus?";
       return;
     }
-    stopAutoFile();
+    stopAutoFile().then(() => render());
   },
   fileperm: () => writeAutoFile(true).then(() => render()),
   offline: () => downloadOffline(),
@@ -664,6 +664,18 @@ function applyTheme() {
 }
 if (DARK_MQ && DARK_MQ.addEventListener) DARK_MQ.addEventListener("change", applyTheme);
 applyTheme();
+/* Einzige Stelle, über die die Speicher-/Sync-Schicht (daten.js) die Anzeige erreicht (E-1207-16): ein Stand wurde
+   übernommen (Abgleich, Wiederherstellen, zweiter Tab) oder der Tag hat gewechselt. Zwischenspeicher, die vom Stand
+   abhängen, verwerfen und das Farbschema setzen; mit show (true oder Meldungstext) auch neu zeichnen – während einer
+   Übung nicht, damit sie nicht abbricht. reason nennt den Auslöser (für Tests und Fehlersuche). */
+function onStateReplaced(reason, show) {
+  DICT = null;
+  EXSENT = { sig: null, m: new Map() };
+  applyTheme();
+  if (!show) return;
+  if (!SESSION) render();
+  if (typeof show === "string") toast(show);
+}
 /* Neue Version: Die Veröffentlichung legt version.json (Commit-Kennung) ab. Weicht sie vom Stand beim Start ab,
    erscheint ein Hinweis zum Neuladen. Eine laufende Übung bleibt dabei gespeichert (S.active). */
 let APP_VERSION = null;

@@ -160,3 +160,4 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | Sicherheitskopie eines unlesbaren Stands nie automatisch löschen – nur nach Bestätigung, Hinweis bis dahin sichtbar | E-1207-2 | `sync.mjs`, `befunde.mjs` (K-DA-9) |
 | Testgeräte vor dem Schließen auf ihren Upload warten lassen (`PUSHING`/`DIRTY`) – sonst überschreibt er den nächsten Test | E-1207-2 | `sync.mjs` |
 | Beispielsatz auf der Vokabelkarte: Wort nur über sichere Zuordnung markieren (Grundform, Wörterbuch `card`/`base`), nie über geratene Endung oder KI-Glosse; Satz nur aus der Wendung selbst gilt nicht | E-1207-5 | `befunde.mjs` |
+| Speicher-/Sync-Code (`daten.js`) zeichnet nie selbst neu: nach einer Übernahme `onStateReplaced(reason, show)` aufrufen – sonst bleiben Wörterbuch, Beispielsätze oder Farbschema veraltet | E-1207-16 | `statisch.mjs`, `befunde.mjs` |

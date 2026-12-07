@@ -130,7 +130,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 
 ### Zweiter Tab
 - **Was:** `storage`-Ereignis: neuerer Lernstand eines anderen Tabs derselben App wird zusammengeführt (nicht während einer Runde neu gezeichnet), Konfiguration neu geladen.
-- **Wo:** `daten.js`: Listener `storage`, `adoptState`
+- **Wo:** `daten.js`: Listener `storage`, `adoptState`; `start.js`: `onStateReplaced`
 - **Daten:** `<APP.id>-v1`, `<APP.id>-config`
 - **Schalter:** –
 - **Hängt zusammen mit:** Zusammenführen, Token-Übernahme
@@ -138,13 +138,13 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1007-64
 
 ### Sichere Übernahme fremder Stände
-- **Was:** `adoptState` baut den neuen Stand, migriert und rollt bei Fehler zurück (Eintrag im Fehlerprotokoll); `sameApp` lehnt Daten mit fremdem `app` ab; `replaceState` (ganzen Stand ersetzen) prüft, übernimmt `wiped`/`resets`, legt Wiederherstellungsfenster an, speichert Kopie des alten Stands.
-- **Wo:** `daten.js`: `adoptState`, `sameApp`, `replaceState`
+- **Was:** `adoptState` baut den neuen Stand, migriert und rollt bei Fehler zurück (Eintrag im Fehlerprotokoll); `sameApp` lehnt Daten mit fremdem `app` ab; `replaceState` (ganzen Stand ersetzen) prüft, übernimmt `wiped`/`resets`, legt Wiederherstellungsfenster an, speichert Kopie des alten Stands. Nach jeder Übernahme (Abgleich, erste Verbindung, Wiederherstellen, zweiter Tab, Start, Rückkehr, neuer Tag) meldet `daten.js` sich nur über `onStateReplaced(reason, show)` (`start.js`): verwirft `DICT`/`EXSENT`, setzt das Farbschema, zeichnet mit `show` neu (nicht während einer Runde) und zeigt einen Meldungstext. `daten.js` ruft `render`/`applyTheme` nie direkt auf (E-1207-16).
+- **Wo:** `daten.js`: `adoptState`, `sameApp`, `replaceState`; `start.js`: `onStateReplaced`
 - **Daten:** `S.restoreWins`, `SETTINGS_SNAP`
 - **Schalter:** –
-- **Hängt zusammen mit:** Abgleich, zweiter Tab, Import, älterer Stand, Rückgängig
-- **Test:** `tools/pruefen/durchlauf.mjs` (Paket C)
-- **Codes:** E-1007-64, E-1007-66
+- **Hängt zusammen mit:** Abgleich, zweiter Tab, Import, älterer Stand, Rückgängig, Nachtmodus, Wörterbuch, Beispielsatz
+- **Test:** `tools/pruefen/durchlauf.mjs` (Paket C); `statisch.mjs` (kein `render`/`applyTheme` in `daten.js`); `befunde.mjs` (zweiter Tab über `onStateReplaced`, E-1207-16)
+- **Codes:** E-1007-64, E-1007-66, E-1207-16
 
 ### Sync-Status und Hinweise
 - **Was:** Anzeige oben rechts (Synchronisiert ✓, Speichert …, Offline, Lokal gespeichert, Sync-Fehler, Bitte neu anmelden, Lädt …, „Cloud gehört zur anderen App · lokal gesichert“ mit einmaligem Hinweis, `foreignCloud`, K-DA-11); einmaliger Hinweis auf pausiertes Supabase-Projekt; Abbrüche im Hintergrund/≤ 5 s nach Rückkehr nicht ins Fehlerprotokoll.
@@ -201,7 +201,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** D-1025-22 (F7), E-1007-69, E-1207-2 (K-DA-9: Rohdaten → bester Stand)
 
 ### Automatische Sicherungsdatei am PC
-- **Was:** Nur Chrome/Edge (`showSaveFilePicker`): Datei wählen, wird 3 s nach jeder Änderung überschrieben; Dateizugriff in IndexedDB; nach Neustart ggf. „Sicherungsdatei freigeben“; Ändern/Aus (zweimal tippen).
+- **Was:** Nur Chrome/Edge (`showSaveFilePicker`): Datei wählen, wird 3 s nach jeder Änderung überschrieben; Dateizugriff in IndexedDB; nach Neustart ggf. „Sicherungsdatei freigeben“; Ändern/Aus (zweimal tippen). `setupAutoFile` meldet Erfolg zurück, neu gezeichnet wird in den Aktionen (E-1207-16).
 - **Wo:** `daten.js`: `setupAutoFile`, `stopAutoFile`, `writeAutoFile`, `autoFileBackup`, `idb`, `idbGet`, `idbSet`, `HAS_FSA`, `NEED_FILE_PERM`; `start.js`: `A.autofile`, `A.autofilechange`, `A.autofileoff`, `A.fileperm`
 - **Daten:** IndexedDB `<APP.id>`/`kv`/`fileHandle`, `CFG.autoFile/autoFileName/lastFileWrite`
 - **Schalter:** `HAS_FSA`
@@ -298,7 +298,7 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Wo:** `start.js`: `applyTheme`, `DARK_MQ`, `A.theme`
 - **Daten:** `S.settings.theme`
 - **Schalter:** –
-- **Hängt zusammen mit:** Abgleich (nach Übernahme `applyTheme`), `farben.css`/`app.css`
+- **Hängt zusammen mit:** Abgleich (nach Übernahme über `onStateReplaced`, E-1207-16), `farben.css`/`app.css`
 - **Test:** `tools/simulation.mjs`
 - **Codes:** –
 
