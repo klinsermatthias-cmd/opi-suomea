@@ -13,14 +13,14 @@ nichts tun.
 Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt „Gut gelöst“ und „Nicht geprüft“)
 
 ## Hauptchat „App-Engine: Funktionen“ (E)
-- [ ] R1 Lernwissenschaft – `R-recherche/R1-lernwissenschaft.md`
-- [ ] R2 Zweitspracherwerb – `R-recherche/R2-zweitspracherwerb.md`
-- [ ] R5 Vergleich mit Apps – `R-recherche/R5-apps.md`
-- [ ] R6 KI als Tutor – `R-recherche/R6-ki-tutor.md`
-- [ ] R7 Sicherheit von PWAs – `R-recherche/R7-sicherheit.md`
+- [~] R1 Lernwissenschaft – `R-recherche/R1-lernwissenschaft.md`
+- [~] R2 Zweitspracherwerb – `R-recherche/R2-zweitspracherwerb.md`
+- [~] R5 Vergleich mit Apps – `R-recherche/R5-apps.md`
+- [~] R6 KI als Tutor – `R-recherche/R6-ki-tutor.md`
+- [~] R7 Sicherheit von PWAs – `R-recherche/R7-sicherheit.md`
 - [ ] R Soll-Liste (Zusammenfassung R1–R7) – `R-recherche.md`
-- [ ] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
-- [ ] V Chronik – `docs/chronik.md` (E-1207-25)
+- [~] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
+- [~] V Chronik – `docs/chronik.md` (E-1207-25)
 - [ ] A Fortschritt und Daten – `A-daten.md`
 - [ ] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
 - [ ] C Lernlogik – `C-lernlogik.md`
@@ -46,3 +46,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 
 ## Protokoll
 - 7.12. 21:20 UTC: Freigabe, Branch angelegt, Wecker gestellt, Aufträge an die Inhalts-Chats.
+- 2026-12-07 Hauptchat: Helfer gestartet für R1, R2, R5, R6, R7, V-Bestand, V-Chronik (laufen im Hintergrund; Ergebnisse prüft der Hauptchat).
