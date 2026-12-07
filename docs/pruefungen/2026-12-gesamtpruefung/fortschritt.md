@@ -47,3 +47,5 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 ## Protokoll
 - 7.12. 21:20 UTC: Freigabe, Branch angelegt, Wecker gestellt, Aufträge an die Inhalts-Chats.
 - 2026-12-07 Hauptchat: Helfer gestartet für R1, R2, R5, R6, R7, V-Bestand, V-Chronik (laufen im Hintergrund; Ergebnisse prüft der Hauptchat).
+- 2026-12-07 ~19–22 Uhr UTC: alle Helfer am 5-Stunden-Limit abgebrochen; 22:16 nach Reset fortgesetzt. Zwischenstände R2 und V-Bestand gesichert (ungeprüft).
+- 2026-12-07 Hauptchat: Geheimnissuche im vollen Git-Verlauf beider Repos (Opi 422, DT 375 Commits): keine API-Schlüssel, Tokens oder Supabase-Projekt-URLs gefunden. Weitere Einzelheiten → privates Repo (Bereich B).
