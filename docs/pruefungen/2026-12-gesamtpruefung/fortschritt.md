@@ -41,8 +41,8 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 
 ## „Deutsch-Trainer (Lehrinhalte)“ (D)
 - [x] R3 Deutsch lernen – `R-recherche/R3-deutsch.md` (hier im opi-suomea-Branch)
-- [~] M Inhalte Deutsch-Trainer – im Repo deutsch-trainer, Branch `pruefung/2026-12`, `docs/pruefungen/2026-12-gesamtpruefung/M-inhalte-dt.md` (D-Codes)
-- [ ] J-Teil: Dokumente des DT-Repos – Abschnitt in `M-inhalte-dt.md`
+- [x] M Inhalte Deutsch-Trainer – im Repo deutsch-trainer, Branch `pruefung/2026-12`, `docs/pruefungen/2026-12-gesamtpruefung/M-inhalte-dt.md` (D-Codes)
+- [x] J-Teil: Dokumente des DT-Repos – Abschnitt in `M-inhalte-dt.md`
 
 ## Protokoll
 - 7.12. 21:20 UTC: Freigabe, Branch angelegt, Wecker gestellt, Aufträge an die Inhalts-Chats.
