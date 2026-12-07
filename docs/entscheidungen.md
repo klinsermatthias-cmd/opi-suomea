@@ -129,3 +129,8 @@ Entstanden im Claude-Projekt „Matthi Finnisch“ (Cowork), ab Oktober 2026 hie
 - K-DA-4: Ausweichweg ohne Vergleich liest nach dem POST nach; `CFG.noCas` lässt das Holen 30 Tage lang zusammenführen, `CFG.mergedRemote` verhindert doppeltes Warten.
 - K-DA-9: unlesbarer Stand bleibt als `-defekt-`-Kopie, bis sie nach Bestätigung gelöscht wird; Hinweis auf „Heute“; Rohdaten-Import nimmt den besten lesbaren Stand.
 - Tests in `sync.mjs`/`befunde.mjs`, Gegenprobe mit altem Code schlägt fehl.
+
+## 2026-12-07 – Zuordnungs- und Satzbau-Übungen ergänzt (E-1207-12)
+- t04#35 (Doppel von #22) mit `aus: true` ausgeblendet und aus Lernschritt 2 genommen.
+- t01: 5 Lücken (ganzes Wort) und 2 Zuordnungen; kein `ord`, da t01 keine Verben hat. t05–t19c: je 1–2 `zuo`/`ord`, nur hinten an `ex` angehängt.
+- Quellen: alle 254 finnischen Wörter mit `quellen.mjs` (Wiktionary en), 11 Formen über die Beugungsvorlage der Grundform belegt.
