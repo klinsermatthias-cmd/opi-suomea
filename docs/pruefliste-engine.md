@@ -155,3 +155,7 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | Zugriff `S.topics[id].x` mit einer ID aus `req`/Daten, die zur Laufzeit fehlen kann (verworfene Lektion) → absichern, einheitlich wie `prereqMet` | E-1207-1 | `befunde.mjs` (K-LP-4) |
 | Auswahl „die n jüngsten“ aus einer Liste, in die Wiederholtes neu vorne einsortiert wird → ältere verhungern; Mischung alt/neu oder Punkte | E-1207-3 | `befunde.mjs` (K-RU-10) |
 | Dieselbe Übung unter zwei Schlüsseln (KI-Fassung `q:…` und Lektion `tid:ei`) → über `gid` zusammenfassen (`errGroup`) | E-1207-3 | `befunde.mjs` (K-RU-9) |
+| Cloud-Zeile der anderen App: weder übernehmen noch Zeitstempel merken noch überschreiben – Prüfung vor allem anderen in `pullCloud`, `pushCloud`, `firstLink`, `loadSnap` | E-1207-2 | `sync.mjs` (K-DA-11) |
+| Schreiben ohne Vergleich (Ausweichweg/POST) → danach nachlesen; beim nächsten Holen zusammenführen statt ersetzen (`CFG.noCas`) | E-1207-2 | `sync.mjs` (K-DA-4) |
+| Sicherheitskopie eines unlesbaren Stands nie automatisch löschen – nur nach Bestätigung, Hinweis bis dahin sichtbar | E-1207-2 | `sync.mjs`, `befunde.mjs` (K-DA-9) |
+| Testgeräte vor dem Schließen auf ihren Upload warten lassen (`PUSHING`/`DIRTY`) – sonst überschreibt er den nächsten Test | E-1207-2 | `sync.mjs` |

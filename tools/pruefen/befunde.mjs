@@ -830,14 +830,16 @@ export default async function befunde(P) {
         localStorage.setItem(KEY + "-defekt-" + (n - 10 * DAY), "{"); localStorage.setItem(KEY + "-defekt-" + (n - DAY), "{");
         pruneCopies(n);
         const has = k => localStorage.getItem(KEY + k) !== null;
-        if (has("-vor-sync") || has("-vor-import") || has("-vor-reset") || has("-vor-reset-info") || has("-defekt-" + (n - 10 * DAY)))
+        if (has("-vor-sync") || has("-vor-import") || has("-vor-reset") || has("-vor-reset-info"))
           E.push("D-1014-81: alte Sicherheitskopien bleiben liegen");
         if (!has("-vor-wiederherstellung") || !has("-vor-loeschen") || !has("-defekt-" + (n - DAY))) E.push("D-1014-81: neueste bzw. geschützte Kopie gelöscht");
+        /* K-DA-9 (E-1207-2): unlesbare Stände bleiben, bis man sie nach dem Hinweis selbst löscht */
+        if (!has("-defekt-" + (n - 10 * DAY))) E.push("K-DA-9: alte unlesbare Kopie ohne Bestätigung gelöscht");
         localStorage.removeItem(KEY + "-vor-wiederherstellung"); cp("-vor-sync", 30); pruneCopies(n);
         if (!has("-vor-sync")) E.push("D-1014-81 Gegenprobe: einzige (alte) Kopie gelöscht");
         cp("-vor-reset", 2); localStorage.setItem(KEY + "-vor-reset-info", JSON.stringify({ id: "t01", at: n - 2 * DAY })); pruneCopies(n);
         if (!has("-vor-reset")) E.push("D-1014-81 Gegenprobe: frische Reset-Kopie gelöscht");
-        ["-vor-loeschen", "-vor-reset", "-vor-reset-info", "-defekt-" + (n - DAY)].forEach(k => localStorage.removeItem(KEY + k)); }
+        ["-vor-loeschen", "-vor-reset", "-vor-reset-info", "-defekt-" + (n - DAY), "-defekt-" + (n - 10 * DAY)].forEach(k => localStorage.removeItem(KEY + k)); }
       return E;
     });
     if (!r.length) ok("Gesamtanalyse erst nach dem Start-Abgleich, Speicher-Warnung, Lektionen zuerst geopfert, alte Kopien aufgeräumt (S-1008-15, E-1008-28, D-1014-81)");

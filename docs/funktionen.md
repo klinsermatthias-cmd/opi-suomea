@@ -311,7 +311,7 @@ Größe (Bereich): beteiligte Features in Wirkreihenfolge → wer gewinnt.
 - **Kopien und Sicherungserinnerung** (f): `safeCopy` → `freeRoom` → `pruneCopies`; `autoFile` schaltet die Erinnerung ab.
 
 ## Konflikte
-Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 46 niedrig; behoben 33.
+Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 43 niedrig; behoben 36.
 
 | ID | Schwere | Status | Kurz |
 |---|---|---|---|
@@ -350,13 +350,10 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 46 nied
 | K-VO-6 | niedrig | offen | `S.daily.rev` zählt „Nochmal“-Karten in jeder Runde erneut. |
 | K-VO-7 | niedrig | offen | Vokabelhilfe macht eine nie vergessene Karte nach 4 Tagen zum Problemwort. |
 | K-VO-8 | niedrig | offen | Eigene Wörter im Wörterbuch nur mit ganzem Text → Dubletten über „Merken“. |
-| K-DA-4 | niedrig | offen | NO_CAS-Ausweichweg nicht atomar – Änderungen eines Geräts können verloren gehen. |
 | K-DA-5 | niedrig | offen | „Fortschritt löschen“ setzt auch alle Einstellungen geräteübergreifend zurück. |
 | K-DA-6 | niedrig | offen | Nach geopfertem Zwischenspeicher gelten alle Lektionen als „neu“. |
 | K-DA-7 | niedrig | offen | `S.lastBackup` wird nie gelesen. |
-| K-DA-9 | niedrig | offen | Unlesbarer Stand: leerer Start ohne Hinweis, defekte Kopie nach 7 Tagen weg. |
 | K-DA-10 | niedrig | offen | `replaceState` prüft das Ergebnis von `safeCopy` nicht. |
-| K-DA-11 | niedrig | offen | Gemeinsames Supabase-Konto beider Apps: Tagesstände überschreiben sich. |
 | K-DA-12 | niedrig | offen | `stats.sessions/reviews` im Abgleich Maximum statt Summe. |
 | K-DA-13 | niedrig | offen | Einstellungen als ganzes Objekt abgeglichen – parallele Änderungen gehen verloren. |
 | K-DA-14 | niedrig | offen | `backupBefore` meldet Erfolg, auch wenn der Download still scheitert (unsicher). |
@@ -394,6 +391,9 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 46 nied
 | K-LP-4 | niedrig | behoben (E-1207-1) | Unbekannte `req`-ID: jetzt „fehlt“, gesperrt, kein Absturz. |
 | K-RU-9 | niedrig | behoben (E-1207-3) | Übernommene KI-Übung löst den Fehler ihrer KI-Fassung (`errGroup`). |
 | K-RU-10 | niedrig | behoben (E-1207-3) | Fehler-Training: 5 jüngste + 5 älteste offene Fehler. |
+| K-DA-4 | niedrig | behoben (E-1207-2) | Ausweichweg: nachlesen nach POST, danach Holen zusammenführen. |
+| K-DA-9 | niedrig | behoben (E-1207-2) | Unlesbarer Stand: Hinweis, Löschen nur nach Bestätigung, Rohdaten → bester Stand. |
+| K-DA-11 | niedrig | behoben (E-1207-2) | Cloud der anderen App: nichts übernehmen oder überschreiben, klarer Hinweis. |
 
 ## App-Unterschiede
 Alle Engine-Dateien sind gleich; Unterschiede nur über `js/app.js`, `js/inhalte.js`, `lektionen/` und das Sprachmodul je `APP.target.code`.

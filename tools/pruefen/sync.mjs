@@ -44,6 +44,9 @@ export default async function sync(P) {
   await mark(a, "syncA3"); await mark(b, "syncB3");
   const c3 = cloudCards();
   if (c3.includes("syncA3") && c3.includes("syncB3")) ok("Sync-Ausweichweg: nichts überschrieben"); else fail("Sync-Ausweichweg: " + JSON.stringify(c3));
+  /* a und b nutzen danach den Ausweichweg (NO_CAS, CFG.noCas, K-DA-4) und würden beim Holen sonst immer zusammenführen – die
+     folgenden Prüfungen gelten dem normalen Weg, der Ausweichweg hat unten eine eigene Prüfung (K-DA-4) */
+  for (const p of [a, b]) await p.evaluate(() => { NO_CAS = false; delete CFG.noCas; saveCfg(); });
   // E-1010-3: Cloud speichert Mikrosekunden – Vergleich muss trotzdem passen, kein „Sync-Konflikt“
   db.noCas = false;
   { db.micro = true;
@@ -73,6 +76,45 @@ export default async function sync(P) {
       ok("Sync: Cloud übernimmt Änderungen still nicht – Ausweichweg, Grund im Fehlerprotokoll (E-1010-4)");
     else fail("Sync bei still abgelehnter Änderung: " + JSON.stringify({ cloud: cloudCards().includes("syncSilent"), ...info }));
     db.casSilent = false; await c.context().close(); }
+  // K-DA-4 (E-1207-2): Ausweichweg nicht atomar – ein gleichzeitiger POST eines anderen Geräts geht nicht verloren,
+  // und nach dem Ausweichweg führt das Holen zusammen, statt den eigenen (als gesendet geltenden) Stand zu ersetzen
+  { db.noCas = true;
+    const c = await device(cfg);
+    await c.evaluate(() => pullCloud()); await c.waitForTimeout(500);
+    const card = { ease: 2.5, interval: 1, reps: 1, lapses: 0, due: 0, isNew: false, last: 1 };
+    db.afterPost = (prev, row) => { const d = JSON.parse(JSON.stringify(prev.data)); d.cards.racB = card; d.updated = (row.data.updated || 0) + 1000; row.data = d; row.at = d.updated; };
+    await mark(c, "racA");
+    for (let i = 0; i < 15 && !(cloudCards().includes("racA") && cloudCards().includes("racB")); i++) await c.waitForTimeout(200);
+    const c1 = cloudCards();
+    await c.waitForTimeout(300);
+    const row = db.progress.get("u1"), d = JSON.parse(JSON.stringify(row.data));
+    delete d.cards.racA; d.cards.racC = card; d.updated = Date.now() + 5000; row.data = d; row.at = d.updated;
+    /* danach sofort schließen: der Upload beim Schließen darf den eben eingearbeiteten Cloud-Stand nicht erneut als neu
+       ansehen (dann wartete er aufs Zusammenführen und lüde nichts hoch) */
+    const got = await c.evaluate(async () => { await pullCloud(); clearTimeout(PUSH_TIMER); PUSH_TIMER = null; await pushCloud(true); return { a: !!S.cards.racA, c: !!S.cards.racC }; });
+    got.up = cloudCards().includes("racA") && cloudCards().includes("racC");
+    if (c1.includes("racA") && c1.includes("racB") && got.a && got.c && got.up) ok("K-DA-4: Ausweichweg – gleichzeitiges Speichern verliert nichts, Holen führt zusammen (E-1207-2)");
+    else fail("K-DA-4: " + JSON.stringify({ cloud: c1.filter(x => x.startsWith("rac")), ...got }));
+    /* Upload nach dem Zusammenführen abwarten – sonst landet er erst während des nächsten Tests */
+    for (let i = 0; i < 25 && (await c.evaluate(() => PUSHING || DIRTY)); i++) await c.waitForTimeout(200);
+    db.afterPost = null; db.noCas = false; await c.context().close(); }
+  // K-DA-11 (E-1207-2): Cloud-Zeile der anderen App – nichts übernehmen, nichts überschreiben, klarer Hinweis; erste Verbindung bricht ab
+  { const keep = db.progress.get("u1"), at = Date.now() + 6e4;
+    const fremd = { v: 1, app: "andere-app", updated: at, topics: {}, cards: { fremd1: { ease: 2.5, interval: 1, reps: 1, lapses: 0, due: 0, isNew: false, last: 1 } }, stats: { sessions: 3 } };
+    db.progress.set("u1", { data: fremd, at, us: 0 });
+    const c = await device(cfg);
+    await c.evaluate(() => pullCloud()); await c.waitForTimeout(300);
+    await mark(c, "ownX"); await c.waitForTimeout(300);
+    const cl = db.progress.get("u1").data;
+    const info = await c.evaluate(async () => {
+      let fl = "";
+      try { await firstLink(); } catch (e) { fl = e.message; }
+      return { st: (document.querySelector("#sync") || {}).textContent, own: !!S.cards.ownX, app: S.app === APP.id, fremd: !!S.cards.fremd1, fl };
+    });
+    if (cl.app === "andere-app" && !cl.cards.ownX && info.own && info.app && !info.fremd && /anderen App/.test(info.st) && /anderen App/.test(info.fl))
+      ok("K-DA-11: Cloud der anderen App – nichts übernommen oder überschrieben, klarer Hinweis (E-1207-2)");
+    else fail("K-DA-11: " + JSON.stringify({ cloudApp: cl.app, cloudOwn: !!cl.cards.ownX, ...info }));
+    db.progress.set("u1", keep); await c.context().close(); }
   // S-1012-121: Uhr von Gerät A geht 5 min vor – B darf seinen ungesendeten Stand nach einem Neustart nicht verlieren
   { const c = await device(cfg), d = await device(cfg);
     await c.evaluate(() => { const n = Date.now; Date.now = () => n() + 3e5; });
@@ -117,7 +159,7 @@ export default async function sync(P) {
   // Löschen und Wiederherstellen über die Cloud auf zwei Geräten
   { await a.evaluate(() => pullCloud()); await b.evaluate(() => pullCloud());
     const before = await a.evaluate(() => Object.keys(S.cards).length);
-    await a.evaluate(async () => { safeCopy("-vor-loeschen", S); S = defaultState(); migrate(); save(); clearTimeout(PUSH_TIMER); await pushCloud(); });
+    await a.evaluate(async () => { safeCopy("-vor-loeschen", S); S = defaultState(); S.wiped = Date.now(); /* wie doDelete */ migrate(); save(); clearTimeout(PUSH_TIMER); await pushCloud(); });
     await b.evaluate(() => pullCloud());
     const bEmpty = await b.evaluate(() => Object.keys(S.cards).length === 0);
     await a.evaluate(async () => { undoDelete(); clearTimeout(PUSH_TIMER); await pushCloud(); });
@@ -153,6 +195,30 @@ export default async function sync(P) {
   const kept = await k.evaluate(() => Object.keys(localStorage).some(x => x.startsWith("opi-suomea-v1-defekt-")));
   const shown = await k.evaluate(() => document.querySelector("#app").innerText.length > 50);
   if (kept && shown) ok("Kaputte Daten: App startet, Originaldaten bleiben als Kopie"); else fail(`Kaputte Daten: Kopie ${kept}, Ansicht ${shown}`);
+  // K-DA-9 (E-1207-2): Hinweis auf Heute, Kopie bleibt über die Frist hinaus, Löschen nur nach Bestätigung;
+  // eine Rohdaten-Datei liefert den gespeicherten Stand mit Fortschritt statt des leeren aktuellen
+  { let r9;
+    try {
+      r9 = await k.evaluate(() => {
+        const E = [], n = () => brokenCopies().length, txt = () => document.querySelector("#app").innerText;
+        CUR = { tab: "today", arg: null }; render();
+        if (!/Unlesbarer Lernstand/.test(txt())) E.push("kein Hinweis auf Heute");
+        pruneCopies(Date.now() + 30 * DAY);
+        if (!n()) E.push("Kopie nach Ablauf der Frist ohne Bestätigung gelöscht");
+        const c0 = window.confirm;
+        window.confirm = () => false; A.dropbroken();
+        if (!n()) E.push("ohne Bestätigung gelöscht");
+        window.confirm = () => true; A.dropbroken(); window.confirm = c0;
+        if (n()) E.push("nach Bestätigung nicht gelöscht");
+        if (/Unlesbarer Lernstand/.test(txt())) E.push("Hinweis bleibt nach dem Löschen");
+        const full = { ...defaultState(), updated: 5, stats: { ...defaultState().stats, sessions: 4 } };
+        const pick = rawPick({ aktuell: JSON.stringify(defaultState()), [KEY]: JSON.stringify(full) });
+        if (!pick || !pick.stats || pick.stats.sessions !== 4) E.push("Rohdaten-Datei: leerer aktueller Stand statt des gespeicherten Fortschritts");
+        return E;
+      });
+    } catch (e) { r9 = ["Fehler: " + e.message.split("\n")[0]]; }
+    if (!r9.length) ok("K-DA-9: unlesbarer Stand – Hinweis, Kopie bleibt bis zur Bestätigung, Rohdaten-Datei mit Fortschritt (E-1207-2)");
+    else fail("K-DA-9: " + r9.join("; ")); }
   k.errs.forEach(e => fail("JS-Fehler bei kaputten Daten: " + e));
   // Startfehler: Rettungsansicht statt weißer Seite, Daten unverändert
   const rz = await device({ setupDone: true }, null, '{"topics":{},"daily":null}');

@@ -82,6 +82,12 @@ async function doAuth(kind) {
     );
     renderSetup();
   } catch (e) {
+    /* K-DA-11 (E-1207-2): Konto der anderen App – Verbindung nicht behalten */
+    if (/anderen App/.test(e.message || "")) {
+      CFG.session = null;
+      saveCfg();
+      setSync("local");
+    }
     bad(authErr(e.message || String(e)));
   }
 }
@@ -147,7 +153,7 @@ async function loadSnap(day, b) {
     render();
     toast("Stand geladen ✓");
   } catch (e) {
-    toast("Laden fehlgeschlagen");
+    toast(/anderen App/.test((e && e.message) || "") ? e.message : "Laden fehlgeschlagen");
   }
 }
 
@@ -334,6 +340,12 @@ function renderToday() {
   // Hinweise gebündelt in einer Karte
   {
     const hints = [];
+    const bc = brokenCopies();
+    if (bc.length)
+      /* K-DA-9 (E-1207-2): unlesbarer Stand – nie still verwerfen, erst sichern, dann bewusst löschen */
+      hints.push(
+        `<div class="row"><div><b>Unlesbarer Lernstand aufgehoben</b><small>Am ${fmtDate(bc[0].t)} war der gespeicherte Stand auf diesem Gerät unlesbar${bc.length > 1 ? ` (${bc.length} Kopien)` : ""}. Bitte die Rohdaten sichern und Claude schicken. Ist dein Fortschritt vollständig da, kannst du die Kopie löschen.</small></div><span style="display:flex;gap:6px;flex-shrink:0"><button class="btn sm ghost" data-act="rescuedl">Sichern</button><button class="btn sm ghost" data-act="dropbroken">Löschen</button></span></div>`
+      );
     const n = genUnreviewed().length;
     if (n)
       hints.push(

@@ -432,7 +432,7 @@ let DIRTY = false,
 function setSync(st) {
   const el = $("#sync");
   if (!el) return;
-  el.classList.toggle("err", st === "err");
+  el.classList.toggle("err", st === "err" || st === "foreign");
   el.textContent =
     {
       ok: "Synchronisiert ✓",
@@ -441,6 +441,7 @@ function setSync(st) {
       local: "Lokal gespeichert",
       err: "Sync-Fehler · lokal gesichert",
       login: "Bitte neu anmelden",
+      foreign: "Cloud gehört zur anderen App · lokal gesichert",
       load: "Lädt …"
     }[st] || st;
 }
@@ -464,8 +465,9 @@ function freeRoom(write, lastCopy) {
     drop = f => keys.filter(f).forEach(k => localStorage.removeItem(k));
   for (const f of [
     k => k === REPO_KEY /* Lektionen lassen sich jederzeit neu laden (E-1008-28) */,
-    k => k.startsWith(KEY + "-defekt-"),
     k => k.startsWith(KEY + "-vor-") && !k.endsWith("-vor-loeschen"),
+    /* K-DA-9 (E-1207-2): unlesbare Stände erst nach den Sicherheitskopien – sie lassen sich nicht neu holen */
+    k => k.startsWith(KEY + "-defekt-"),
     ...(lastCopy ? [k => k.endsWith("-vor-loeschen")] : [])
   ]) {
     try {
@@ -528,7 +530,8 @@ function safeCopy(name, obj) {
 /* D-1014-81: Sicherheitskopien im Gerätespeicher klein halten (Simulation: nach einem Jahr ~1 MB nur Kopien). Von den
    allgemeinen Kopien („-vor-sync“, „-vor-import“, „-vor-wiederherstellung“ …) bleibt die neueste immer, ältere nur
    COPY_DAYS Tage; die Kopie vor dem Zurücksetzen bleibt, solange ihr Rückgängig gilt, höchstens COPY_DAYS Tage;
-   unlesbare Stände („-defekt-“) COPY_DAYS Tage. Die Rückgängig-Kopie vom Löschen bleibt unberührt. */
+   unlesbare Stände („-defekt-“) bleiben, bis man sie nach einem Hinweis selbst löscht (K-DA-9, E-1207-2). Die
+   Rückgängig-Kopie vom Löschen bleibt unberührt. */
 const COPY_DAYS = 7;
 function pruneCopies(now = Date.now()) {
   try {
@@ -556,9 +559,6 @@ function pruneCopies(now = Date.now()) {
         localStorage.setItem(KEY + COPY_TIMES, JSON.stringify(Object.fromEntries(live.map(n => [n, at[n]]))));
       else localStorage.removeItem(KEY + COPY_TIMES);
     }
-    keys
-      .filter(k => k.startsWith(KEY + "-defekt-") && old(+k.slice((KEY + "-defekt-").length)))
-      .forEach(k => localStorage.removeItem(k));
     let ri = null;
     try {
       ri = JSON.parse(localStorage.getItem(pre + "reset-info"));
@@ -568,6 +568,18 @@ function pruneCopies(now = Date.now()) {
       localStorage.removeItem(pre + "reset-info");
     }
   } catch (e) {}
+}
+/* Unlesbare Stände auf diesem Gerät, neueste zuerst: [{k, t}] (K-DA-9, E-1207-2) */
+function brokenCopies() {
+  try {
+    const pre = KEY + "-defekt-";
+    return Object.keys(localStorage)
+      .filter(k => k.startsWith(pre))
+      .map(k => ({ k, t: +k.slice(pre.length) || 0 }))
+      .sort((a, b) => b.t - a.t);
+  } catch (e) {
+    return [];
+  }
 }
 function readLocal() {
   try {
@@ -734,7 +746,8 @@ async function pushCloud(keepalive) {
   /* Gründe der Fehlversuche fürs Fehlerprotokoll (E-1010-3), ohne Lerninhalte */
   const why = [];
   /* schon in diesem Durchgang eingearbeiteter Cloud-Stand – gilt beim nächsten Versuch nicht wieder als neu (E-1010-4) */
-  let merged = null;
+  /* auch der in pullCloud schon eingearbeitete Cloud-Stand (Ausweichweg ohne Vergleich, K-DA-4, E-1207-2) */
+  let merged = CFG.mergedRemote || null;
   try {
     for (let i = 0; i < 3; i++) {
       const upd = S.updated,
@@ -765,6 +778,11 @@ async function pushCloud(keepalive) {
         }
       }
       const row = await fetchRemote();
+      /* K-DA-11 (E-1207-2): Zeile der anderen App – nichts schreiben (auch kein Tagesstand, der kommt nur nach eigenem Schreiben) */
+      if (row && !sameApp(row.data)) {
+        foreignCloud("Hochladen");
+        return;
+      }
       if (!row) {
         try {
           await sbFetch("/rest/v1/progress", {
@@ -815,7 +833,7 @@ async function pushCloud(keepalive) {
           return;
         }
         if (hasProgress(S)) safeCopy("-vor-sync", S);
-        if (!sameApp(row.data) || !adoptState(() => mergeStates(S, row.data), "Abgleich (Zusammenführen)")) {
+        if (!adoptState(() => mergeStates(S, row.data), "Abgleich (Zusammenführen)")) {
           setSync("err");
           return;
         }
@@ -834,12 +852,23 @@ async function pushCloud(keepalive) {
         /* Ausweichweg, falls die Cloud den Vergleich ablehnt: erst prüfen/zusammenführen, dann schreiben */
         const u2 = S.updated,
           b2 = JSON.stringify({ user_id: uid(), data: S, updated_at: new Date(u2).toISOString() });
+        /* K-DA-4 (E-1207-2): Ausweichweg ist nicht atomar – merken, damit dieses Gerät beim Holen zusammenführt statt ersetzt */
+        CFG.noCas = Date.now();
+        saveCfg();
         await sbFetch("/rest/v1/progress?on_conflict=user_id", {
           method: "POST",
           keepalive: !!keepalive && b2.length < 60000,
           headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
           body: b2
         });
+        /* Danach nachlesen: hat ein anderes Gerät gleichzeitig gespeichert, im nächsten Durchgang zusammenführen */
+        if (!keepalive) {
+          const back = await fetchRemote();
+          if (back && back.data && back.data.updated !== u2) {
+            why.push("Cloud direkt nach dem Speichern überschrieben");
+            continue;
+          }
+        }
         pushDone(u2);
         return;
       }
@@ -858,6 +887,17 @@ async function pushCloud(keepalive) {
       if (DIRTY) setTimeout(() => pushCloud(), 50);
     }
   }
+}
+/* Cloud-Konto enthält Daten der anderen App (K-DA-11, E-1207-2): nichts übernehmen oder schreiben, einmal klar melden */
+let FOREIGN_HINTED = false;
+function foreignCloud(where) {
+  setSync("foreign");
+  if (FOREIGN_HINTED) return;
+  FOREIGN_HINTED = true;
+  appErrLog(where, "Cloud-Daten gehören zu einer anderen App");
+  toast(
+    "Dieses Cloud-Konto enthält Daten der anderen App – bitte für jede App ein eigenes Supabase-Konto. Dein Stand bleibt lokal gesichert."
+  );
 }
 function pushDone(upd) {
   if (S.updated === upd) DIRTY = false;
@@ -1359,20 +1399,26 @@ async function pullCloud() {
     }
     const remote = row.data,
       ru = pgMs(row.updated_at);
+    /* K-DA-11 (E-1207-2): vor allem anderen – sonst würde der Zeitstempel der fremden Zeile gemerkt und beim Hochladen überschrieben */
+    if (!sameApp(remote)) {
+      foreignCloud("Abgleich");
+      return false;
+    }
     if ((remote.updated || 0) > (S.updated || 0) && !SESSION && !ptBusy()) {
       if (hasProgress(S)) safeCopy("-vor-sync", S);
       /* DIRTY: lokale Änderung noch nicht hochgeladen. syncedAt wird genau auf S.updated gesetzt – jede Abweichung heißt
          „ungesendet“, unabhängig davon, ob die Uhren der Geräte gleich gehen (S-1012-121) */
-      const unsynced = hasProgress(S) && (DIRTY || (S.updated || 0) !== (CFG.syncedAt || 0));
+      /* K-DA-4 (E-1207-2): nach dem Ausweichweg (letzte 30 Tage) immer zusammenführen – ein gleichzeitiger POST eines anderen
+         Geräts kann den eigenen Stand überschrieben haben, obwohl er als gesendet gilt */
+      const unsynced =
+        hasProgress(S) &&
+        (DIRTY || (S.updated || 0) !== (CFG.syncedAt || 0) || (CFG.noCas || 0) > Date.now() - 30 * DAY);
       CFG.remoteAt = ru;
       saveCfg();
-      if (!sameApp(remote)) {
-        setSync("err");
-        appErrLog("Abgleich", "Cloud-Daten gehören zu einer anderen App");
-        return false;
-      }
       if (unsynced) {
         if (!adoptState(() => mergeStates(S, remote), "Abgleich (Zusammenführen)")) return false;
+        CFG.mergedRemote = remote.updated;
+        saveCfg();
         applyTheme();
         save();
         return true;
@@ -1408,10 +1454,12 @@ async function firstLink() {
   saveCfg();
   const row = await fetchRemote(),
     remote = row && row.data;
+  /* K-DA-11 (E-1207-2): fremde App gleich zu Beginn ablehnen – auch ohne Fortschritt, sonst schreibt das Hochladen hinein */
+  if (remote && !sameApp(remote))
+    throw new Error("Diese Cloud-Daten gehören zu einer anderen App – bitte für jede App ein eigenes Supabase-Konto");
   if (remote && hasProgress(remote) && hasProgress(S)) {
     /* Beide haben Fortschritt (auch nur Einstufungstest): zusammenführen statt einen Stand zu ersetzen */
     safeCopy("-vor-sync", S); /* Zusammenführen verliert nichts; die Kopie bleibt für den Notfall */
-    if (!sameApp(remote)) throw new Error("Diese Cloud-Daten gehören zu einer anderen App");
     if (!adoptState(() => mergeStates(S, remote), "Erste Verbindung")) throw new Error("Cloud-Stand ungültig");
     applyTheme();
     CFG.remoteAt = pgMs(
@@ -1422,7 +1470,6 @@ async function firstLink() {
     return "merged";
   }
   if (remote && hasProgress(remote)) {
-    if (!sameApp(remote)) throw new Error("Diese Cloud-Daten gehören zu einer anderen App");
     if (!adoptState(() => JSON.parse(JSON.stringify(remote)), "Erste Verbindung"))
       throw new Error("Cloud-Stand ungültig");
     writeLocal();
