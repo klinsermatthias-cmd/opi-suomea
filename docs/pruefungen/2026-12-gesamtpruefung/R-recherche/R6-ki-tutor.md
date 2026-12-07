@@ -251,5 +251,33 @@ Alle KI-Aufrufe laufen über `aiCall` (`js/ki.js:82–117`) und `aiJSON` (`js/ki
 | P13 | `js/ki-pruefung.js:597–648` (askExercise) | Musterlösung „nur für dich“ an die KI; freie Frage nicht als Daten markiert | Gering: Lerner kann sich höchstens selbst die Lösung entlocken | 2.5 |
 | P14 | K-KI-6 | Keine Gesamtfrist über alle Modell-Fallbacks (über 2 min möglich) | Lerner wartet; bei Free-Tier-429 mehrere Versuche hintereinander | 3.1 |
 | P15 | Tagging `topics/kinds` (aiJudge, KIND_FIELD :117–121) | Laut `ki-qualitaet.md` nur etwa 15 von 26 richtig | „Schwächen nach Thema“ unzuverlässig; Enum statt Freitext würde helfen | 2.3 |
+| P16 | `js/ki.js:16` (GEMINI_MODELS) | `gemini-2.5-flash` und `gemini-2.5-flash-lite` möglicherweise abgeschaltet; die `-latest`-Aliase wechseln das Modell still | Fehlversuche im Fallback (K-KI-6); Qualitätsdrift ohne Codeänderung | 3.1 |
 
-(Abschnitte 1–4 und 6 folgen nach der Websuche.)
+## 6. Soll-Anforderungen
+
+Priorität: **hoch** = Fehlurteile oder Sicherheitslücke, vor weiteren KI-Funktionen angehen; **mittel** = messbare Verbesserung; **niedrig** = sinnvoll bei Gelegenheit.
+Alle Punkte sind Vorschläge. Umsetzung nur nach Matthias' OK mit eigenem Code (Regel 7 in CLAUDE.md).
+
+| ID | Prio | Anforderung | Begründung | Betrifft |
+|---|---|---|---|---|
+| R6-1 | hoch | **„Im Zweifel … richtig“ ersetzen.** Ist sich die KI nicht sicher, liefert sie `sure:false`. Die App zählt das nicht als richtig, sondern zeigt Musterlösung und KI-Hinweis und lässt den Lerner selbst bewerten (vorhandener Selbstbewertungs-Weg). Gleichwertige, sicher korrekte Alternativen bleiben richtig. | P1, K2, K6; beobachtete Nachsicht in `ki-qualitaet.md` | `js/ki-pruefung.js:58–59`, aiJudge, schJudge, dlgJudge |
+| R6-2 | hoch | **Pflichtinhalt getrennt prüfen:** Schemafelder in dieser Reihenfolge: `taskDone` (alles Verlangte enthalten?), dann `formOk`, dann `correct` als Ergebnis von beiden. Kurze Begründung (`reason`) vor dem Urteil. | K6 (Inhalt schwächer als Form), 2.2, 2.9; beobachtete Fälle „fehlender Pflichtinhalt durchgelassen“ | aiJudge, schJudge, dlgJudge, checkWrite |
+| R6-3 | hoch | **Alle Lernereingaben als Daten einbetten** (`JSON.stringify`) und K-KI-13 um `aiSessionReview`, `progressSummary` (OFFENE FEHLER) und `ptAIWriting` erweitern. Automatische Prüfung in `tools/pruefen.mjs`: kein `${…user}` bzw. `${r.user}` roh in Prompt-Vorlagen. | P5–P7, OWASP LLM01 | `js/ki-auswertung.js:172–208`, ca. :395–420; `js/einstufung.js:360` |
+| R6-4 | hoch | **Urteilsgenauigkeit messen:** fester Testsatz von 40–60 Fällen (richtig / falsch / Grenzfall Tippfehler / fehlender Pflichtinhalt / gleichwertige Alternative), angelegt aus Audit-Protokoll und ⚑-Meldungen. Zielwerte: falsch-positiv ≤ 5 %, falsch-negativ ≤ 10 %. Lauf bei jedem Modell- oder Prompt-Wechsel, auf Matthias' Gerät mit seinem Schlüssel; nur das Ergebnis geht in das private Repo. | K1 (rund 17 % Restfehler bei GPT-4), K4; ohne Messung bleiben R6-1/2/6 Vermutungen | Neues Werkzeug; `aiModelStat` |
+| R6-5 | mittel | **Strukturierte Ausgabe:** `responseSchema` (Gemini) bzw. `response_format: {type:"json_schema"}` (OpenAI-kompatibel, wo unterstützt). `topics`/`kinds` als Enum aus der Themenliste; das Schema nicht zusätzlich im Prompt wiederholen. Parse und Neuversuch bleiben als Rückfall. | P3, P15, 2.3 | `js/ki.js:197–310`, aiJSON |
+| R6-6 | mittel | **Temperatur je Modell:** bei `gemini-3*` und Aliasen, die darauf zeigen, keine Temperatur senden (Standard 1.0). Sonst `opt.temp ?? 0.3` statt `\|\|`, damit 0 möglich ist. Wirkung mit R6-4 messen. | P4, 3.4 | `js/ki.js:205`, `:286` |
+| R6-7 | mittel | **Rollenspiel trennen:** zuerst die Lernerzeile bewerten (eigener Aufruf, niedrige Temperatur bzw. Standard), dann die Rollenantwort erzeugen. Günstigere Variante: im selben Aufruf, aber das Urteil im Schema vor der Antwort und als eigene Aufgabe benannt. | P8, 2.6; Speak-Rezensionen „zu nachsichtig“ | `js/ki-ueben.js:389–444` |
+| R6-8 | mittel | **Erklärungen an die Lektion binden:** Die Regel soll möglichst aus dem Theorieauszug (`theoryText`) stammen. Ein Feld `rule` nennt die konkrete Form (Fall, Person, Stamm) und, falls die Regel nicht in der Lektion steht, `ruleSource:"allgemein"`. Kleine deterministische Prüfungen gegen bekannte Fehlbehauptungen (z. B. Vokalklassen in `SP`). | K3, P10; `ki-qualitaet.md` („i als hinterer Vokal“, „Infinitiv“) | EXPLAIN_RULE, aiJudge, askTeacher |
+| R6-9 | mittel | **Modellliste pflegen:** abgeschaltete `gemini-2.5-*` entfernen bzw. ersetzen. Ein Modell, das 404 liefert, für den Tag überspringen. Gesamtfrist über alle Fallbacks (K-KI-6). Wechsel des Alias-Ziels im Bericht sichtbar machen (Modellname aus der Antwort, `modelVersion`). | P14, P16, 3.1 | `js/ki.js:16`, aiTryModels |
+| R6-10 | mittel | **Datenschutz:** Lernername aus der Systemanweisung nehmen (für die Bewertung unnötig). In der App kurz anzeigen, wohin Antworten gehen, und dass Free-Tier-Daten von Google genutzt und von Menschen gelesen werden können (außer im EWR laut Bedingungen). In der OpenRouter-Anleitung empfehlen: „Training auf freien Endpunkten“ aus, wenn möglich ZDR. Im Deutsch-Trainer die Lernerin informieren. | P11, 3.2, 3.3 | `js/app.js:15`, Einstellungen/Anleitung |
+| R6-11 | niedrig | **Zweitprüfung nur asymmetrisch:** wenn die KI „richtig“ sagt, die Antwort aber von Musterlösung und Alternativen abweicht, ein zweites, anderes Modell fragen (oder einen zweiten Aufruf ohne „Im Zweifel“-Satz). Selbstprüfung mit demselben Modell (`startWrite`) nicht ausbauen. | K5, 2.4; Kosten: nur Grenzfälle; im Free Tier (20 RPD) kaum machbar | aiJudge, `js/ki-ueben.js:205–255` |
+| R6-12 | niedrig | **Few-Shot je Sprache:** 3–5 kurze Urteilsbeispiele in `SP.<lang>` (z. B. „talossa“ vs. „talosa“ = falsch, nicht Tippfehler; „Olen kotona.“ = richtig), quellengeprüft nach E-1009-26. | P2, 2.1 | `js/sprache.js:66–82`, JUDGE_RULES |
+| R6-13 | niedrig | **Prompts kürzen:** aiGenerate-Theorie nur mit Regelteilen, Wortliste auf die geübten Wörter begrenzen, wichtige Regeln ans Ende. progressSummary auf die nötigen Felder begrenzen. | P12, 2.7 | `js/ki-pruefung.js:393–447`, `js/ki-auswertung.js` |
+| R6-14 | niedrig | **askExercise:** die freie Frage ebenfalls als Daten markieren (`JSON.stringify`). | P13 | `js/ki-pruefung.js:597–648` |
+
+### Kurzfazit
+
+- Die App setzt viele Muster aus Forschung und Praxis bereits um: Musterlösung im Prompt, Daten getrennt von Anweisungen, strenge JSON-Auswertung, Audit, Zweitinstanz Claude bei erfundenen Übungen, keine lite-Modelle für Urteile.
+- Größte Schwachstelle: die eingebaute Nachsicht („Im Zweifel richtig“) zusammen mit einem Modell, das ohnehin zu nachsichtig urteilt, und ohne gemessene Fehlerquote. R6-1, R6-2 und R6-4 zuerst.
+- Danach R6-3 (restliche rohe Eingaben).
+- Der Free Tier ist mit etwa 20 Anfragen pro Tag für ein gutes Flash-Modell und der Datennutzung durch Google nur noch Notbehelf.

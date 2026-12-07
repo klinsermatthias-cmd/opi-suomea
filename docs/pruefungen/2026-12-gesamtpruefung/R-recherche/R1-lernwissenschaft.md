@@ -267,3 +267,116 @@ Stand: 07.12.2026 · Teil der Gesamtprüfung 2026-12 · Recherche R1
 - **R1-26 (niedrig):** Optionale **Erinnerung zu selbst gewählter Zeit** (Umsetzungsabsicht „Wenn … dann lerne ich“); eine Erinnerung pro Tag, abschaltbar.
 - **R1-27 (niedrig):** Ein **kleines, festes Tagesziel** (z. B. „fällige Wiederholungen erledigt“) als Hauptziel; Zusatzziele optional.
 
+---
+
+## 5. Kognitive Belastung, Dual Coding, Lösungsbeispiele, Theorie → Übung, Mastery Learning
+
+### 5.1 Kognitive Belastung (Cognitive Load Theory)
+**Kernaussage:** Das Arbeitsgedächtnis kann nur wenige neue Elemente gleichzeitig verarbeiten. Für **Anfänger** ist Lernen effizient, wenn unnötige Belastung wegfällt: nicht zwischen getrennten Informationen hin- und herspringen müssen (Split-Attention), keine überflüssigen Doppelungen (Redundanz), komplexe Inhalte in Teilschritten (Segmentierung). Was Anfängern hilft (ausführliche Anleitung, Beispiele), kann **Fortgeschrittene** bremsen (**Expertise-Umkehr**) – Hilfen sollen mit wachsendem Können **abgebaut** werden.
+
+**Evidenz:** **stark** für die Grundbefunde bei Anfängern; **mittel** für die genaue Übertragbarkeit (Messung der Belastung umstritten).
+
+**Quellen:**
+- Sweller, J. (1988). *Cognitive load during problem solving: Effects on learning.* Cognitive Science 12(2), 257–285. https://doi.org/10.1207/s15516709cog1202_4
+- Sweller, J., van Merriënboer, J. J. G., & Paas, F. (2019). *Cognitive architecture and instructional design: 20 years later.* Educational Psychology Review 31, 261–292. https://doi.org/10.1007/s10648-019-09465-5
+- Kalyuga, S., Ayres, P., Chandler, P., & Sweller, J. (2003). *The expertise reversal effect.* Educational Psychologist 38(1), 23–31. https://doi.org/10.1207/S15326985EP3801_4
+
+### 5.2 Dual Coding und Multimedia
+**Kernaussage:** Wörter **plus** passende Bilder bzw. Wort + gesprochene Form werden besser behalten als Text allein (zwei Gedächtnisspuren). Multimedia-Prinzipien (Mayer): Bild + Wort besser als Wort allein, zusammengehörige Informationen räumlich/zeitlich nah, keine dekorativen, ablenkenden Elemente („Kohärenz“). Für Sprachenlernen: Audio der Zielform unterstützt Aussprache-Erkennen und Behalten. **„Lernstile“** (visuell/auditiv) haben dagegen **keine** Evidenz für passende Anpassung.
+
+**Evidenz:** **mittel bis stark** (viele Experimente; Effekte in Laborsettings größer als im Feld).
+
+**Quellen:**
+- Paivio, A. (1986). *Mental representations: A dual coding approach.* Oxford University Press.
+- Clark, J. M., & Paivio, A. (1991). *Dual coding theory and education.* Educational Psychology Review 3(3), 149–210. https://doi.org/10.1007/BF01320076
+- Mayer, R. E. (2021). *Multimedia learning* (3. Aufl.). Cambridge University Press. https://doi.org/10.1017/9781316941355
+- Pashler, H., McDaniel, M., Rohrer, D., & Bjork, R. (2008). *Learning styles: Concepts and evidence.* Psychological Science in the Public Interest 9(3), 105–119. https://doi.org/10.1111/j.1539-6053.2009.01038.x
+
+### 5.3 Lösungsbeispiele (Worked Examples) und Ausblenden (Fading)
+**Kernaussage:** Anfänger lernen eine neue Regel schneller, wenn sie zuerst **durchgerechnete Beispiele** sehen und dann selbst üben, als wenn sie sofort Aufgaben lösen. Am besten: Beispiel → ähnliche Aufgabe im Wechsel, mit **schrittweisem Ausblenden** der Lösungsschritte (erst vollständige Tabelle, dann Tabelle mit Lücken, dann freie Bildung). Korrekte Beispiele wirken stärker als fehlerhafte. Bei Fortgeschrittenen kehrt sich der Vorteil um (Expertise-Umkehr).
+
+**Evidenz:** **stark** für Anfänger (Barbieri u. a. 2023, Mathematik: g = 0,48; Renkl/Atkinson zum Fading). Für Grammatik in der Fremdsprache **mittel** (Übertragung aus Mathematik/Naturwissenschaft plausibel, weniger direkt untersucht).
+
+**Quellen:**
+- Sweller, J., & Cooper, G. A. (1985). *The use of worked examples as a substitute for problem solving in learning algebra.* Cognition and Instruction 2(1), 59–89. https://doi.org/10.1207/s1532690xci0201_3
+- Renkl, A., & Atkinson, R. K. (2003). *Structuring the transition from example study to problem solving in cognitive skill acquisition: A cognitive load perspective.* Educational Psychologist 38(1), 15–22. https://doi.org/10.1207/S15326985EP3801_3
+- Barbieri, C. A., Miller-Cotto, D., Clerjuste, S. N., & Chawla, K. (2023). *A meta-analysis of the worked examples effect on mathematics performance.* Educational Psychology Review 35, 11. https://doi.org/10.1007/s10648-023-09745-1
+
+### 5.4 Abfolge Theorie → Übung (vs. erst Probieren)
+**Kernaussage:** Für **Anfänger und Faktenwissen/klare Regeln** ist „erst kurz erklären (mit Beispiel), dann üben“ die sichere Wahl (explizite Instruktion; Rosenshine 2012; Kirschner, Sweller & Clark 2006). „Erst probieren, dann Erklärung“ (**Productive Failure**) zeigt in einer Metaanalyse einen moderaten Vorteil für **konzeptuelles Verständnis** (g = 0,36; bei treuer Umsetzung bis 0,58), aber nicht bei jungen Lernenden und nicht für reine Fertigkeiten; es setzt eine gut gestaltete Erklärung **danach** voraus. Für eine Vokabel-/Grammatik-App: Theorie kurz und mit Beispielen, sofort danach Übung; ein kurzer **Vorab-Abruf** (eine Frage vor der Erklärung) ist eine leichte, günstige Variante (Pretesting-Effekt, Kornell u. a. 2009).
+
+**Evidenz:** **mittel** (Debatte zwischen beiden Lagern; Ergebnis abhängig von Ziel und Vorwissen).
+
+**Quellen:**
+- Kirschner, P. A., Sweller, J., & Clark, R. E. (2006). *Why minimal guidance during instruction does not work.* Educational Psychologist 41(2), 75–86. https://doi.org/10.1207/s15326985ep4102_1
+- Rosenshine, B. (2012). *Principles of instruction: Research-based strategies that all teachers should know.* American Educator 36(1), 12–19. https://www.aft.org/sites/default/files/periodicals/Rosenshine.pdf
+- Sinha, T., & Kapur, M. (2021). *When problem solving followed by instruction works: Evidence for productive failure.* Review of Educational Research 91(5), 761–798. https://doi.org/10.3102/00346543211019105
+- Kornell, Hays & Bjork (2009), s. Abschnitt 3.3.
+
+### 5.5 Mastery Learning und die 80-%-Schwelle
+**Kernaussage:** Beim Mastery Learning geht man erst weiter, wenn ein Kriterium erreicht ist; wer es verfehlt, bekommt **Korrektur** und einen **neuen, gleichwertigen Test**. Wirkung im Mittel ≈ 0,5 Standardabweichungen (Kulik u. a. 1990, 108 Studien), besonders für schwächere Lernende; Bloom (1984) berichtete mit Einzelförderung bis 2 SD (später als zu optimistisch bewertet). Übliche Kriterien liegen bei **80–90 %** (Bloom, Guskey); die Wirkung hängt von der **Strenge** des Kriteriums ab (strengere Kriterien → größere Effekte, aber mehr Zeit; Bangert-Drowns u. a. 1991). **80 % ist eine bewährte Konvention, kein empirisch berechneter Optimalwert.** Wichtig für Apps: Bei wenigen Aufgaben ist ein Prozentwert **unzuverlässig** (bei 5 Aufgaben entscheidet eine einzige Antwort über 80 % oder 60 %); außerdem misst ein Sofort-Test direkt nach dem Üben eher Leistung als Lernen (s. 2.3).
+
+**Evidenz:** **mittel bis stark** für Mastery Learning insgesamt; **schwach** für die genaue Schwelle.
+
+**Quellen:**
+- Bloom, B. S. (1968). *Learning for mastery.* Evaluation Comment 1(2). (UCLA CSEIP)
+- Bloom, B. S. (1984). *The 2 sigma problem: The search for methods of group instruction as effective as one-to-one tutoring.* Educational Researcher 13(6), 4–16. https://doi.org/10.3102/0013189X013006004
+- Kulik, C.-L. C., Kulik, J. A., & Bangert-Drowns, R. L. (1990). *Effectiveness of mastery learning programs: A meta-analysis.* Review of Educational Research 60(2), 265–299. https://doi.org/10.3102/00346543060002265
+- Bangert-Drowns, R. L., Kulik, J. A., & Kulik, C.-L. C. (1991). *Effects of frequent classroom testing.* Journal of Educational Research 85(2), 89–99. https://doi.org/10.1080/00220671.1991.10702818
+- Guskey, T. R. (2007). *Closing achievement gaps: Revisiting Benjamin S. Bloom's "Learning for Mastery".* Journal of Advanced Academics 19(1), 8–31. https://doi.org/10.4219/jaa-2007-704
+
+### 5.6 Folgerungen für die App (Block 5)
+- **R1-28 (hoch):** **Theorie kurz, mit Beispielen, direkt vor der Übung;** Theorie bleibt während der Übung mit einem Tipp erreichbar (kein Suchen). Regel + Beispiel + vollständige Tabelle auf **einem** Bildschirm (Split-Attention vermeiden).
+- **R1-29 (hoch):** **Ausblenden statt Springen:** Grammatik in der Reihenfolge vollständige Tabelle → Tabelle mit wenigen Lücken → mehr Lücken → freie Bildung im Satz. Hilfen (Hinweise, Tabelle) werden mit steigendem Können seltener angeboten (Expertise-Umkehr).
+- **R1-30 (hoch):** **Freischaltung mit verlässlicher Messung:** Die 80-%-Schwelle ist vertretbar (Mastery-Konvention), soll aber auf **genug Aufgaben** beruhen (Richtwert ≥ 8–10 bewertete Aufgaben je Thema/Runde) und **Korrektur + neue, gleichwertige Aufgaben** bei Nichterreichen bieten statt derselben Aufgaben. Wo möglich ein **verzögerter** Nachweis (gefestigt nach ≥ 1 Tag).
+- **R1-31 (mittel):** Wenige neue Elemente auf einmal (z. B. 5–10 neue Vokabeln oder **eine** neue Regel pro Lernschritt); neue Grammatik nicht gleichzeitig mit vielen neuen Wörtern üben (Übungen nutzen bekannte Vokabeln).
+- **R1-32 (mittel):** **Dual Coding:** Sprachausgabe der Zielform bei Vokabeln und Beispielen; Bilder nur, wenn sie die Bedeutung eindeutig tragen (keine Deko). Keine Anpassung an „Lernstile“.
+- **R1-33 (niedrig):** Optional **eine Vorab-Frage** vor neuer Theorie („Was meinst du, wie lautet …?“), ohne Bewertung – günstiger Pretesting-Effekt, keine Frustration.
+- **R1-34 (niedrig):** Ruhige Oberfläche in Übungen: keine dekorativen Animationen während der Aufgabe, Rückmeldung nah an der Eingabe.
+
+---
+
+## 6. Soll-Anforderungen R1 (Übersicht)
+
+| Nr. | Anforderung | Begründung / Quelle | Priorität |
+|---|---|---|---|
+| R1-1 | Wiederholungen über Tage/Wochen verteilt; Wiederholungen am selben Tag verlängern das Intervall nicht künstlich | Spacing-Effekt: Cepeda 2006, 2008; Latimier 2021; Dunlosky 2013 | hoch |
+| R1-2 | Verspätete Wiederholungen richtig behandeln, Rückstau gestaffelt abbauen | FSRS-Modell (R aus realer Pause); Cepeda 2008; Anki-Praxis | hoch |
+| R1-3 | FSRS als Ziel-Algorithmus prüfen (Ziel-Behaltensrate 0,90, einstellbar 0,80–0,95, Lastanzeige), Migration ohne Datenbruch | srs-benchmark (FSRS-6 Log-Loss 0,346 vs. SM-2 ≈ 0,55–0,72); Ye u. a. 2022; Anki-Doku | mittel |
+| R1-4 | Solange SM-2: „Ease Hell“ abfedern, Höchstintervall | Bekannte SM-2-Schwächen; Woźniak 1990; FSRS-Wiki | mittel |
+| R1-5 | Vollständiges, exportierbares Wiederholungsprotokoll je Karte | Voraussetzung für FSRS-Optimierung und Auswertung; srs-benchmark | mittel |
+| R1-6 | Tatsächliche Behaltensrate messen und anzeigen (Ziel 85–92 %) | FSRS-Wiki „optimal retention“; Wilson 2019 (≈ 85 %) | mittel |
+| R1-7 | Neue Vokabeln in kleinen Paketen (Tageslimit) | Nakata & Webb 2016; Lastlogik SRS | niedrig |
+| R1-8 | Überwiegend Abruf/Produktion statt nur Wiedererkennen | Rowland 2014 (g ≈ 0,50); Adesope 2017; Bertsch 2007 | hoch |
+| R1-9 | Vokabeln in beiden Richtungen als getrennt geplante Karten | Testing-/Generierungseffekt; Produktion ≠ Rezeption | hoch |
+| R1-10 | Kein Überlernen in einer Sitzung; kurzes Kriterium, Festigung über Folgetage | Rohrer 2005; Rawson & Dunlosky 2011, 2022 | hoch |
+| R1-11 | Neue Regel erst blocken, später ähnliche Regeln mischen | Brunmair & Richter 2019 (g = 0,42; Wörter −0,39) | mittel |
+| R1-12 | „Gefestigt“ erst nach verzögertem Erfolg (≥ 1 Tag) | Soderstrom & Bjork 2015 (Leistung ≠ Lernen) | mittel |
+| R1-13 | Erfolgsrate im Zielbereich ~80–90 % halten (Neues drosseln/erschweren) | Bjork 2011; Wilson 2019 | mittel |
+| R1-14 | Nach Fehler sofort richtige Antwort + kurzer Regelhinweis | Pashler 2005; Shute 2008; Van der Kleij 2015; Kluger & DeNisi 1996 | hoch |
+| R1-15 | Fehler in derselben Sitzung mit Abstand erneut abfragen und kurz neu planen | Butler, Karpicke & Roediger 2007; Metcalfe 2017 | hoch |
+| R1-16 | Nach wiederholtem Fehler anderer Zugang (andere Übung derselben Regel, Theorie) | Metcalfe 2017; Vermeidung von Aufgaben-Auswendiglernen | mittel |
+| R1-17 | MC immer mit Feedback; Ablenker = typische Fehler | Butler & Roediger 2008 | mittel |
+| R1-18 | Objektive Bewertung vor Selbstbewertung; erst abrufen, dann aufdecken | Dunlosky & Rawson 2012; Kornell & Bjork 2007 | mittel |
+| R1-19 | Verzögerte Trefferquote je Thema anzeigen (Kalibrierung) | Rhodes & Tauber 2011; Bjork, Dunlosky & Kornell 2013 | mittel |
+| R1-20 | Sachliche, aufgabenbezogene Rückmeldung; kein personenbezogenes Dauerlob | Kluger & DeNisi 1996; Hattie & Timperley 2007 | niedrig |
+| R1-21 | Planbare Tageslast; Neues automatisch drosseln bei hoher Wiederholungslast | Praxis SRS (Anki-Doku); Abbruchrisiko | hoch |
+| R1-22 | Sanfter Wiedereinstieg nach Pausen, ohne Schuldmeldung | Lally 2010; Silverman & Barasch 2023 | hoch |
+| R1-23 | Streak (falls vorhanden) fehlertolerant, verhaltensbasiert, reparierbar, ohne Verlustdruck | Silverman & Barasch 2023; Deci, Koestner & Ryan 1999 | mittel |
+| R1-24 | Kompetenz/Fortschritt informativ zeigen; keine Ranglisten | Sailer & Homner 2020; Hanus & Fox 2015; Ryan & Deci 2000 | mittel |
+| R1-25 | Autonomie: Tagesziel/Menge einstellbar, Regeln kurz begründet | Ryan & Deci 2000 | mittel |
+| R1-26 | Optionale tägliche Erinnerung zur selbst gewählten Zeit | Gollwitzer & Sheeran 2006 | niedrig |
+| R1-27 | Kleines, festes Verhaltensziel („Fälliges erledigt“) | Locke & Latham 2002; Lally 2010 | niedrig |
+| R1-28 | Theorie kurz mit Beispielen direkt vor der Übung, während Übung abrufbar; alles auf einem Bildschirm | Rosenshine 2012; Kirschner u. a. 2006; Sweller 2019 | hoch |
+| R1-29 | Ausblenden: vollständige Tabelle → Lücken → freie Bildung; Hilfen mit Können abbauen | Renkl & Atkinson 2003; Kalyuga 2003; Barbieri 2023 | hoch |
+| R1-30 | 80-%-Freischaltung nur mit genug Aufgaben (≥ 8–10), Korrektur + neue gleichwertige Aufgaben, verzögerter Nachweis | Kulik 1990; Bangert-Drowns 1991; Guskey 2007; Soderstrom & Bjork 2015 | hoch |
+| R1-31 | Wenige neue Elemente je Schritt; neue Regel mit bekannten Wörtern üben | Sweller 1988/2019 | mittel |
+| R1-32 | Sprachausgabe und bedeutungstragende Bilder; keine „Lernstil“-Anpassung | Clark & Paivio 1991; Mayer 2021; Pashler 2008 | mittel |
+| R1-33 | Optionale unbewertete Vorab-Frage vor neuer Theorie | Kornell, Hays & Bjork 2009; Sinha & Kapur 2021 | niedrig |
+| R1-34 | Ruhige Übungsoberfläche, Rückmeldung nah an der Eingabe | Mayer 2021 (Kohärenz, räumliche Nähe) | niedrig |
+
+### Grenzen dieser Recherche
+- Die meisten Befunde stammen aus Labor- und Schulstudien mit Englisch- oder Mathematikinhalten; für **Finnisch/Deutsch als Fremdsprache in einer App** sind sie Übertragungen. Am sichersten übertragbar: Spacing, Abrufübung, Feedback mit richtiger Antwort.
+- FSRS-Vorteile sind über Vorhersagegüte (sehr großer offener Datensatz) belegt; randomisierte Studien zum **Lernergebnis** FSRS vs. SM-2 fehlen.
+- Streak-/Duolingo-Zahlen sind überwiegend Herstellerangaben; unabhängig belegt ist v. a. der Effekt gebrochener Serien (Silverman & Barasch 2023).
+- Nicht direkt abrufbar waren docs.ankiweb.net und expertium.github.io (Netzwerkregeln der Prüfumgebung); entsprechende Aussagen sind als Sekundärangaben gekennzeichnet. Einzelne Effektgrößen (Adesope 2017, Lally 2010) stammen aus Zusammenfassungen und sollten vor wörtlichem Zitieren am Original geprüft werden.

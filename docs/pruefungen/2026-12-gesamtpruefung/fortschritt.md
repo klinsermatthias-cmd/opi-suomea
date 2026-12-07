@@ -13,11 +13,11 @@ nichts tun.
 Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt „Gut gelöst“ und „Nicht geprüft“)
 
 ## Hauptchat „App-Engine: Funktionen“ (E)
-- [~] R1 Lernwissenschaft – `R-recherche/R1-lernwissenschaft.md`
+- [x] R1 Lernwissenschaft – `R-recherche/R1-lernwissenschaft.md`
 - [~] R2 Zweitspracherwerb – `R-recherche/R2-zweitspracherwerb.md`
 - [x] R5 Vergleich mit Apps – `R-recherche/R5-apps.md`
-- [~] R6 KI als Tutor – `R-recherche/R6-ki-tutor.md`
-- [~] R7 Sicherheit von PWAs – `R-recherche/R7-sicherheit.md`
+- [x] R6 KI als Tutor – `R-recherche/R6-ki-tutor.md`
+- [x] R7 Sicherheit von PWAs – `R-recherche/R7-sicherheit.md`
 - [ ] R Soll-Liste (Zusammenfassung R1–R7) – `R-recherche.md`
 - [~] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
 - [x] V Chronik – `docs/chronik.md` (E-1207-25)
@@ -50,3 +50,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-07 ~19–22 Uhr UTC: alle Helfer am 5-Stunden-Limit abgebrochen; 22:16 nach Reset fortgesetzt. Zwischenstände R2 und V-Bestand gesichert (ungeprüft).
 - 2026-12-07 Hauptchat: Geheimnissuche im vollen Git-Verlauf beider Repos (Opi 422, DT 375 Commits): keine API-Schlüssel, Tokens oder Supabase-Projekt-URLs gefunden. Weitere Einzelheiten → privates Repo (Bereich B).
 - 2026-12-07 22:30 Hauptchat: R5 fertig und geprüft (Gliederung, Code-Stichproben FSRS/Notification/importText stimmen). Chronik fertig und geprüft (keine privaten Daten; Zählung 25 Skripte/14.792 Zeilen/58 Themen bestätigt). Zwei Begründungen in der Chronik sind aus dem Zusammenhang abgeleitet und als solche zu lesen.
+- 2026-12-07 22:30 Hauptchat: R1 (34 Soll-Punkte, 13 hoch) und R6 (14 Soll-Punkte) fertig und stichprobenartig am Code geprüft (JUDGE_RULES „Im Zweifel … richtig“, `opt.temp || 0.3`, roher Lernertext in einstufung.js bestätigt). R7 abgehakt; Sicherheitsdetails im privaten Repo abgelegt.
