@@ -178,3 +178,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - Import fragt immer nach (Datum, Umfang, Warnung bei leerer Datei), schreibt die Kopie zuerst und bricht ohne Kopie ab.
 - „Stand vor dem Einspielen zurückholen“ 7 Tage in den Einstellungen; `freeRoom` löscht nur eigene Schlüssel.
 - Schreibfehler der Sicherungsdatei und Fehler beim Verarbeiten der Lektionen gehen ins App-Fehler-Protokoll.
+
+## 2026-12-08 – Abgleich: veralteter Tab und falsche Geräteuhr (E-1207-41)
+- Marken aus der Zukunft (> 5 min) werden beim Abgleich gekappt, die Kappung (`clockFix`) wird mitsynchronisiert; Marken bleiben in Gerätezeit.
+- Ein Tab mit verpasstem `storage`-Ereignis führt vor dem Schreiben zusammen; Nachholen bei Rückkehr. Uhr-Hinweis über die `Date`-Kopfzeile (ohne Quelle, vorsichtig).
+- A-6 bis A-9 folgen im nächsten Block.
