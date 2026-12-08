@@ -31,7 +31,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] H Code – `H-code.md`
 - [x] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
 - [x] J Dokumente und Chats – `J-dokumente.md`
-- [ ] N Zukunft – `N-zukunft.md`
+- [x] N Zukunft – `N-zukunft.md`
 - [ ] Z Abschluss – `ergebnis.md`
 
 ## „Opi suomea (Lerninhalte)“ (F)
@@ -62,3 +62,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-08 Hauptchat: E fertig. Geprüft: OpenRouter seit 9.10. (ki-qualitaet.md:9), 429-Erkennung über Text der Fehlermeldung (ki.js:260/305), genWeak gibt KI-Übungen auch für schwache Themen frei (ki-pruefung.js:333/347). Einzelheiten zu Prompt-Injection nur privat.
 - 2026-12-08 Hauptchat: K fertig. Geprüft: K-1 bestätigt – im DT-Repo ist „Supabase wach halten“ bei allen Zeitplan-Läufen rot (zuletzt 2.12., 4.12., 7.12.); pruefen.mjs prüft die 80-%-Grenze nicht (K-3).
 - 2026-12-08 Hauptchat: H fertig. Geprüft: leeres catch in writeAutoFile (daten.js:748) und Tagesschritte mit 24 h (Date.now() - i*DAY) in ueberblick.js:137 und ki-auswertung.js:214 bestätigt. Um die Sommerzeitumstellung fehlt dadurch ein Tag (gleiche Fehlerart wie S-1012-125).
+- 2026-12-08 Hauptchat: N fertig (Funktionen N-1 bis N-14, Ideenliste bewertet, Grenzen des Gratis-Betriebs, Architektur). Code-Stichprobe: FSRS, Behaltensrate, .ics und Kann-Sätze gibt es noch nicht.
