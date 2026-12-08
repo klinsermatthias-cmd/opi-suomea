@@ -168,3 +168,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - DT „Supabase wach halten“ seit 19.11. rot: curl-Fehler 6 = Adresse nicht gefunden (Secret `SUPABASE_URL` falsch oder Projekt gelöscht/umgezogen); Opi-Lauf grün. Workflow meldet das jetzt verständlich und legt nach zwei roten Läufen ein Issue an.
 - Alle Workflows: Actions auf Commit-Hash (aus eigenen Lauf-Protokollen), knappe `permissions:`, Engine-Übernahme mit `concurrency` und `pull --rebase` + zweitem Versuch.
 - `pruefen.mjs` scannt alle Git-Dateien auf Schlüssel/Tokens/Supabase-Adressen/E-Mails und zeigt nur Datei:Zeile.
+
+## 2026-12-08 – ä/ö-Toleranz nur in eine Richtung (E-1207-45)
+- Fehlende Punkte (ä→a, ö→o, ß→ss) bleiben „fast richtig“, falsch gesetzte Punkte sind falsch (`looseMatch` in bewertung.js).
+- Antworten in der Ausgangssprache nutzen deren Toleranzliste (Opi: Deutsch) und zählen nicht als Ausrutscher.
+- Prüfung in befunde.mjs testet jedes Paar in beide Richtungen; Commit 514f1a5.
