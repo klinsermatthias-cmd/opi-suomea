@@ -30,7 +30,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [ ] G Stabilität, Leistung, Offline – `G-stabilitaet.md`
 - [ ] H Code – `H-code.md`
 - [~] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
-- [ ] J Dokumente und Chats – `J-dokumente.md`
+- [x] J Dokumente und Chats – `J-dokumente.md`
 - [ ] N Zukunft – `N-zukunft.md`
 - [ ] Z Abschluss – `ergebnis.md`
 
@@ -58,3 +58,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-07 nachts: Helfer A, C, D, E, F+G, H, J, K erneut am 5-Stunden-Limit abgebrochen. 2026-12-08 03:20 UTC: Zwischenstände C und K gesichert; Helfer gestaffelt fortgesetzt (erst K, C, A, D; dann E, F+G, H, J). B macht der Hauptchat selbst.
 - 2026-12-08 03:45 Hauptchat: B fertig. Verdacht auf gespeichertes XSS über Theorie-HTML ausgeräumt (packOk bereinigt jedes Paket vor der Anzeige). Neu: BP-9 bis BP-11; Repo-Einstellungen beider Repos abgefragt. Details privat (af96629).
 - 2026-12-08 Hauptchat: A fertig (Simulation mit echter Engine in node, ohne Netz). Stichprobe geprüft: A-2 (freeRoom löscht ohne KEY-Präfix auch die -vor-loeschen-Kopie der anderen App) im Code bestätigt. Kein Befund hoch; 6 mittel.
+- 2026-12-08 Hauptchat: J fertig. Geprüft: J-3 (Startdatei Hauptchat „Stand 4.12.“, letzter Code E-1203-9) und J-1 (zwei DT-Session-IDs in sessions.md; die aus dem Abschnitt des Inhalts-Chats ist veraltet, aktuell ist die, von der heute Nachrichten kamen) bestätigt; pruefliste-engine.md hat 148 Tabellenzeilen, aufteilen war ab ~60 vorgesehen.
