@@ -23,7 +23,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] V Chronik – `docs/chronik.md` (E-1207-25)
 - [x] A Fortschritt und Daten – `A-daten.md`
 - [x] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
-- [~] C Lernlogik – `C-lernlogik.md`
+- [x] C Lernlogik – `C-lernlogik.md`
 - [ ] D Formate und Bewertung – `D-formate.md`
 - [x] E KI – `E-ki.md`
 - [ ] F Bedienung – `F-bedienung.md`
@@ -63,3 +63,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-08 Hauptchat: K fertig. Geprüft: K-1 bestätigt – im DT-Repo ist „Supabase wach halten“ bei allen Zeitplan-Läufen rot (zuletzt 2.12., 4.12., 7.12.); pruefen.mjs prüft die 80-%-Grenze nicht (K-3).
 - 2026-12-08 Hauptchat: H fertig. Geprüft: leeres catch in writeAutoFile (daten.js:748) und Tagesschritte mit 24 h (Date.now() - i*DAY) in ueberblick.js:137 und ki-auswertung.js:214 bestätigt. Um die Sommerzeitumstellung fehlt dadurch ein Tag (gleiche Fehlerart wie S-1012-125).
 - 2026-12-08 Hauptchat: N fertig (Funktionen N-1 bis N-14, Ideenliste bewertet, Grenzen des Gratis-Betriebs, Architektur). Code-Stichprobe: FSRS, Behaltensrate, .ics und Kann-Sätze gibt es noch nicht.
+- 2026-12-08 Hauptchat: C fertig (Simulation 365 Tage mit echter Engine, 3 Lernertypen; Lernermodell ohne Quelle). Geprüft: sm2Next (lernen.js:114–137): „Schwer“ −0,14, „Gut“ nur +0,05 unter 2,5, Fehler −0,2 → C-1 bestätigt; startTopicVocab (vokabeln.js:32–39) stellt beide Richtungen in dieselbe Sitzung → C-2 bestätigt.
