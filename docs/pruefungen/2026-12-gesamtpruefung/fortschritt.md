@@ -22,7 +22,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
 - [x] V Chronik – `docs/chronik.md` (E-1207-25)
 - [~] A Fortschritt und Daten – `A-daten.md`
-- [~] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
+- [x] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
 - [~] C Lernlogik – `C-lernlogik.md`
 - [ ] D Formate und Bewertung – `D-formate.md`
 - [ ] E KI – `E-ki.md`
@@ -56,3 +56,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-07 23:05 Hauptchat: Soll-Liste R-recherche.md (S-1…S-67) aus R1–R7 erstellt; 4 Widersprüche zu bisherigen Vorgaben markiert (⚖). Nächster Schritt: Bereiche B, C, D, E, F, G, H, J, N.
 - 2026-12-07 ~23 Uhr UTC: L und J-Teil (F-Chat) fertig, Commit 42f1c47 (F-1207-1 bis -10).
 - 2026-12-07 nachts: Helfer A, C, D, E, F+G, H, J, K erneut am 5-Stunden-Limit abgebrochen. 2026-12-08 03:20 UTC: Zwischenstände C und K gesichert; Helfer gestaffelt fortgesetzt (erst K, C, A, D; dann E, F+G, H, J). B macht der Hauptchat selbst.
+- 2026-12-08 03:45 Hauptchat: B fertig. Verdacht auf gespeichertes XSS über Theorie-HTML ausgeräumt (packOk bereinigt jedes Paket vor der Anzeige). Neu: BP-9 bis BP-11; Repo-Einstellungen beider Repos abgefragt. Details privat (af96629).
