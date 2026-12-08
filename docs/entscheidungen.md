@@ -158,3 +158,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - Angleichung: OpenAI-kompatible Anbieter versuchen bei 5xx jetzt auch einmal nach 1,5 s erneut (wie Gemini).
 - `ki.js` (Anbieter, Protokoll, Statistik) und neu `ki-pruefung.js` (Prompts, aiJudge, Schwächen/Fehlerarten, Übungen erzeugen, Diagnose, Fragen); Datenformat unverändert.
 - Neue Regel E-1207-20 in `docs/engine.md` und Prüfliste: Funktionen über 100 Zeilen beim Ändern in benannte Teilschritte zerlegen (zuerst mergeStates, record, pushCloud, renderToday).
+
+## 8.12.2026 – Gesamtprüfung: Dokumente nach main (E-1207-71)
+- Prüfungsordner `docs/pruefungen/2026-12-gesamtpruefung/` und `docs/chronik.md` von `pruefung/2026-12` übernommen, keine App-Änderung.
+- `ergebnis.md` hat jetzt den Abschnitt „Umsetzung“: je Code Datum, Commit, was geprüft wurde (Wunsch von Matthias, 8.12.).
+- Block 1 (kritische Pakete) laut Matthias' Auftrag vom 8.12. in Arbeit.

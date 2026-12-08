@@ -122,7 +122,7 @@ den DT nur auf Auroras Wunsch.
 
 | ☐ | Code | Was |
 |---|---|---|
-| ☐ | **E-1207-71** | Prüfungsordner von `pruefung/2026-12` nach `main` übernehmen (nur Dokumente, keine App-Änderung). Eintrag in `entscheidungen.md`. Dasselbe im DT-Repo. |
+| ☑ | **E-1207-71** | Prüfungsordner von `pruefung/2026-12` nach `main` übernehmen (nur Dokumente, keine App-Änderung). Eintrag in `entscheidungen.md`. Dasselbe im DT-Repo. |
 | ☐ | **E-1207-72** | Alte Branches löschen: 9 alte `pruefung/*` und 66 `sicherung/*` (beide Repos, vorher Liste zeigen). Sicherungs-Branches der letzten 30 Tage bleiben. |
 
 ## Empfohlene Reihenfolge
@@ -133,3 +133,13 @@ den DT nur auf Auroras Wunsch.
 3. **Dann:** E-1207-55, -57, -58, -61, -47, -48, -49, -52.
 4. **Laufend:** E-1207-62 bis -66, Inhalte nach den F- und D-Codes.
 5. **Später:** E-1207-67 bis -70.
+
+## Umsetzung
+
+Matthias, 8.12.2026: „Setze alles um, was du als kritisch empfindest“ – Block 1 = E-1207-71, -33, -34, -35, -45, -40,
+-41 (A-1, A-3), -43, -44, -51 (E-4), Testteil von -61, D-1207-9. Je Paket: Datum, Commit, was geprüft wurde.
+Ein Häkchen oben ☑ heißt „umgesetzt“.
+
+| Code | Datum | Commit | Was umgesetzt wurde | Geprüft mit |
+|---|---|---|---|---|
+| E-1207-71 | 8.12. | 584d98a (Opi) | Prüfungsordner und `docs/chronik.md` von `pruefung/2026-12` nach `main` übernommen (nur Dokumente). | Diff nur unter `docs/`; Suche nach Schlüsseln, E-Mail-Adressen, Supabase-URLs ohne Treffer; `pruefen.mjs` |
