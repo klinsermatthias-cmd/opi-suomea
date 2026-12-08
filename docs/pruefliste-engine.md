@@ -172,3 +172,5 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | localStorage durchsuchen/löschen nur mit eigenem `KEY`-Präfix – die andere App teilt sich den Speicher | E-1207-40 | `tools/pruefen/befunde.mjs` (fremde Lösch-Kopie bleibt) |
 | Ganzen Stand ersetzen (Import): immer Rückfrage mit Datum und Umfang, Kopie vorher – ohne Kopie abbrechen; Rückgängig anbieten | E-1207-40 | `tools/pruefen/befunde.mjs` (A-4, A-5) |
 | Kein leeres `catch` bei Schreib- oder Verarbeitungsfehlern: `appErrLog` (still nur bei Netzfehlern/offline) | E-1207-40 | Durchsicht |
+| Zeitmarken anderer Geräte (Löschen, Zurücksetzen) nie blind übernehmen: Marke aus der Zukunft kappen und die Kappung mitsynchronisieren; keine Marke in korrigierter Zeit speichern, wenn sie mit Gerätezeit verglichen wird | E-1207-41 (A-1) | `tools/pruefen/befunde.mjs` (Y6, Y6b, Y7) |
+| Schreiben in localStorage: vorher prüfen, ob ein anderer Tab inzwischen geschrieben hat (verpasstes `storage`-Ereignis) – zusammenführen statt überschreiben | E-1207-41 (A-3) | `tools/pruefen/sync.mjs` (S6b) |

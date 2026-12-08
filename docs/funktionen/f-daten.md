@@ -24,8 +24,8 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1008-1, S-1014-17, E-1007-78
 
 ### Lokales Speichern
-- **Was:** `save()` setzt `S.updated`, merkt geänderte Einstellungen (`settingsAt`), schreibt sofort in localStorage, markiert `DIRTY`, stößt Sicherungsdatei und Cloud-Upload an (1,2 s, in einer Runde 30 s); `saveSoon` bündelt Tippen (400 ms), `flushSave` beim Verlassen; `navigator.storage.persist()` beim Laden.
-- **Wo:** `daten.js`: `save`, `writeLocal`, `saveSoon`, `flushSave`, `readLocal`, `load`
+- **Was:** `save()` setzt `S.updated`, merkt geänderte Einstellungen (`settingsAt`), schreibt sofort in localStorage (steht dort ein Stand eines anderen Tabs, den dieser Tab nicht kennt – `foreignLocal` vergleicht mit `LAST_TXT`, dem zuletzt selbst gelesenen/geschriebenen Text –, wird erst zusammengeführt und danach übernommen, E-1207-41), markiert `DIRTY`, stößt Sicherungsdatei und Cloud-Upload an (1,2 s, in einer Runde 30 s); `saveSoon` bündelt Tippen (400 ms), `flushSave` beim Verlassen; `navigator.storage.persist()` beim Laden.
+- **Wo:** `daten.js`: `save`, `writeLocal`, `saveSoon`, `flushSave`, `readLocal`, `load`, `LAST_TXT`, `foreignLocal`
 - **Daten:** `<APP.id>-v1`, `S.updated`, `S.settingsAt`, `SETTINGS_SNAP`, `DIRTY`
 - **Schalter:** –
 - **Hängt zusammen mit:** Cloud-Upload (`pushCloud`), Sicherungsdatei am PC (`autoFileBackup`), Speicher voll
@@ -117,25 +117,25 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** S-1012-124, S-1014-1, E-1007-67, E-1007-63, E-1207-13
 
 ### Zurücksetzen- und Lösch-Merkzeichen im Abgleich
-- **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt. `applyRestore` (E-1203-2, K-DA-2): was ein anderes Gerät im Fenster (from, at] einer eingespielten Sicherung gelernt hat, fällt weg.
-- **Wo:** `abgleich.js`: `applyResets`, `applyWipe`, `applyRestore`, `stateLatest`, `RESTORE_LISTS`, `restoreWins`, `inWins`, `dropOld`, `wdKey`, `cardMod`
-- **Daten:** `S.resets`, `S.wiped`, `S.restoreWins` (max. 10), `S.restored`, `S.wipeUndone`
+- **Was:** `applyResets`: ein Thema, dessen letzte Runde vor `resets[id].at` liegt, bekommt den zurückgesetzten Stand (mit `voc` auch Karten), ältere Fehler/exLog fallen weg (max. 50 Merkzeichen). `applyWipe`: alles vor `wiped` (Themen, Karten, Fehler, Berichte, Listen, Verlauf `history` (E-1031-1), eigene Wörter, Lerntage, exLog, Zähler, pausierte Runde, Einstufung) fällt weg. Beides gilt nicht, wenn der Zeitpunkt in einem Wiederherstellungsfenster `restoreWins` (from, at] liegt. `applyRestore` (E-1203-2, K-DA-2): was ein anderes Gerät im Fenster (from, at] einer eingespielten Sicherung gelernt hat, fällt weg. `fixMarks` (E-1207-41, A-1) läuft zuerst: eine Marke (`wiped`, `resets[id].at`) mehr als `MARK_SKEW` = 5 min nach der Uhr dieses Geräts (Uhr des löschenden Geräts ging vor) wird auf jetzt gekappt; `S.clockFix` {alt: neu} merkt die Kappung und wird mitsynchronisiert, damit alle Geräte dieselbe Marke nutzen und sie nicht wandert (bei zwei Kappungen gilt die frühere). Marken bleiben in Gerätezeit (kein Uhr-Ausgleich), weil sie mit den Zeitstempeln desselben Geräts verglichen werden. Restrisiko: Daten eines dritten Geräts mit ebenfalls vorgehender Uhr, die vor dem Löschen entstanden, können bleiben.
+- **Wo:** `abgleich.js`: `fixMarks`, `MARK_SKEW`, `applyResets`, `applyWipe`, `applyRestore`, `stateLatest`, `RESTORE_LISTS`, `restoreWins`, `inWins`, `dropOld`, `wdKey`, `cardMod`
+- **Daten:** `S.resets`, `S.wiped`, `S.restoreWins` (max. 10), `S.restored`, `S.wipeUndone`, `S.clockFix` (max. 30)
 - **Schalter:** –
 - **Hängt zusammen mit:** Thema zurücksetzen, Fortschritt löschen, Sicherung einspielen/älteren Stand laden (setzen Fenster); läuft als Letztes in `mergeStates` und gewinnt
-- **Test:** `tools/pruefen/sync.mjs` (Löschen/Wiederherstellen über die Cloud), `tools/pruefen/befunde.mjs` (S-1014-25, S-1014-1, E-1031-1)
-- **Codes:** E-1007-69, S-1014-25, E-1031-1
+- **Test:** `tools/pruefen/sync.mjs` (Löschen/Wiederherstellen über die Cloud), `tools/pruefen/befunde.mjs` (S-1014-25, S-1014-1, E-1031-1, E-1207-41 Y6/Y6b/Y7)
+- **Codes:** E-1007-69, S-1014-25, E-1031-1, E-1207-41
 
 ### Pausierte Runde → c-runden.md
 `S.active` wird synchronisiert; Abgleich: lokale vor Cloud-Runde, nie eine in `activeDone` (max. 20), gleiche Runde → die mit mehr Ergebnissen; `applyWipe` verwirft alte Runden. Beschreibung: c-runden.md „Pause und Fortsetzen“.
 
 ### Zweiter Tab
-- **Was:** `storage`-Ereignis: neuerer Lernstand eines anderen Tabs derselben App wird zusammengeführt (nicht während einer Runde neu gezeichnet), Konfiguration neu geladen.
-- **Wo:** `sync.js`: Listener `storage`; `abgleich.js`: `adoptState`; `start.js`: `onStateReplaced`
+- **Was:** `storage`-Ereignis: neuerer Lernstand eines anderen Tabs derselben App wird zusammengeführt (`takeLocal`; nicht während einer Runde neu gezeichnet), Konfiguration neu geladen. Hat ein Tab das Ereignis verpasst (im Hintergrund eingefroren), führt `writeLocal` vor dem Schreiben zusammen, und `checkLocal` holt den Stand bei `visibilitychange` (sichtbar) und `pageshow` (aus dem Zwischenspeicher des Browsers) nach (E-1207-41, A-3).
+- **Wo:** `sync.js`: Listener `storage`, `pageshow`, `visibilitychange`; `daten.js`: `takeLocal`, `checkLocal`, `foreignLocal`; `abgleich.js`: `adoptState`; `start.js`: `onStateReplaced`
 - **Daten:** `<APP.id>-v1`, `<APP.id>-config`
 - **Schalter:** –
 - **Hängt zusammen mit:** Zusammenführen, Token-Übernahme
-- **Test:** `tools/pruefen/sync.mjs` (zwei Tabs)
-- **Codes:** E-1007-64
+- **Test:** `tools/pruefen/sync.mjs` (zwei Tabs, S6b veralteter Tab)
+- **Codes:** E-1007-64, E-1207-41
 
 ### Sichere Übernahme fremder Stände
 - **Was:** `adoptState` baut den neuen Stand, migriert und rollt bei Fehler zurück (Eintrag im Fehlerprotokoll); `sameApp` lehnt Daten mit fremdem `app` ab; `replaceState` (ganzen Stand ersetzen) prüft, übernimmt `wiped`/`resets`, legt Wiederherstellungsfenster an, legt die Kopie des alten Stands vor dem Ersetzen an (`mustCopy`: ohne Kopie abbrechen, E-1207-40). Nach jeder Übernahme (Abgleich, erste Verbindung, Wiederherstellen, zweiter Tab, Start, Rückkehr, neuer Tag) meldet `daten.js` sich nur über `onStateReplaced(reason, show)` (`start.js`): verwirft `DICT`/`EXSENT`, setzt das Farbschema, zeichnet mit `show` neu (nicht während einer Runde) und zeigt einen Meldungstext. `daten.js` ruft `render`/`applyTheme` nie direkt auf (E-1207-16).
@@ -330,13 +330,13 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Codes:** E-1007-72
 
 ### Versionsprüfung
-- **Was:** Veröffentlichung legt `version.json` `{v: Commit}` ab; erster Abruf merkt die Version, weicht eine spätere ab (alle 15 min, beim Zurückkehren), erscheint „Neue Version verfügbar – Jetzt neu laden“ (Runde bleibt in `S.active`).
-- **Wo:** `start.js`: `checkVersion`, `showUpdate`, `APP_VERSION`
-- **Daten:** `version.json`
+- **Was:** Veröffentlichung legt `version.json` `{v: Commit}` ab; erster Abruf merkt die Version, weicht eine spätere ab (alle 15 min, beim Zurückkehren), erscheint „Neue Version verfügbar – Jetzt neu laden“ (Runde bleibt in `S.active`). `version.json` geht am Service Worker vorbei (K-DA-15). Nebenbei prüft `clockCheck` die Geräteuhr gegen die `Date`-Kopfzeile der Antwort (vorsichtig: Spanne aus Anfragedauer und `Age`; ob GitHub Pages die Kopfzeile verlässlich setzt, ohne Quelle): Abweichung > 1 min → `CFG.clockOff`, > 5 min → Hinweis (Toast, Fehlerprotokoll, Bericht, Einstellungen, `clockWarn`) (E-1207-41).
+- **Wo:** `start.js`: `checkVersion`, `showUpdate`, `APP_VERSION`, `clockCheck`, `clockWarn`, `CLOCK_WARN`; `sw.js`
+- **Daten:** `version.json`, `CFG.clockOff`
 - **Schalter:** –
 - **Hängt zusammen mit:** Bericht-Kopf (App-Version), Engine-Übernahme (liest Opi-`version.json`), Service Worker
-- **Test:** `tools/pruefen/sicherungen.mjs` (Neue Version)
-- **Codes:** –
+- **Test:** `tools/pruefen/sicherungen.mjs` (Neue Version), `tools/pruefen/befunde.mjs` (Uhr-Prüfung, E-1207-41)
+- **Codes:** E-1207-41
 
 ### Service Worker und Offline
 - **Was:** Eigener Cache je App-Pfad; Netz zuerst (Seite mit `no-cache`), nach 6 s oder bei Netzfehler/404/5xx die gespeicherte Kopie; zur aktuellen Startseite werden alle `?v=`-Dateien geholt und ältere `?v=`-Fassungen entfernt; Skripte nie durch HTML ersetzt.
@@ -418,5 +418,5 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **K-DA-12 (niedrig):** `stats.sessions`/`reviews` werden beim Abgleich als Maximum statt Summe geführt – offline auf zwei Geräten Geübtes zählt zu niedrig. `abgleich.js:mergeStates`. Fix: Zähler je Gerät (wie `usage`).
 - **K-DA-13 (niedrig):** Einstellungen werden als ganzes Objekt nach `settingsAt` übernommen: Theme auf Gerät A und Wörter/Tag offline auf Gerät B → eine Änderung geht verloren. Fix: Zeitstempel je Einstellung.
 - **K-DA-14 (niedrig, unsicher):** `backupBefore` meldet Erfolg, sobald `dl()` nicht wirft; scheitert der Download still, wird ohne Datei gelöscht/zurückgesetzt (Rückgängig-Kopie und Cloud bleiben). `ansichten.js:backupBefore`.
-- **K-DA-15 (niedrig, unsicher):** `version.json` läuft durch den Service Worker; bei > 6 s Netz kommt die alte Kopie → später unnötiger Hinweis „Neue Version“. `sw.js`, `start.js:checkVersion`. Fix: `version.json` vom Cache-Fallback ausnehmen.
+- **K-DA-15 (niedrig, unsicher) ✔ behoben (E-1207-41: `sw.js` lässt `version.json` durch):** `version.json` läuft durch den Service Worker; bei > 6 s Netz kommt die alte Kopie → später unnötiger Hinweis „Neue Version“. `sw.js`, `start.js:checkVersion`. Fix: `version.json` vom Cache-Fallback ausnehmen.
 - **Lücke:** Kein Test in `pruefen.mjs` für `firstLink`, `loadSnap`, Sicherungsdatei am PC (nur Simulation) und die Engine-Übernahme.

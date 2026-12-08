@@ -70,7 +70,10 @@ self.addEventListener("activate", e => {
 });
 self.addEventListener("fetch", e => {
   const r = e.request;
-  if (r.method !== "GET" || new URL(r.url).origin !== location.origin) return;
+  const u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin) return;
+  /* E-1207-41: version.json nie aus dem Cache – die App liest daraus die Serverzeit (Uhr-Prüfung) */
+  if (u.pathname.endsWith("/version.json")) return;
   let saving = null;
   /* Seite selbst am Browser-Cache vorbei neu prüfen – sonst bis ~10 min alte index.html (D-1025-24) */
   const net = fetch(r.mode === "navigate" ? new Request(r.url, { cache: "no-cache" }) : r).then(res => {

@@ -682,13 +682,44 @@ function onStateReplaced(reason, show) {
 let APP_VERSION = null;
 async function checkVersion() {
   try {
-    const r = await fetch("version.json", { cache: "no-store" });
+    const t0 = Date.now(),
+      r = await fetch("version.json", { cache: "no-store" });
     if (!r.ok) return;
+    clockCheck(r.headers.get("date"), r.headers.get("age"), t0, Date.now());
     const v = (await r.json()).v;
     if (!v) return;
     if (!APP_VERSION) APP_VERSION = v;
     else if (v !== APP_VERSION) showUpdate();
   } catch (e) {}
+}
+/* E-1207-41 (A-1): Uhr dieses Geräts gegen die Serverzeit (Date-Kopfzeile von version.json, sekundengenau, evtl. aus
+   dem Zwischenspeicher des Servers, daher Age). Die Serverzeit lag zwischen Anfrage (t0) und Antwort (t1) im Bereich
+   [Date, Date + Age + 1 s] – nur was außerhalb davon liegt, ist sicher eine falsche Uhr. Ergebnis geräte-lokal in
+   CFG.clockOff (ms, + = Uhr geht nach); ab CLOCK_WARN gibt es einen Hinweis. */
+const CLOCK_WARN = 5 * 60000;
+function clockCheck(date, age, t0, t1) {
+  const d = Date.parse(date || "");
+  if (!d) return;
+  const lo = d - t1,
+    hi = d + (Math.max(0, +age || 0) + 1) * 1000 - t0,
+    off = lo > 0 ? lo : hi < 0 ? hi : 0,
+    v = Math.abs(off) > 60000 ? Math.round(off / 1000) * 1000 : 0,
+    was = CFG.clockOff || 0;
+  if (v === was) return;
+  if (v) CFG.clockOff = v;
+  else delete CFG.clockOff;
+  saveCfg();
+  if (Math.abs(v) >= CLOCK_WARN && Math.abs(was) < CLOCK_WARN) {
+    appErrLog("Uhr", clockWarn());
+    toast(clockWarn());
+  }
+}
+function clockWarn() {
+  const off = CFG.clockOff || 0;
+  if (Math.abs(off) < CLOCK_WARN) return "";
+  const m = Math.round(Math.abs(off) / 60000),
+    t = m >= 120 ? `${Math.round(m / 60)} Std.` : `${m} Min.`;
+  return `Die Uhr dieses Geräts geht etwa ${t} ${off > 0 ? "nach" : "vor"}. Bitte Datum und Uhrzeit automatisch einstellen – sonst kann der Abgleich zwischen den Geräten Lernstände falsch zuordnen.`;
 }
 function showUpdate() {
   if (document.getElementById("update")) return;

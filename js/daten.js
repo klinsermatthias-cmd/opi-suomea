@@ -335,6 +335,9 @@ function migrate() {
   S.stats = { ...d.stats, ...S.stats };
   S.placement = { ...defaultPlacement(), ...(S.placement || {}) };
   if (!Array.isArray(S.packs)) S.packs = [];
+  /* E-1207-41 (A-1): gekappte Lösch-/Zurücksetz-Marken {alt: neu}; optional, fehlerhafte Werte fallen weg */
+  if (S.clockFix !== undefined && (!S.clockFix || typeof S.clockFix !== "object" || Array.isArray(S.clockFix)))
+    delete S.clockFix;
   trimRepoPacks();
   /* Alte Karten-IDs des Deutsch-Trainers (vor der gemeinsamen Engine): "<thema>-<i>-de" = Lernsprache → Basissprache
      (heute "<thema>-<i>"), "<thema>-<i>-en" = Gegenrichtung (heute "<thema>-<i>-r"). Der Lernstand bleibt erhalten. */
@@ -443,18 +446,62 @@ function setSync(st) {
       load: "Lädt …"
     }[st] || st;
 }
+/* E-1207-41 (A-3): zuletzt von diesem Tab gelesener bzw. geschriebener Stand. Steht im Gerätespeicher etwas anderes,
+   hat ein anderer Tab derselben App inzwischen gespeichert (z. B. während dieser im Hintergrund eingefroren war und
+   das „storage“-Ereignis verpasst hat) – dann wird zusammengeführt statt überschrieben. */
+let LAST_TXT = null;
+function foreignLocal() {
+  if (LAST_TXT === null) return null;
+  let raw, o;
+  try {
+    raw = localStorage.getItem(KEY);
+    if (!raw || raw === LAST_TXT) return null;
+    o = JSON.parse(raw);
+  } catch (e) {
+    return null;
+  }
+  return o && typeof o === "object" && !Array.isArray(o) && o.topics && typeof o.topics === "object" && sameApp(o)
+    ? { o, raw }
+    : null;
+}
 function writeLocal() {
-  const txt = JSON.stringify(S);
+  const f = foreignLocal();
+  const txt = JSON.stringify(f ? mergeStates(S, f.o) : S);
   try {
     localStorage.setItem(KEY, txt);
+    LAST_TXT = txt;
   } catch (e) {
     if (e && e.name === "SecurityError") return; /* Speicher gesperrt (Hinweis kam schon beim Start), nicht „voll“ */
     /* Speicher voll: zuerst defekte Kopien und Sicherheitskopien opfern, die Rückgängig-Kopie vom Löschen zuletzt –
        der aktuelle Stand geht vor (E-1007-68) */
     appErrLog("Gerätespeicher", "voll – Sicherheitskopien werden entfernt");
-    if (!freeRoom(() => localStorage.setItem(KEY, txt), true))
-      toast("Gerätespeicher voll – bitte Sicherung herunterladen");
+    if (freeRoom(() => localStorage.setItem(KEY, txt), true)) LAST_TXT = txt;
+    else toast("Gerätespeicher voll – bitte Sicherung herunterladen");
   }
+  /* S selbst erst danach übernehmen – der Aufrufer hält evtl. noch Verweise in den alten Stand */
+  if (f)
+    setTimeout(() => {
+      if (!takeLocal(f.o, LAST_TXT))
+        LAST_TXT = ""; /* nicht übernommen: beim nächsten Speichern wieder zusammenführen */
+    }, 0);
+}
+/* Stand eines anderen Tabs in S übernehmen (zusammengeführt); raw = der Text, der jetzt im Gerätespeicher steht */
+function takeLocal(o, raw) {
+  const prev = LAST_TXT;
+  LAST_TXT = raw;
+  if (!adoptState(() => mergeStates(S, o), "Zweiter Tab")) {
+    LAST_TXT = prev;
+    return false;
+  }
+  S.updated = Math.max(S.updated || 0, o.updated || 0);
+  writeLocal();
+  onStateReplaced("Zweiter Tab", true);
+  return true;
+}
+/* Beim Zurückkehren in einen Tab (sichtbar, aus dem Seiten-Cache): hat ein anderer Tab gespeichert? */
+function checkLocal() {
+  const f = S && foreignLocal();
+  return !!f && takeLocal(f.o, f.raw);
 }
 /* Platz schaffen und write() nach jedem Schritt erneut versuchen; true = geschrieben. lastCopy: auch die Rückgängig-Kopie
    vom Löschen opfern (nur für den Lernstand selbst) */
@@ -639,6 +686,7 @@ async function load() {
   migrate();
   SETTINGS_SNAP = JSON.stringify(S.settings || {});
   pruneCopies();
+  LAST_TXT = raw; /* das Gelesene ist der Ausgangspunkt (E-1207-41) */
   writeLocal();
   setSync(cloudOn() ? "load" : "local");
 }

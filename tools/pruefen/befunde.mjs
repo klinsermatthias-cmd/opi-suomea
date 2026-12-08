@@ -40,6 +40,52 @@ export default async function befunde(P) {
     else fail("E-1207-16 onStateReplaced: " + JSON.stringify(r));
     await q.context().close(); }
 
+  // E-1207-41 (A-1): Lösch-/Zurücksetz-Marke aus der Zukunft (Uhr des anderen Geräts geht vor) – was danach gelernt wird,
+  // bleibt; die Kappung wird gemerkt und verschiebt sich bei späteren Abgleichen nicht; Uhr-Prüfung über die Date-Kopfzeile
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(() => {
+      const E = [], H = 3600e3, now = Date.now(), card = t => ({ ease: 2.5, interval: 1, reps: 1, lapses: 0, due: 0, isNew: false, last: t });
+      const base = () => { const o = JSON.parse(JSON.stringify(defaultState())); o.app = APP.id; return o; };
+      /* Y6: Gerät A (Uhr 2 Std. vor) löscht; Gerät B gleicht ab (Kappung auf jetzt) und lernt danach weiter –
+         das Spätere darf die zu späte Marke nicht treffen, auch nicht bei späteren Abgleichen mit A's altem Stand */
+      const A0 = base(); A0.wiped = now + 2 * H; A0.updated = now + 2 * H;
+      const B0 = base(); B0.cards.alt = card(now - 24 * H); B0.updated = now;
+      const M1 = mergeStates(B0, A0);
+      if (M1.cards.alt) E.push("Y6: Fortschritt von vor dem Löschen bleibt");
+      if (!(M1.wiped <= Date.now()) || !M1.clockFix || M1.clockFix[A0.wiped] !== M1.wiped) E.push("Y6: Marke nicht gekappt bzw. Kappung nicht gemerkt " + JSON.stringify([M1.wiped - now, M1.clockFix]));
+      const B1 = JSON.parse(JSON.stringify(M1)); B1.cards.spaeter = card(Date.now() + 1000);
+      const M2 = mergeStates(B1, A0);
+      if (!M2.cards.spaeter) E.push("Y6: nach dem Löschen Gelerntes fällt der Marke aus der Zukunft zum Opfer");
+      if (M2.wiped !== M1.wiped) E.push("Y6: Marke wandert bei jedem Abgleich weiter");
+      const A1 = mergeStates(A0, M2);
+      if (A1.wiped !== M1.wiped || !A1.cards.spaeter) E.push("Y6: Gerät mit falscher Uhr übernimmt die Kappung nicht");
+      /* Y6b: wenige Minuten Abweichung gelten nicht als Fehler */
+      const A2 = base(); A2.wiped = now + 4 * 60000;
+      const M3 = mergeStates(B0, A2);
+      if (M3.wiped !== A2.wiped || M3.clockFix) E.push("Y6b: Marke innerhalb der Toleranz verändert");
+      /* Y7: Thema zurücksetzen mit vorgehender Uhr, danach gelernt */
+      const tid = TOPICS[0].id, A3 = base(); A3.resets = { [tid]: { at: now + 2 * H, voc: true } };
+      const M4 = mergeStates(base(), A3);
+      if (!(M4.resets[tid].at <= Date.now())) E.push("Y7: Zurücksetz-Marke aus der Zukunft nicht gekappt");
+      M4.cards[tid + "-0"] = card(Date.now() + 1000);
+      const M5 = mergeStates(M4, A3);
+      if (!M5.cards[tid + "-0"]) E.push("Y7: nach dem Zurücksetzen Gelerntes geht verloren");
+      /* Uhr-Prüfung: Date-Kopfzeile 2 Std. zurück → Uhr geht vor; Antwort aus dem Server-Zwischenspeicher (Age) zählt nicht */
+      const keep = CFG.clockOff, t = Date.now(), toast0 = toast; toast = () => {};
+      clockCheck(new Date(t - 2 * H).toUTCString(), "0", t, t + 200);
+      if (!(CFG.clockOff < -1.9 * H) || !/vor/.test(clockWarn())) E.push("Uhr-Prüfung: 2 Std. vorgehende Uhr nicht erkannt " + CFG.clockOff);
+      if (!/Uhr dieses Geräts/.test(buildReport())) E.push("Uhr-Prüfung: Hinweis fehlt im Bericht");
+      clockCheck(new Date(t - 4 * 60000).toUTCString(), "300", t, t + 200);
+      if (CFG.clockOff || clockWarn()) E.push("Uhr-Prüfung: Antwort aus dem Zwischenspeicher als falsche Uhr gewertet");
+      clockCheck(new Date(t + 3 * H).toUTCString(), "0", t, t + 200);
+      if (!(CFG.clockOff > 2.9 * H) || !/nach/.test(clockWarn())) E.push("Uhr-Prüfung: nachgehende Uhr nicht erkannt");
+      toast = toast0; if (keep) CFG.clockOff = keep; else delete CFG.clockOff; saveCfg();
+      return E;
+    });
+    if (!r.length) ok("Lösch-/Zurücksetz-Marken aus der Zukunft gekappt und gemerkt, Uhr-Prüfung (E-1207-41: Y6, Y6b, Y7)");
+    else r.forEach(m => fail("E-1207-41 Uhr: " + m));
+    await q.context().close(); }
+
   // E-1207-5: Beispielsatz auf der Kartenrückseite – Grundform, Wendung, Lückensatz; keine geratene Endung, nicht die Wendung allein
   { const q = await device({ setupDone: true });
     const r = await q.evaluate(() => {

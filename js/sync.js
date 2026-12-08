@@ -455,6 +455,7 @@ document.addEventListener("visibilitychange", async () => {
     }
     return;
   }
+  checkLocal(); /* E-1207-41 (A-3): ein anderer Tab hat inzwischen gespeichert → erst übernehmen */
   /* F2 (D-1025-22): beim Verlassen nicht fertig hochgeladen (Upload zu groß für keepalive) → jetzt sofort nachholen */
   if (DIRTY && cloudOn() && !PUSHING) {
     clearTimeout(PUSH_TIMER);
@@ -490,10 +491,11 @@ window.addEventListener("storage", e => {
     return;
   }
   if (!o || typeof o.topics !== "object" || (o.updated || 0) <= (S.updated || 0) || !sameApp(o)) return;
-  if (!adoptState(() => mergeStates(S, o), "Zweiter Tab")) return;
-  S.updated = o.updated;
-  writeLocal();
-  onStateReplaced("Zweiter Tab", true);
+  takeLocal(o, e.newValue);
+});
+/* E-1207-41 (A-3): aus dem Seiten-Cache zurück (Zurück-Taste, Handy weckt den Tab) – verpasste Ereignisse nachholen */
+window.addEventListener("pageshow", e => {
+  if (e.persisted) checkLocal();
 });
 window.addEventListener("online", () => {
   if (DIRTY) pushCloud();

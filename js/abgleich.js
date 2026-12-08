@@ -82,8 +82,54 @@ function mergeGloss(L, R) {
 const cardMod = c => (c ? Math.max(c.last || 0, c.mt || 0, c.xp || 0) : 0);
 /* Zeitpunkt der letzten Runde eines Themas (0 = noch nie geübt) */
 const topicAct = t => (t && t.hist && t.hist.length ? Math.max(...t.hist.map(h => h.d || 0)) : 0);
-function mergeStates(L, R) {
+/* E-1207-41 (A-1): Lösch- und Zurücksetz-Marken (wiped, resets[id].at) stammen von der Uhr des Geräts, das sie gesetzt
+   hat, und werden mit den Zeitstempeln der Lerndaten verglichen. Geht diese Uhr vor, läge die Marke in der Zukunft und
+   alles, was bis dahin auf anderen Geräten gelernt wird, gälte als „davor“ und fiele weg. Darum: eine Marke, die mehr
+   als MARK_SKEW nach der Uhr dieses Geräts liegt, gilt ab jetzt als gesetzt; die Zuordnung alt → neu steht in
+   clockFix und wird mitsynchronisiert, damit alle Geräte (auch das mit der falschen Uhr) dieselbe Marke verwenden und
+   sie bei späteren Abgleichen nicht erneut verschoben wird. */
+const MARK_SKEW = 5 * 60000;
+function fixMarks(L, R) {
+  const fix = {};
+  [L, R].forEach(x =>
+    Object.entries((x && x.clockFix) || {}).forEach(([k, v]) => {
+      if (typeof v === "number" && v > 0 && !(fix[k] <= v)) fix[k] = v; /* zwei Geräte kappen → die frühere gilt */
+    })
+  );
+  const now = Date.now(),
+    map = t => {
+      if (typeof t !== "number" || !t) return t;
+      if (fix[t]) return fix[t];
+      if (t <= now + MARK_SKEW) return t;
+      fix[t] = now;
+      return now;
+    },
+    side = x => {
+      if (!x) return x;
+      const w = map(x.wiped);
+      let rs = x.resets,
+        ch = w !== x.wiped;
+      if (rs && typeof rs === "object")
+        rs = Object.fromEntries(
+          Object.entries(rs).map(([id, r]) => {
+            if (!r || map(r.at) === r.at) return [id, r];
+            ch = true;
+            return [id, { ...r, at: map(r.at) }];
+          })
+        );
+      return ch ? { ...x, wiped: w, resets: rs } : x;
+    };
+  const l = side(L),
+    r = side(R) /* erst nach side(): dort kommen neue Kappungen dazu */,
+    keys = Object.keys(fix)
+      .sort((a, b) => b - a)
+      .slice(0, 30);
+  return [l, r, keys.length ? Object.fromEntries(keys.map(k => [k, fix[k]])) : undefined];
+}
+function mergeStates(L0, R0) {
+  const [L, R, clockFix] = fixMarks(L0, R0);
   const M = JSON.parse(JSON.stringify(R));
+  M.clockFix = clockFix;
   const act = topicAct;
   for (const id in L.topics || {}) {
     const lt = L.topics[id],

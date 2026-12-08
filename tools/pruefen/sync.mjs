@@ -189,6 +189,25 @@ export default async function sync(P) {
   if (stored.includes("tabA") && stored.includes("tabB") && inT1) ok("Zwei Tabs: Änderungen beider Tabs bleiben erhalten"); else fail("Zwei Tabs: Daten überschrieben " + JSON.stringify(stored));
   [...t1.errs, ...t2.errs].forEach(e => fail("JS-Fehler mit zwei Tabs: " + e));
   await t1.context().close();
+  // E-1207-41 (A-3, S6b): ein Tab hat das „storage“-Ereignis verpasst (im Hintergrund eingefroren) – sein nächstes
+  // Speichern führt zusammen statt den neueren Stand zu überschreiben; bei der Rückkehr wird übernommen
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(async () => {
+      const card = () => ({ ease: 2.5, interval: 1, reps: 1, lapses: 0, due: 0, isNew: false, last: Date.now() }),
+        other = k => { const o = JSON.parse(localStorage.getItem(KEY)); o.cards[k] = card(); o.updated = Date.now() + 5; localStorage.setItem(KEY, JSON.stringify(o)); };
+      other("fremd"); /* anderer Tab speichert, dieser Tab bekommt kein Ereignis */
+      S.cards.eigen = card(); save();
+      const st = Object.keys(JSON.parse(localStorage.getItem(KEY)).cards);
+      await new Promise(res => setTimeout(res, 50));
+      const inS = !!S.cards.fremd;
+      other("fremd2");
+      document.dispatchEvent(new Event("visibilitychange"));
+      return { stored: st.includes("fremd") && st.includes("eigen"), inS, back: !!S.cards.fremd2 && !!S.cards.eigen };
+    });
+    if (r.stored && r.inS && r.back) ok("Tab mit verpasstem Ereignis überschreibt keinen neueren Stand (E-1207-41: S6b)");
+    else fail("E-1207-41 S6b veralteter Tab: " + JSON.stringify(r));
+    q.errs.forEach(e => fail("JS-Fehler veralteter Tab: " + e));
+    await q.context().close(); }
 
   // Kaputter Speicherinhalt: App startet, alter Inhalt bleibt als Kopie erhalten
   const k = await device({ setupDone: true }, null, "{kaputt");
@@ -228,7 +247,7 @@ export default async function sync(P) {
 
   // E-1207-13: Abgleich-Wächter – jedes Feld des Stands bleibt erhalten, wenn es nur auf einem Gerät geändert wurde
   // (in beiden Richtungen von mergeStates). Neues Feld ohne Beispiel hier → Fehler: erst Abgleich prüfen, dann Beispiel ergänzen.
-  const MERGE_EXTRA = ["exToday", "genUnlock", "gloss", "resets", "settingsAt", "wiped", "restoreWins", "restored", "wipeUndone"];
+  const MERGE_EXTRA = ["exToday", "genUnlock", "gloss", "resets", "settingsAt", "wiped", "restoreWins", "restored", "wipeUndone", "clockFix"];
   const MERGE_SKIP = { v: "Datenformat-Version, setzt migrate()", app: "App-Kennung, nie gemischt", updated: "setzt der Aufrufer nach dem Abgleich" };
   {
     const src = fs.readdirSync(path.join(P.ROOT, "js")).filter(f => f.endsWith(".js")).map(f => fs.readFileSync(path.join(P.ROOT, "js", f), "utf8")).join("\n");
@@ -287,7 +306,8 @@ export default async function sync(P) {
           wiped: s => (s.wiped = T - 9e6),
           restoreWins: s => (s.restoreWins = [{ from: 1, at: T - 9e6, fc: 1 }]),
           restored: s => (s.restored = T - 9e6),
-          wipeUndone: s => (s.wipeUndone = T - 9e6)
+          wipeUndone: s => (s.wipeUndone = T - 9e6),
+          clockFix: s => (s.clockFix = { [T + 9e6]: T - 9e6 })
         };
         const keys = [...new Set([...Object.keys(base), ...EXTRA, ...used])], out = [];
         const J = x => JSON.stringify(x === undefined ? null : x), C = x => JSON.parse(JSON.stringify(x));
