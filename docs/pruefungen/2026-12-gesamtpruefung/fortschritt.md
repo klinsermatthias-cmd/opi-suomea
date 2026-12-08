@@ -28,7 +28,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] E KI – `E-ki.md`
 - [ ] F Bedienung – `F-bedienung.md`
 - [ ] G Stabilität, Leistung, Offline – `G-stabilitaet.md`
-- [ ] H Code – `H-code.md`
+- [x] H Code – `H-code.md`
 - [x] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
 - [x] J Dokumente und Chats – `J-dokumente.md`
 - [ ] N Zukunft – `N-zukunft.md`
@@ -61,3 +61,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-08 Hauptchat: J fertig. Geprüft: J-3 (Startdatei Hauptchat „Stand 4.12.“, letzter Code E-1203-9) und J-1 (zwei DT-Session-IDs in sessions.md; die aus dem Abschnitt des Inhalts-Chats ist veraltet, aktuell ist die, von der heute Nachrichten kamen) bestätigt; pruefliste-engine.md hat 148 Tabellenzeilen, aufteilen war ab ~60 vorgesehen.
 - 2026-12-08 Hauptchat: E fertig. Geprüft: OpenRouter seit 9.10. (ki-qualitaet.md:9), 429-Erkennung über Text der Fehlermeldung (ki.js:260/305), genWeak gibt KI-Übungen auch für schwache Themen frei (ki-pruefung.js:333/347). Einzelheiten zu Prompt-Injection nur privat.
 - 2026-12-08 Hauptchat: K fertig. Geprüft: K-1 bestätigt – im DT-Repo ist „Supabase wach halten“ bei allen Zeitplan-Läufen rot (zuletzt 2.12., 4.12., 7.12.); pruefen.mjs prüft die 80-%-Grenze nicht (K-3).
+- 2026-12-08 Hauptchat: H fertig. Geprüft: leeres catch in writeAutoFile (daten.js:748) und Tagesschritte mit 24 h (Date.now() - i*DAY) in ueberblick.js:137 und ki-auswertung.js:214 bestätigt. Um die Sommerzeitumstellung fehlt dadurch ein Tag (gleiche Fehlerart wie S-1012-125).
