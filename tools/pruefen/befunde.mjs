@@ -891,9 +891,35 @@ export default async function befunde(P) {
         cp("-vor-reset", 2); localStorage.setItem(KEY + "-vor-reset-info", JSON.stringify({ id: "t01", at: n - 2 * DAY })); pruneCopies(n);
         if (!has("-vor-reset")) E.push("D-1014-81 Gegenprobe: frische Reset-Kopie gelöscht");
         ["-vor-loeschen", "-vor-reset", "-vor-reset-info", "-defekt-" + (n - DAY), "-defekt-" + (n - 10 * DAY)].forEach(k => localStorage.removeItem(KEY + k)); }
+      /* E-1207-40 (A-2): letzter Ausweg löscht nur die eigene Lösch-Kopie, nie die der anderen App */
+      { const fk = "andere-app-v1-vor-loeschen"; localStorage.setItem(fk, "{}"); localStorage.setItem(KEY + "-vor-loeschen", "{}");
+        freeRoom(() => { throw new Error("voll"); }, true);
+        if (localStorage.getItem(fk) === null) E.push("A-2: freeRoom löscht die Sicherheitskopie der anderen App");
+        if (localStorage.getItem(KEY + "-vor-loeschen") !== null) E.push("A-2: freeRoom gibt die eigene Lösch-Kopie im Notfall nicht frei");
+        localStorage.removeItem(fk); saveRepoCache(); }
+      /* E-1207-40 (A-4, A-5): Import nur nach Rückfrage, nie ohne Kopie; danach Rückgängig */
+      { const keepS = JSON.stringify(S), c0 = window.confirm, si = Storage.prototype.setItem;
+        S.stats.sessions = 7; const mine = JSON.stringify(S), other = JSON.parse(mine); other.stats.sessions = 99;
+        if (!/keinen Lernfortschritt/.test(importAsk({ topics: {}, cards: {} }))) E.push("A-4: leere Datei ohne Warnung");
+        if (/keinen Lernfortschritt/.test(importAsk(other))) E.push("A-4: Warnung trotz Fortschritt");
+        window.confirm = () => false; importText(JSON.stringify(other));
+        if (S.stats.sessions !== 7) E.push("A-4: Import ohne Zustimmung eingespielt");
+        Storage.prototype.setItem = function (k, v) { if (k === KEY + "-vor-import") { const e = new Error("voll"); e.name = "QuotaExceededError"; throw e; } return si.call(this, k, v); };
+        let thrown = ""; try { replaceState(other, "-vor-import", true); } catch (e) { thrown = e.message; }
+        Storage.prototype.setItem = si;
+        if (!/Gerätespeicher voll/.test(thrown) || S.stats.sessions !== 7) E.push("A-5: Import ohne Sicherheitskopie nicht abgebrochen");
+        window.confirm = () => true; localStorage.removeItem(KEY + "-vor-import"); importText(JSON.stringify(other));
+        if (S.stats.sessions !== 99) E.push("A-4: Import nach Zustimmung nicht eingespielt");
+        const c = importCopy();
+        if (!c || c.o.stats.sessions !== 7) E.push("A-4: keine Kopie vom Stand vor dem Einspielen");
+        A.tab("settings");
+        if (!document.querySelector('[data-act="undoimport"]')) E.push("A-4: Knopf „Rückgängig“ fehlt in den Einstellungen");
+        undoImport();
+        if (S.stats.sessions !== 7 || importCopy()) E.push("A-4: Rückgängig holt den alten Stand nicht zurück");
+        window.confirm = c0; S = JSON.parse(keepS); save(); }
       return E;
     });
-    if (!r.length) ok("Gesamtanalyse erst nach dem Start-Abgleich, Speicher-Warnung, Lektionen zuerst geopfert, alte Kopien aufgeräumt (S-1008-15, E-1008-28, D-1014-81)");
+    if (!r.length) ok("Gesamtanalyse erst nach dem Start-Abgleich, Speicher-Warnung, Lektionen zuerst geopfert, alte Kopien aufgeräumt, Import mit Rückfrage und Kopie (S-1008-15, E-1008-28, D-1014-81, E-1207-40)");
     else r.forEach(m => fail("Simulation 8.10.: " + m));
     await q.context().close(); }
 

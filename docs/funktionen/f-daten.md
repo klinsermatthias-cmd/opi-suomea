@@ -33,13 +33,13 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1007-67, E-1007-82
 
 ### Speicher voll und Speicher-Warnung
-- **Was:** Schlägt das Schreiben fehl (nicht bei `SecurityError`), löscht `freeRoom` schrittweise und versucht jedes Mal neu: 1. Lektions-Zwischenspeicher, 2. `-defekt-`, 3. `-vor-*` außer `-vor-loeschen`, 4. (nur Lernstand) `-vor-loeschen`; sonst Toast „Gerätespeicher voll“. Ab `STORE_WARN` = 3 Mio. Zeichen (ganzer Origin, auch die andere App) Warnung in Bericht und Einstellungen.
+- **Was:** Schlägt das Schreiben fehl (nicht bei `SecurityError`), löscht `freeRoom` schrittweise und versucht jedes Mal neu: 1. Lektions-Zwischenspeicher, 2. `-vor-*` außer `-vor-loeschen`, 3. `-defekt-`, 4. (nur Lernstand) die eigene `<KEY>-vor-loeschen` – nur Schlüssel mit eigenem `KEY`-Präfix, nie die der anderen App (E-1207-40, A-2); sonst Toast „Gerätespeicher voll“. Ab `STORE_WARN` = 3 Mio. Zeichen (ganzer Origin, auch die andere App) Warnung in Bericht und Einstellungen.
 - **Wo:** `daten.js`: `writeLocal`, `saveCfg`, `freeRoom`, `storeChars`, `storeWarn`, `fmtMio`
 - **Daten:** localStorage (alle Schlüssel)
 - **Schalter:** `STORE_WARN`
 - **Hängt zusammen mit:** opfert Lektions-Zwischenspeicher und Sicherheitskopien; Bericht-Kopfzeile, Einstellungen
-- **Test:** `tools/pruefen/befunde.mjs` (Speicher-Warnung, Lektionen zuerst geopfert), `tools/pruefen/sicherungen.mjs` (Löschen bei vollem Speicher)
-- **Codes:** E-1007-68, E-1008-28, S-1012-125
+- **Test:** `tools/pruefen/befunde.mjs` (Speicher-Warnung, Lektionen zuerst geopfert, fremde Lösch-Kopie bleibt), `tools/pruefen/sicherungen.mjs` (Löschen bei vollem Speicher)
+- **Codes:** E-1007-68, E-1008-28, S-1012-125, E-1207-40 (A-2)
 
 ### Gerätekonfiguration CFG
 - **Was:** Nur auf dem Gerät, nie synchronisiert, unter `<APP.id>-config`; ein anderer Tab lädt sie beim `storage`-Ereignis neu.
@@ -138,7 +138,7 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1007-64
 
 ### Sichere Übernahme fremder Stände
-- **Was:** `adoptState` baut den neuen Stand, migriert und rollt bei Fehler zurück (Eintrag im Fehlerprotokoll); `sameApp` lehnt Daten mit fremdem `app` ab; `replaceState` (ganzen Stand ersetzen) prüft, übernimmt `wiped`/`resets`, legt Wiederherstellungsfenster an, speichert Kopie des alten Stands. Nach jeder Übernahme (Abgleich, erste Verbindung, Wiederherstellen, zweiter Tab, Start, Rückkehr, neuer Tag) meldet `daten.js` sich nur über `onStateReplaced(reason, show)` (`start.js`): verwirft `DICT`/`EXSENT`, setzt das Farbschema, zeichnet mit `show` neu (nicht während einer Runde) und zeigt einen Meldungstext. `daten.js` ruft `render`/`applyTheme` nie direkt auf (E-1207-16).
+- **Was:** `adoptState` baut den neuen Stand, migriert und rollt bei Fehler zurück (Eintrag im Fehlerprotokoll); `sameApp` lehnt Daten mit fremdem `app` ab; `replaceState` (ganzen Stand ersetzen) prüft, übernimmt `wiped`/`resets`, legt Wiederherstellungsfenster an, legt die Kopie des alten Stands vor dem Ersetzen an (`mustCopy`: ohne Kopie abbrechen, E-1207-40). Nach jeder Übernahme (Abgleich, erste Verbindung, Wiederherstellen, zweiter Tab, Start, Rückkehr, neuer Tag) meldet `daten.js` sich nur über `onStateReplaced(reason, show)` (`start.js`): verwirft `DICT`/`EXSENT`, setzt das Farbschema, zeichnet mit `show` neu (nicht während einer Runde) und zeigt einen Meldungstext. `daten.js` ruft `render`/`applyTheme` nie direkt auf (E-1207-16).
 - **Wo:** `abgleich.js`: `adoptState`, `sameApp`, `replaceState`; `start.js`: `onStateReplaced`
 - **Daten:** `S.restoreWins`, `SETTINGS_SNAP`
 - **Schalter:** –
@@ -192,22 +192,22 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** –
 
 ### Backup kopieren und Sicherung einspielen
-- **Was:** „Backup kopieren“ zeigt S als Text; „Sicherung einspielen“ nimmt Datei oder Text, auch Rohdaten-Datei und (DT) Einstufungs-Export; Sicherung > 1 Tag älter als der Stand → Rückfrage mit beiden Daten (F7); ersetzt den Stand (`replaceState`, Kopie `-vor-import`).
-- **Wo:** `verwaltung.js`: `importText`, `rawPick`, `showOut`, `copyOut`; `start.js`: `A.export`, `A.importopen`, `A.importdo`, `A.pasteimport`, `A.copy`, change `impfile`
+- **Was:** „Backup kopieren“ zeigt S als Text; „Sicherung einspielen“ nimmt Datei oder Text, auch Rohdaten-Datei und (DT) Einstufungs-Export; vor jedem Einspielen Rückfrage (`importAsk`: Datum, Karten und Runden beider Stände via `stateSummary`, Warnung bei Datei ohne Fortschritt, Hinweis bei älterer Sicherung, F7); ersetzt den Stand (`replaceState(d, "-vor-import", true)`: Kopie zuerst – scheitert sie, wird abgebrochen, A-5). Einstellungen zeigen `COPY_DAYS` lang „Stand vor dem Einspielen zurückholen“ (`importCopy`, `importUndoHTML`, `undoImport`, A-4).
+- **Wo:** `verwaltung.js`: `importText`, `importAsk`, `stateSummary`, `rawPick`, `showOut`, `copyOut`; `ansichten.js`: `importCopy`, `importUndoHTML`, `undoImport`; `abgleich.js`: `replaceState`; `start.js`: `A.undoimport`, `A.export`, `A.importopen`, `A.importdo`, `A.pasteimport`, `A.copy`, change `impfile`
 - **Daten:** `S.lastBackup`, `-vor-import`, `S.restoreWins`
 - **Schalter:** `APP.features.placement` (`ptImport`)
 - **Hängt zusammen mit:** Zurücksetzen-/Lösch-Merkzeichen (neutralisiert sie im Fenster), Hochladen
-- **Test:** `tools/pruefen/durchlauf.mjs` (Rohdaten, F7), `tools/pruefen/sicherungen.mjs` (Sicherungsdatei einspielen)
-- **Codes:** D-1025-22 (F7), E-1007-69, E-1207-2 (K-DA-9: Rohdaten → bester Stand)
+- **Test:** `tools/pruefen/durchlauf.mjs` (Rohdaten, F7), `tools/pruefen/sicherungen.mjs` (Sicherungsdatei einspielen), `tools/pruefen/befunde.mjs` (Rückfrage, Abbruch ohne Kopie, Rückgängig)
+- **Codes:** D-1025-22 (F7), E-1007-69, E-1207-2 (K-DA-9: Rohdaten → bester Stand), E-1207-40 (A-4, A-5)
 
 ### Automatische Sicherungsdatei am PC
 - **Was:** Nur Chrome/Edge (`showSaveFilePicker`): Datei wählen, wird 3 s nach jeder Änderung überschrieben; Dateizugriff in IndexedDB; nach Neustart ggf. „Sicherungsdatei freigeben“; Ändern/Aus (zweimal tippen). `setupAutoFile` meldet Erfolg zurück, neu gezeichnet wird in den Aktionen (E-1207-16).
 - **Wo:** `daten.js`: `setupAutoFile`, `stopAutoFile`, `writeAutoFile`, `autoFileBackup`, `idb`, `idbGet`, `idbSet`, `HAS_FSA`, `NEED_FILE_PERM`; `start.js`: `A.autofile`, `A.autofilechange`, `A.autofileoff`, `A.fileperm`
 - **Daten:** IndexedDB `<APP.id>`/`kv`/`fileHandle`, `CFG.autoFile/autoFileName/lastFileWrite`
 - **Schalter:** `HAS_FSA`
-- **Hängt zusammen mit:** Sicherungserinnerung (aus), Lokales Speichern
+- **Hängt zusammen mit:** Sicherungserinnerung (aus), Lokales Speichern, App-Fehler-Protokoll (Schreibfehler über `appErrLog`, E-1207-40/H-2)
 - **Test:** keiner in `pruefen.mjs`; `tools/simulation.mjs`
-- **Codes:** –
+- **Codes:** E-1207-40 (H-2)
 
 ### Cloud-Tagesstände und „Älteren Stand laden“
 - **Was:** Nach dem ersten erfolgreichen Upload des Tages je Gerät Upsert in `snapshots(user_id, day)`; älter als 30 Tage gelöscht. Einstellungen listen die Tage; Laden mit zweitem Tippen ersetzt den Stand (Kopie `-vor-wiederherstellung`); Daten der anderen App werden mit klarer Meldung abgelehnt (K-DA-11). Tagesstände entstehen nur nach eigenem Schreiben – bei fremder `progress`-Zeile also nie.

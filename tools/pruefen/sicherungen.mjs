@@ -73,7 +73,7 @@ export default async function sicherungen(P) {
       else fail("Löschen bei vollem Speicher: " + JSON.stringify({ first, second })); }
     // Sicherungsdatei lässt sich auch über „Sicherung einspielen“ zurückholen
     await d.evaluate(() => { S = defaultState(); migrate(); save(); });
-    await d.evaluate(txt => importText(txt), JSON.stringify(bak));
+    await d.evaluate(txt => { const c0 = window.confirm; window.confirm = () => true; importText(txt); window.confirm = c0; }, JSON.stringify(bak));
     if (await d.evaluate(() => JSON.stringify({ t: S.topics, c: S.cards })) !== prep.json) fail("Sicherungsdatei einspielen: Stand nicht identisch");
     else ok("Sicherungsdatei vom Löschen lässt sich wieder einspielen");
     // Thema zurücksetzen mit Eintipp-Bestätigung

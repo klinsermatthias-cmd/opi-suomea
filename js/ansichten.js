@@ -527,6 +527,48 @@ async function doDeleteAll() {
   );
 }
 let DEL_NOCOPY = 0;
+/* E-1207-40 (A-4): Stand vor dem letzten Einspielen zurückholen, solange die Kopie jünger als COPY_DAYS ist */
+function importCopy() {
+  try {
+    const t = copyTimes()["-vor-import"] || 0;
+    if (!(t > Date.now() - COPY_DAYS * DAY)) return null;
+    const o = JSON.parse(localStorage.getItem(KEY + "-vor-import"));
+    return o && typeof o.topics === "object" ? { o, t } : null;
+  } catch (e) {
+    return null;
+  }
+}
+function importUndoHTML() {
+  const c = importCopy();
+  return c
+    ? `<div class="card" style="margin-top:12px"><b>Sicherung eingespielt am ${fmtDate(c.t)}</b><p class="muted">Der Stand davor (${esc(stateSummary(c.o))}) liegt noch auf diesem Gerät.</p><div class="btnrow"><button class="btn ghost" data-act="undoimport">Stand vor dem Einspielen zurückholen</button></div></div>`
+    : "";
+}
+function undoImport() {
+  const c = importCopy();
+  if (!c) {
+    toast("Keine Kopie vom Einspielen gefunden");
+    return;
+  }
+  if (
+    !confirm(
+      `Den Stand von vor dem Einspielen zurückholen (${stateSummary(c.o)})? Der eingespielte Stand wird ersetzt; eine Kopie davon bleibt.`
+    )
+  )
+    return;
+  try {
+    replaceState(c.o, "-vor-wiederherstellung");
+  } catch (e) {
+    toast("Die Kopie ist nicht lesbar – bitte eine Sicherungsdatei einspielen");
+    return;
+  }
+  try {
+    localStorage.removeItem(KEY + "-vor-import");
+  } catch (e) {}
+  CUR = { tab: "today", arg: null };
+  render();
+  toast("Stand vor dem Einspielen zurückgeholt ✓");
+}
 function undoDelete() {
   const o = deletedCopy();
   if (!o) {

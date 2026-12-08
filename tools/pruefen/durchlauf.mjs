@@ -788,7 +788,7 @@ export default async function durchlauf(P) {
       const a = JSON.parse(keep), b = JSON.parse(keep);
       a.settings.newCardsPerDay = 40; a.settingsAt = 200; b.settings.newCardsPerDay = 5; b.settingsAt = 100;
       if (mergeStates(b, a).settings.newCardsPerDay !== 40 || mergeStates(a, b).settings.newCardsPerDay !== 40) E("Abgleich: neuere Einstellungen gehen verloren");
-      const raw = JSON.stringify({ aktuell: keep, hinweis: "x" }); S.stats.sessions = -1; importText(raw);
+      const raw = JSON.stringify({ aktuell: keep, hinweis: "x" }); S.stats.sessions = -1; { const c0 = window.confirm; window.confirm = () => true; importText(raw); window.confirm = c0; }
       if (S.stats.sessions === -1) E("Rohdaten-Datei lässt sich nicht einspielen");
       /* F7 (D-1025-22): deutlich ältere Sicherung → Rückfrage; „Abbrechen“ lässt den Stand unverändert */
       { const old = JSON.parse(keep); old.updated = Date.now() - 10 * DAY; S.updated = Date.now(); S.stats.sessions = -2; const c0 = window.confirm; let asked = 0;

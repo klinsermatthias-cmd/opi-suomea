@@ -29,11 +29,17 @@ function adoptState(build, where) {
     return false;
   }
 }
-function replaceState(o, copyName) {
+/* mustCopy (E-1207-40, A-5): ohne Sicherheitskopie nicht ersetzen (Einspielen verspricht eine Kopie) */
+function replaceState(o, copyName, mustCopy) {
   if (!o || typeof o !== "object" || !o.topics || typeof o.topics !== "object" || !o.cards) throw new Error("ungültig");
   if (!sameApp(o)) throw new Error("Diese Daten gehören zu einer anderen App");
   const prev = S,
     n = JSON.parse(JSON.stringify(o));
+  /* Kopie vor dem Ersetzen anlegen (E-1207-40, A-5) */
+  if (copyName && prev && !safeCopy(copyName, prev) && mustCopy)
+    throw new Error(
+      "Gerätespeicher voll – keine Sicherheitskopie möglich. Bitte zuerst „Sicherung herunterladen“, dann erneut einspielen."
+    );
   n.wiped = n.wiped || (prev && prev.wiped);
   n.resets = { ...((prev && prev.resets) || {}), ...(n.resets || {}) };
   /* Merkzeichen, die nach dem Stand dieser Sicherung entstanden sind (bis jetzt), gelten nicht mehr – ältere schon:
@@ -56,7 +62,6 @@ function replaceState(o, copyName) {
     rebuildTopics();
     throw e;
   }
-  if (copyName && prev) safeCopy(copyName, prev);
   SETTINGS_SNAP = JSON.stringify(S.settings || {});
   onStateReplaced("Wiederherstellen", false);
   save();

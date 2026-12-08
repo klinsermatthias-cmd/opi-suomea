@@ -12,13 +12,13 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Codes:** –
 
 ### Lektionen aus dem Repository laden
-- **Was:** Beim Start wird zuerst der Zwischenspeicher geladen (`<APP.id>-lektionen`, sonst `window.OFFLINE_LESSONS` der Notfall-Version), danach `lektionen/lektionen.json` (`no-store`). Ein Thema wird nur ganz übernommen: ungültig (`validTopic`) oder geschrumpft (`packUpdateOk`: weniger `v`/`ex`) → alte Fassung bleibt, Toast „Lektion … ist fehlerhaft“. Themen, die aus der Datei verschwinden, bleiben. Bei Änderung: `migrate()`, `save()`, `render()` (nicht während einer Runde), Toast „n neue Themen von Claude geladen“.
+- **Was:** Beim Start wird zuerst der Zwischenspeicher geladen (`<APP.id>-lektionen`, sonst `window.OFFLINE_LESSONS` der Notfall-Version), danach `lektionen/lektionen.json` (`no-store`). Ein Thema wird nur ganz übernommen: ungültig (`validTopic`) oder geschrumpft (`packUpdateOk`: weniger `v`/`ex`) → alte Fassung bleibt, Toast „Lektion … ist fehlerhaft“. Themen, die aus der Datei verschwinden, bleiben. Bei Änderung: `migrate()`, `save()`, `render()` (nicht während einer Runde), Toast „n neue Themen von Claude geladen“. Offline (Abruf scheitert) bleibt still; Fehler beim Verarbeiten landen im App-Fehler-Protokoll (`appErrLog`, E-1207-40/H-3).
 - **Wo:** `daten.js`: `loadRepoCache`, `saveRepoCache`, `REPO_KEY`, `REPO_PACKS`, `trimRepoPacks`; `verwaltung.js`: `loadRepoLessons`, `validTopic`, `validEx`, `packUpdateOk`, `sanitizeHTML` (Theorie-Allowlist `SAFE_TAGS`); `start.js`: Aufruf `loadRepoLessons().then(loadGenVerdicts)`
 - **Daten:** localStorage `<APP.id>-lektionen` (nie synchronisiert, nicht in Sicherungen); `window.OFFLINE_LESSONS`
 - **Schalter:** –
 - **Hängt zusammen mit:** Themenliste zusammenbauen (füttert `REPO_PACKS`); Themenstatus (`migrate` legt neue Themen als `locked` an und ruft `refreshUnlocks`); Wörterbuch (`DICT = null`).
 - **Test:** `tools/pruefen/durchlauf.mjs` (loadRepoLessons, jede Lektion gültig und geladen), `tools/pruefen/statisch.mjs` (lektionen.json, Nur-anhängen gegen BASIS)
-- **Codes:** E-1008-7, E-1008-12
+- **Codes:** E-1008-7, E-1008-12, E-1207-40 (H-3)
 
 ### Lektionspaket von Hand einspielen
 - **Was:** Einstellungen → „Lektionspaket als Text einspielen“ (einklappbar): JSON-Liste oder `{topics}`, auch in ```-Blöcken; gültige Themen (nicht BASE) landen in `S.packs` (werden synchronisiert), Update nur ohne Schrumpfen. Pakete, die gleich groß oder kleiner in `lektionen.json` stehen, löscht `trimRepoPacks` wieder.

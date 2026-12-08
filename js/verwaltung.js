@@ -146,25 +146,38 @@ function importText(txt) {
       render();
       return ptImport(txt);
     }
-    /* F7 (D-1025-22): Einspielen ersetzt den Stand – bei einer deutlich älteren Sicherung vorher nachfragen */
-    if (
-      d &&
-      d.updated &&
-      S &&
-      S.updated &&
-      S.updated - d.updated > DAY &&
-      !confirm(
-        `Diese Sicherung ist vom ${fmtDate(d.updated)}, dein Stand vom ${fmtDate(S.updated)}. Alles, was du danach gelernt hast, wird ersetzt (eine Kopie bleibt einige Tage erhalten). Trotzdem einspielen?`
-      )
-    )
-      return;
-    replaceState(d, "-vor-import");
+    if (!d || typeof d !== "object" || !d.topics || typeof d.topics !== "object" || !d.cards)
+      throw new Error("ungültig");
+    if (!sameApp(d)) throw new Error("Diese Daten gehören zu einer anderen App");
+    /* E-1207-40 (A-4): Einspielen ersetzt den Stand – immer zeigen, was ersetzt wird, und bestätigen lassen
+       (F7, D-1025-22: ältere Sicherung besonders erwähnen) */
+    if (!confirm(importAsk(d))) return;
+    replaceState(d, "-vor-import", true);
     CUR = { tab: "today", arg: null };
     render();
-    toast("Sicherung eingespielt ✓");
+    toast("Sicherung eingespielt ✓ – Rückgängig unter " + SET_NAME);
   } catch (e) {
-    toast(/anderen App/.test(e.message || "") ? e.message : "Das ist keine gültige Sicherung");
+    toast(/anderen App|Gerätespeicher voll/.test(e.message || "") ? e.message : "Das ist keine gültige Sicherung");
   }
+}
+/* Kurzbeschreibung eines Stands für die Rückfrage beim Einspielen (E-1207-40) */
+function stateSummary(o) {
+  const n = Object.keys(o.cards || {}).length,
+    r = (o.stats && o.stats.sessions) || 0;
+  return `${o.updated ? "Stand vom " + fmtDate(o.updated) : "ohne Datum"}, ${n} Karten, ${r} Runden`;
+}
+function importAsk(d) {
+  const older = d.updated && S && S.updated && S.updated - d.updated > DAY;
+  return (
+    (hasProgress(d)
+      ? ""
+      : "⚠ Diese Datei enthält keinen Lernfortschritt. Einspielen ersetzt deinen Stand durch einen leeren.\n\n") +
+    `Sicherung: ${stateSummary(d)}.\nDein Stand: ${S ? stateSummary(S) : "–"}.\n\n` +
+    (older
+      ? "Die Sicherung ist älter: Alles, was du danach gelernt hast, wird ersetzt. "
+      : "Einspielen ersetzt deinen Stand. ") +
+    `Den bisherigen Stand kannst du ${COPY_DAYS} Tage lang unter ${SET_NAME} zurückholen. Einspielen?`
+  );
 }
 
 /* ---------- Lektionspakete (neue Themen ohne neue App-Version) ---------- */
@@ -272,10 +285,16 @@ function importPack(txt) {
 /* Lektionen aus dem Repository (lektionen/lektionen.json) automatisch laden.
    Claude legt neue Themen dort ab – die App übernimmt sie beim Start, der Fortschritt bleibt erhalten. */
 async function loadRepoLessons() {
+  let d;
   try {
     const r = await fetch("lektionen/lektionen.json", { cache: "no-store" });
     if (!r.ok) return;
-    const d = await r.json();
+    d = await r.json();
+  } catch (e) {
+    return; /* offline oder abgebrochen: still, die zwischengespeicherten Lektionen gelten weiter */
+  }
+  /* E-1207-40 (H-3): Fehler beim Übernehmen (Prüfen, migrate, Anzeige) ins Fehlerprotokoll, nicht still verschlucken */
+  try {
     const list = Array.isArray(d) ? d : d.topics || [];
     let added = 0,
       updated = 0;
@@ -324,7 +343,9 @@ async function loadRepoLessons() {
       if (!added && !updated)
         toast("Lektion " + bad.join(", ") + " ist fehlerhaft und wurde übersprungen – bitte Claude Bescheid geben");
     }
-  } catch (e) {}
+  } catch (e) {
+    appErrLog("Lektionen laden", e);
+  }
 }
 
 /* ---------- Fortschritt ---------- */
@@ -640,7 +661,7 @@ function renderSettings() {
   <div class="btnrow"><button class="btn" data-act="download">Sicherung herunterladen</button><button class="btn ghost" data-act="offline">Notfall-Version herunterladen</button></div>
   <div class="btnrow"><button class="btn ghost" data-act="export">Backup kopieren</button><button class="btn ghost" data-act="importopen">Sicherung einspielen</button></div>
   <div id="out2"></div>
-  ${resetUndoHTML()}${!hasProgress(S) && deletedCopy() ? `<div class="card" style="border:2px solid var(--kuusi);margin-top:12px"><b>Gelöschter Stand vorhanden</b><p class="muted">Vom Löschen ist noch eine Kopie auf diesem Gerät.</p><div class="btnrow"><button class="btn" data-act="undodelete">Gelöschten Stand wiederherstellen</button></div></div>` : ""}
+  ${resetUndoHTML()}${importUndoHTML()}${!hasProgress(S) && deletedCopy() ? `<div class="card" style="border:2px solid var(--kuusi);margin-top:12px"><b>Gelöschter Stand vorhanden</b><p class="muted">Vom Löschen ist noch eine Kopie auf diesem Gerät.</p><div class="btnrow"><button class="btn" data-act="undodelete">Gelöschten Stand wiederherstellen</button></div></div>` : ""}
   <div id="delbox"><div class="btnrow"><button class="btn danger" data-act="reset">Fortschritt löschen</button></div></div></div>`;
   app().innerHTML = h;
 }

@@ -423,6 +423,7 @@ const A = {
   resetgo: () => doDeleteAll(),
   resetno: () => render(),
   undodelete: () => undoDelete(),
+  undoimport: () => undoImport(),
   undoreset: (id, b) => undoReset(b),
   pt: () => {
     CUR = { tab: "topics", arg: "pt" };

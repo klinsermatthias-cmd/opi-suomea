@@ -169,3 +169,6 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | Nie Schlüssel, Tokens, Supabase-Projektadressen oder E-Mail-Adressen in Dateien des öffentlichen Repos | E-1207-35 | `tools/pruefen/statisch.mjs` (Geheimnis-Scan, nur Datei:Zeile) |
 | Workflow mit `curl`: Fehlercode abfangen und verständlich melden (nicht nackt „exit code 6“); wiederholtes Scheitern muss jemand bemerken (Issue) | E-1207-33 | Durchsicht, Lauf im DT |
 | Toleranz (ä/a, ß/ss …) nur in eine Richtung: fehlende Punkte fast richtig, falsch gesetzte falsch; Antworten in der Ausgangssprache mit deren Liste | E-1207-45 | `tools/pruefen/befunde.mjs` (jedes Paar in beide Richtungen) |
+| localStorage durchsuchen/löschen nur mit eigenem `KEY`-Präfix – die andere App teilt sich den Speicher | E-1207-40 | `tools/pruefen/befunde.mjs` (fremde Lösch-Kopie bleibt) |
+| Ganzen Stand ersetzen (Import): immer Rückfrage mit Datum und Umfang, Kopie vorher – ohne Kopie abbrechen; Rückgängig anbieten | E-1207-40 | `tools/pruefen/befunde.mjs` (A-4, A-5) |
+| Kein leeres `catch` bei Schreib- oder Verarbeitungsfehlern: `appErrLog` (still nur bei Netzfehlern/offline) | E-1207-40 | Durchsicht |

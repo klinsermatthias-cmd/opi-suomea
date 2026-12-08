@@ -466,7 +466,8 @@ function freeRoom(write, lastCopy) {
     k => k.startsWith(KEY + "-vor-") && !k.endsWith("-vor-loeschen"),
     /* K-DA-9 (E-1207-2): unlesbare Stände erst nach den Sicherheitskopien – sie lassen sich nicht neu holen */
     k => k.startsWith(KEY + "-defekt-"),
-    ...(lastCopy ? [k => k.endsWith("-vor-loeschen")] : [])
+    /* E-1207-40 (A-2): nur die eigene Kopie – die andere App teilt sich den Gerätespeicher */
+    ...(lastCopy ? [k => k === KEY + "-vor-loeschen"] : [])
   ]) {
     try {
       drop(f);
@@ -742,7 +743,10 @@ async function writeAutoFile(interactive) {
     await w.close();
     CFG.lastFileWrite = Date.now();
     saveCfg();
-  } catch (e) {}
+  } catch (e) {
+    /* E-1207-40 (H-2): Schreibfehler sichtbar machen (Datei gesperrt, Datenträger voll …) */
+    appErrLog("Sicherungsdatei", e);
+  }
 }
 function autoFileBackup() {
   if (!CFG.autoFile) return;
