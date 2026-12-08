@@ -25,11 +25,11 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
 - [~] C Lernlogik – `C-lernlogik.md`
 - [ ] D Formate und Bewertung – `D-formate.md`
-- [ ] E KI – `E-ki.md`
+- [x] E KI – `E-ki.md`
 - [ ] F Bedienung – `F-bedienung.md`
 - [ ] G Stabilität, Leistung, Offline – `G-stabilitaet.md`
 - [ ] H Code – `H-code.md`
-- [~] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
+- [x] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
 - [x] J Dokumente und Chats – `J-dokumente.md`
 - [ ] N Zukunft – `N-zukunft.md`
 - [ ] Z Abschluss – `ergebnis.md`
@@ -59,3 +59,5 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-08 03:45 Hauptchat: B fertig. Verdacht auf gespeichertes XSS über Theorie-HTML ausgeräumt (packOk bereinigt jedes Paket vor der Anzeige). Neu: BP-9 bis BP-11; Repo-Einstellungen beider Repos abgefragt. Details privat (af96629).
 - 2026-12-08 Hauptchat: A fertig (Simulation mit echter Engine in node, ohne Netz). Stichprobe geprüft: A-2 (freeRoom löscht ohne KEY-Präfix auch die -vor-loeschen-Kopie der anderen App) im Code bestätigt. Kein Befund hoch; 6 mittel.
 - 2026-12-08 Hauptchat: J fertig. Geprüft: J-3 (Startdatei Hauptchat „Stand 4.12.“, letzter Code E-1203-9) und J-1 (zwei DT-Session-IDs in sessions.md; die aus dem Abschnitt des Inhalts-Chats ist veraltet, aktuell ist die, von der heute Nachrichten kamen) bestätigt; pruefliste-engine.md hat 148 Tabellenzeilen, aufteilen war ab ~60 vorgesehen.
+- 2026-12-08 Hauptchat: E fertig. Geprüft: OpenRouter seit 9.10. (ki-qualitaet.md:9), 429-Erkennung über Text der Fehlermeldung (ki.js:260/305), genWeak gibt KI-Übungen auch für schwache Themen frei (ki-pruefung.js:333/347). Einzelheiten zu Prompt-Injection nur privat.
+- 2026-12-08 Hauptchat: K fertig. Geprüft: K-1 bestätigt – im DT-Repo ist „Supabase wach halten“ bei allen Zeitplan-Läufen rot (zuletzt 2.12., 4.12., 7.12.); pruefen.mjs prüft die 80-%-Grenze nicht (K-3).
