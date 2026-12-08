@@ -22,8 +22,8 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] V Bestandsaufnahme – `V-bestand.md`; alte Befunde nachgeprüft
 - [x] V Chronik – `docs/chronik.md` (E-1207-25)
 - [~] A Fortschritt und Daten – `A-daten.md`
-- [ ] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
-- [ ] C Lernlogik – `C-lernlogik.md`
+- [~] B Sicherheit (Kurzfassung) – `B-sicherheit.md`; Details privat
+- [~] C Lernlogik – `C-lernlogik.md`
 - [ ] D Formate und Bewertung – `D-formate.md`
 - [ ] E KI – `E-ki.md`
 - [ ] F Bedienung – `F-bedienung.md`
@@ -54,3 +54,5 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-07 22:40 Hauptchat: R2 fertig (41 Soll-Punkte); Lernzeit-Beispiel neutral formuliert (keine persönlichen Lernangaben öffentlich). FSI-Werte nur aus Sekundärquellen (state.gov gesperrt).
 - 2026-12-07 22:50 Hauptchat: V-Bestand fertig; geprüft: `-vor-sync` nur eine Generation (sync.js:217/354), uebungen.js 1536 Zeilen, architektur.md nennt noch opi-suomea-v1, keine CSP. Wichtigste offene Altbefunde: E-1013-3 (Sicherungs-Generationen) und E-1008-18 (CSP), beide ohne Nachverfolgung.
 - 2026-12-07 23:05 Hauptchat: Soll-Liste R-recherche.md (S-1…S-67) aus R1–R7 erstellt; 4 Widersprüche zu bisherigen Vorgaben markiert (⚖). Nächster Schritt: Bereiche B, C, D, E, F, G, H, J, N.
+- 2026-12-07 ~23 Uhr UTC: L und J-Teil (F-Chat) fertig, Commit 42f1c47 (F-1207-1 bis -10).
+- 2026-12-07 nachts: Helfer A, C, D, E, F+G, H, J, K erneut am 5-Stunden-Limit abgebrochen. 2026-12-08 03:20 UTC: Zwischenstände C und K gesichert; Helfer gestaffelt fortgesetzt (erst K, C, A, D; dann E, F+G, H, J). B macht der Hauptchat selbst.
