@@ -32,7 +32,7 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - [x] K Prüfungen auf GitHub und Werkzeuge – `K-pruefungen.md`
 - [x] J Dokumente und Chats – `J-dokumente.md`
 - [x] N Zukunft – `N-zukunft.md`
-- [ ] Z Abschluss – `ergebnis.md`
+- [x] Z Abschluss – `ergebnis.md` (E-1207-26 bis -72)
 
 ## „Opi suomea (Lerninhalte)“ (F)
 - [x] R4 Finnisch lernen – `R-recherche/R4-finnisch.md`
@@ -66,3 +66,4 @@ Legende: [ ] offen · [~] läuft/teilweise · [x] fertig (Datei hat Abschnitt �
 - 2026-12-08 Hauptchat: C fertig (Simulation 365 Tage mit echter Engine, 3 Lernertypen; Lernermodell ohne Quelle). Geprüft: sm2Next (lernen.js:114–137): „Schwer“ −0,14, „Gut“ nur +0,05 unter 2,5, Fehler −0,2 → C-1 bestätigt; startTopicVocab (vokabeln.js:32–39) stellt beide Richtungen in dieselbe Sitzung → C-2 bestätigt.
 - 2026-12-08 Hauptchat: D fertig (echte Bewertungsfunktionen in Node, Auszählung beider lektionen.json, Playwright Pixel 7 + PC). Geprüft: caseKey (bewertung.js:235) setzt SP.loose auf Lösung und Eingabe gleich an → „talossä“ = „talossa“ (D-1 bestätigt); streng nur bei s:1, Lücke im Wort oder „Vokalharmonie“ im Hinweis (bewertung.js:21–22), t01 sagt „auf ä achten“ → D-11 bestätigt.
 - 2026-12-08 Hauptchat: F und G fertig (Playwright, 2 Apps × 4 Profile × hell/dunkel; Offline- und Update-Pfad; Speicher-Simulation). Geprüft: index.html lang="de" ohne fi-Auszeichnung, Fokusring #7fb0ea (app.css:5), .inp:focus outline:none (app.css:107), kein scroll-padding, lektionen.json mit no-store (verwaltung.js:276). Speicherwert für 1 Jahr hochgerechnet, 365-Tage-Lauf noch offen.
+- 2026-12-08 Hauptchat: Z fertig. ergebnis.md mit 47 Codes (E-1207-26 bis -72), doppelte Befunde zusammengeführt, ⚖-Fragen zuerst. Wartet auf Matthias' Entscheidungen.
