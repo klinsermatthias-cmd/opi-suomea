@@ -14,10 +14,11 @@ export default async function ki(P) {
   { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const aiBodies = []; let verdicts = {};
     await ctx.route("**/lektionen/ki-pruefung.json*", r => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(verdicts) }));
     await ctx.addInitScript(() => { if (!localStorage.getItem("opi-suomea-config")) localStorage.setItem("opi-suomea-config", JSON.stringify({ setupDone: true, ai: { provider: "gemini", key: "test" } })); });
-    const aiUrls = []; let failFlash = false;
+    const aiUrls = []; let failFlash = false, gone404 = "", failModel = "gemini-flash-latest";
     await ctx.route("https://generativelanguage.googleapis.com/**", route => {
       const body = route.request().postData() || ""; aiBodies.push(body); aiUrls.push(route.request().url());
-      if (failFlash && route.request().url().includes("/gemini-flash-latest:")) return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { message: "overloaded" } }) });
+      if (gone404 && route.request().url().includes("/" + gone404 + ":")) return route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: { message: "models/" + gone404 + " is not found" } }) });
+      if (failFlash && route.request().url().includes("/" + failModel + ":")) return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { message: "overloaded" } }) });
       const text = body.includes("kurze Schreibaufgabe") ? '{"task":"Schreib, wo du wohnst.","words":["asua"],"sample":"Asun Linzissä."}'
         : body.includes("Korrigiere den Text wie") ? '{"correct":false,"corrected":"Asun Linzissä.","errors":[{"wrong":"Asut","right":"Asun","why":"minä-Form"}],"feedback":"Fast richtig.","topics":["t04","t99 Unsinn"]}'
         : body.includes("Starte ein kurzes Rollenspiel") ? '{"scene":"Im Café","role":"Kellnerin","goal":"Kaffee bestellen","opener":"Hei! Mitä saisi olla?","opener_tr":"Hallo! Was darf es sein?"}'
@@ -166,6 +167,7 @@ export default async function ki(P) {
     // KI-Übungen: Schild „ungeprüft“, Hinweis am Ende, Karte auf Heute, Bericht, Urteil von Claude → ✓/✗, Fehler gestrichen
     const gr = await g.evaluate(async () => {
       const E = []; S.genUnlock = { on: true, d: Date.now() }; S.topics.t04.status = "learning"; SESSION = null; S.active = null;
+      S.genAutoDay = todayKey(); // Vorrat-Zeitgeber (genAutoStock) soll nicht mitten in diese Tests eine zweite Runde erzeugen
       A.topic("t04"); await startGen("t04");
       // E-1007-15: erzeugt, aber nicht sofort geübt; nicht in Runden, solange Claude nicht geprüft hat
       if (SESSION || S.active) E.push("KI-Übungen: werden vor Claudes Prüfung schon geübt");
@@ -237,26 +239,52 @@ export default async function ki(P) {
         try { await aiTryModels(["m5", "m6"], async m => ({ err: aiErr(m === "m5" ? "quota-day" : "empty", "x", m) }), { only: true }, "m5"); E.push("kein Fehler"); } catch (e) { if (e.kind !== "quota-day") E.push("Fehlerrang " + e.kind); }
         CFG.aiDown = JSON.parse(keepDown); return E; });
       if (!r.length) ok("KI-Kern: Retry bei Überlastung, Sperre, Schlüsselfehler sofort, schwerster Fehler (E-1207-15)"); else fail("KI-Kern aiTryModels: " + r.join("; ")); }
+    // E-1207-51 (E-4): 404 sperrt das Modell 24 h und wird gemeldet; Gesamtfrist über alle Versuche; keine 2.5-Modelle
+    { const r = await g.evaluate(async () => { const E = [], keepDown = JSON.stringify(CFG.aiDown || {}); CFG.aiDown = {};
+        if (GEMINI_MODELS.some(m => /2\.5/.test(m))) E.push("2.5-Modell in GEMINI_MODELS");
+        // alle scheitern: jedes Modell wird in der Meldung genannt, 404 heißt „nicht (mehr) verfügbar“
+        try { await aiTryModels(["m7", "m8"], async m => ({ err: aiErr(m === "m7" ? "model" : "quota-min", "x", m) }), {}, "m7"); E.push("kein Fehler"); }
+        catch (e) { const t = aiErrText(e); if (!/m7 \(model\)/.test(t) || !/m8 \(quota-min\)/.test(t)) E.push("Meldung " + t);
+          if (!(CFG.aiDown.m7 > Date.now() + 20 * 3600e3)) E.push("404 nicht 24 h gesperrt"); }
+        if (!/m9 ist bei .* nicht \(mehr\) verfügbar/.test(aiErrText({ kind: "model", model: "m9" }))) E.push("Text model");
+        // Gesamtfrist: Zeitgrenze je Versuch höchstens die Restzeit; reicht die Restzeit nicht, kein weiteres Modell
+        const ms = [], calls = [], t0 = Date.now();
+        try { await aiTryModels(["n1", "n2", "n3"], async (m, n, t) => { calls.push(m); ms.push(t); await sleep(m === "n2" ? 2000 : 0); return { err: aiErr("timeout", "x", m) }; }, { total: 4500, timeout: 30000, only: true }, "n1"); E.push("kein Fehler (Frist)"); }
+        catch (e) { if (e.kind !== "timeout") E.push("Fristfehler " + e.kind); }
+        if (calls.join() !== "n1,n2" || !(ms[0] <= 4500 && ms[0] > 4000) || !(ms[1] <= ms[0]) || Date.now() - t0 > 3000) E.push("Frist " + calls.join() + " " + ms.join("/"));
+        CFG.aiDown = JSON.parse(keepDown); return E; });
+      if (!r.length) ok("KI: 404 sperrt 24 h und wird gemeldet, alle Modelle in der Meldung, Gesamtfrist (E-1207-51)"); else fail("KI 404/Gesamtfrist: " + r.join("; ")); }
+    { gone404 = "gemini-2.5-flash"; aiUrls.length = 0;
+      const r = await g.evaluate(async () => { const keepM = CFG.ai.model; CFG.ai.model = "gemini-2.5-flash"; CFG.aiDown = {};
+        await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random()); const d = CFG.aiDown["gemini-2.5-flash"] || 0;
+        CFG.ai.model = keepM; return { d: d - Date.now(), m: S.aiAudit[0].m }; });
+      const tried1 = aiUrls.map(u => u.split("/models/")[1].split(":")[0]); aiUrls.length = 0;
+      await g.evaluate(async () => { const keepM = CFG.ai.model; CFG.ai.model = "gemini-2.5-flash"; await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random()); CFG.ai.model = keepM; CFG.aiDown = {}; });
+      const tried2 = aiUrls.map(u => u.split("/models/")[1].split(":")[0]); gone404 = ""; aiUrls.length = 0;
+      if (tried1[0] !== "gemini-2.5-flash" || !(r.d > 20 * 3600e3)) fail("Gemini 404: nicht gesperrt " + tried1.join(",") + " " + JSON.stringify(r));
+      else if (tried2.includes("gemini-2.5-flash")) fail("Gemini 404: gesperrtes Modell erneut versucht " + tried2.join(","));
+      else ok("KI: abgeschaltetes Modell (404) wird gesperrt, das nächste Modell springt ein (E-1207-51)"); }
     // E-1007-38: Ausweiche nur vorübergehend – eingestelltes Modell bleibt, ausgefallenes wird 15 Min. übersprungen
-    { failFlash = true; aiUrls.length = 0;
-      const r1 = await g.evaluate(async () => { CFG.ai.model = "gemini-flash-latest"; CFG.aiDown = {}; await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random());
+    { failFlash = true; aiUrls.length = 0; failModel = "gemini-test-flash"; // eigenes Modell fällt aus, gemini-flash-latest springt ein (seit E-1207-51 gibt es kein zweites Nicht-lite-Modell in GEMINI_MODELS)
+      const r1 = await g.evaluate(async () => { CFG.ai.model = "gemini-test-flash"; CFG.aiDown = {}; await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random());
         return { model: CFG.ai.model, down: Object.keys(CFG.aiDown || {}), m: S.aiAudit[0].m }; });
       const tried1 = aiUrls.map(u => u.split("/models/")[1].split(":")[0]);
       aiUrls.length = 0;
       await g.evaluate(async () => { await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random()); });
       const tried2 = aiUrls.map(u => u.split("/models/")[1].split(":")[0]);
       failFlash = false; aiUrls.length = 0;
-      await g.evaluate(async () => { CFG.aiDown["gemini-flash-latest"] = Date.now() - 1; await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random()); });
+      await g.evaluate(async () => { CFG.aiDown["gemini-test-flash"] = Date.now() - 1; await vocabJudge(["talo", "Haus"], "fi", "Bau" + Math.random()); CFG.ai.model = "gemini-flash-latest"; CFG.aiDown = {}; });
+      failModel = "gemini-flash-latest";
       const tried3 = aiUrls.map(u => u.split("/models/")[1].split(":")[0]);
-      if (r1.model !== "gemini-flash-latest") fail("Modell-Ausweiche ändert das eingestellte Modell: " + r1.model);
-      else if (!r1.down.includes("gemini-flash-latest") || !/\(Ausweiche\)/.test(r1.m)) fail("Modell-Ausweiche: ausgefallenes Modell nicht vermerkt " + JSON.stringify(r1));
-      else if (tried2[0] === "gemini-flash-latest") fail("Modell-Ausweiche: ausgefallenes Modell wird sofort wieder versucht " + tried2.join(","));
-      else if (tried3[0] !== "gemini-flash-latest") fail("Modell-Ausweiche: nach der Pause nicht zurück zum besten Modell " + tried3.join(","));
+      if (r1.model !== "gemini-test-flash") fail("Modell-Ausweiche ändert das eingestellte Modell: " + r1.model);
+      else if (!r1.down.includes("gemini-test-flash") || !/\(Ausweiche\)/.test(r1.m)) fail("Modell-Ausweiche: ausgefallenes Modell nicht vermerkt " + JSON.stringify(r1));
+      else if (tried2[0] === "gemini-test-flash") fail("Modell-Ausweiche: ausgefallenes Modell wird sofort wieder versucht " + tried2.join(","));
+      else if (tried3[0] !== "gemini-test-flash") fail("Modell-Ausweiche: nach der Pause nicht zurück zum besten Modell " + tried3.join(","));
       else ok("KI-Modell: Ausweiche nur vorübergehend, eingestelltes Modell bleibt, Ausweiche im Protokoll markiert");
       if (!tried1.length) fail("Testannahme: keine KI-Anfrage"); }
     // Paket A (E-1007-50 bis -55)
-    { aiUrls.length = 0; failFlash = true;
-      const r = await g.evaluate(async () => { const E = []; CFG.aiDown = {};
+    { aiUrls.length = 0; failFlash = true; failModel = "gemini-test-flash"; // eigenes Modell fällt aus, gemini-flash-latest springt ein (E-1207-51)
+      const r = await g.evaluate(async () => { const E = []; CFG.aiDown = {}; const keepM = CFG.ai.model; CFG.ai.model = "gemini-test-flash";
         const t = TOPICS.find(x => x.ex.some(e => e.t === "gap")), ei = t.ex.findIndex(e => e.t === "gap"), ex = t.ex[ei];
         S.active = { id: t.id, mode: "extra", idxs: [ei], rt: [0], idx: 0, results: [], d: Date.now() }; openSession();
         document.querySelector("#ans").value = ex.a[0] + "q"; await checkAnswer();
@@ -272,9 +300,10 @@ export default async function ki(P) {
         // Theorie-Auszug bevorzugt Regel-Kästen
         const tt = { th: '<p>Situation: lange Einleitung ' + "x".repeat(300) + '</p><p class="tip">Tipp ' + "y".repeat(300) + '</p><p class="rule">REGEL: en, et, ei</p>' };
         if (!theoryText(tt, 120).includes("REGEL: en, et, ei")) E.push("Theorie-Auszug ohne Regel-Kasten");
-        return E; });
+        CFG.ai.model = keepM; CFG.aiDown = {}; return E; });
       const tried = aiUrls.map(u => u.split("/models/")[1].split(":")[0]);
-      failFlash = false;
+      failFlash = false; failModel = "gemini-flash-latest";
+      if (!tried.includes("gemini-flash-latest")) fail("Antwortprüfung: Ausweiche auf gemini-flash-latest nicht versucht: " + tried.join(","));
       r.forEach(fail);
       if (tried.some(m => /lite/.test(m))) fail("Antwortprüfung nutzt Lite-Modell als Ausweiche: " + tried.join(","));
       const jb = aiBodies.filter(b => b.includes("Aufgabentyp: Lückentext")).pop() || "";

@@ -336,7 +336,7 @@ Beschreibung und Fix-Idee in der Bereichsdatei. Offen: 0 hoch, 0 mittel, 43 nied
 | K-RU-11 | niedrig | offen | `luk` bei Groß/klein strenger als `gap`; kein `solution`. |
 | K-RU-12 | niedrig | offen | Runde „gen“ ist tot (Altlast). |
 | K-RU-13 | niedrig | offen | „Weiß ich nicht“ fehlt in `exStats` (unsicher, ob gewollt). |
-| K-KI-6 | niedrig | offen | Prüfungen können deutlich länger als „ca. 40 s“ dauern (keine Gesamtfrist). |
+| K-KI-6 | niedrig | teilweise (E-1207-51) | Gesamtfrist je KI-Aufruf (Prüfung 40 s, sonst 60 s); offen: `aiJSON` wiederholt bei ungültigem JSON den ganzen Aufruf. |
 | K-KI-7 | niedrig | offen | Zurückgenommenes „KI lag falsch?“ kommt über den Abgleich zurück. |
 | K-KI-8 | niedrig | offen | „Frag …“ vor dem Prüfen ohne Folgen, „Regel ansehen“ wertet als falsch. |
 | K-KI-9 | niedrig | offen | `genAutoStock` verbraucht den Tag auch bei Fehlschlag. |

@@ -193,3 +193,6 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 „Wörter lernen“ eines neuen Themas fragt nur noch Lernsprache → Basissprache; die Gegenrichtung kommt ab dem Folgetag
 mit dem normalen Tageslimit. Ein zweites neues Thema am selben Tag gibt es nur, solange „Neue Wörter pro Tag“ nicht
 erreicht ist (`newTopicCapped`). Simulation fleißig: neue Karten an Thementagen Ø 29 → 19, höchstens 78 → 47.
+
+## 2026-12-08 – KI: abgeschaltete Modelle und Gesamtfrist (E-1207-51, Teil E-4)
+HTTP 404 sperrt ein Modell 24 h und wird mit Modellnamen gemeldet; die Fehlermeldung nennt alle versuchten Modelle. Eine Gesamtfrist (Prüfung 40 s, sonst 60 s) ersetzt bis zu 120 s Warten. gemini-2.5-flash/-lite sind seit 1.12.2026 abgeschaltet und aus `GEMINI_MODELS` entfernt; strenge Prüfungen haben damit ohne eigenes Modell nur gemini-flash-latest, bei Ausfall gilt Musterlösung bzw. Selbstbewertung (kein Lite, E-1007-54). E-3, E-12, E-13 offen.
