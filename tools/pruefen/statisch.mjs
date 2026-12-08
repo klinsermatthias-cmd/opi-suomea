@@ -81,6 +81,27 @@ const REAL = vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js/app.js"), "u
   const hits = ["render(", "applyTheme(", "DICT = null"].filter(x => d.includes(x));
   if (hits.length) fail("Speicher-/Sync-Dateien rufen die Anzeige direkt auf (" + hits.join(", ") + ") – über onStateReplaced melden (E-1207-16)");
   else ok("Speicher-/Sync-Dateien melden Stand-Wechsel nur über onStateReplaced (E-1207-16)"); }
+/* E-1207-35: Das Repo ist öffentlich – keine Schlüssel, Tokens, Supabase-Projektadressen oder E-Mail-Adressen in Dateien.
+   Gemeldet wird nur Datei:Zeile und die Art, nie der Treffer selbst (sonst stünde er im CI-Protokoll). */
+{ let files = [];
+  try { files = execSync("git ls-files -co --exclude-standard", { cwd: ROOT, encoding: "utf8" }).split("\n").filter(Boolean); } catch { /* kein Git: Prüfung entfällt */ }
+  const arten = [["Google-/Gemini-Schlüssel", /AIza[0-9A-Za-z_-]{35}/], ["OpenRouter-Schlüssel", /sk-or-v1-[0-9a-f]{32,}/], ["Anthropic-/OpenAI-Schlüssel", /\bsk-(ant-|proj-)?[A-Za-z0-9_-]{32,}/],
+    ["Supabase-Schlüssel", /\bsb_(secret|publishable)_[A-Za-z0-9_-]{24,}/], ["JWT (z. B. Supabase anon/service_role)", /eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\./],
+    ["Supabase-Projektadresse", /\b[a-z0-9]{20}\.supabase\.(co|in)\b/], ["GitHub-Token", /\b(ghp|gho|ghs|ghu)_[A-Za-z0-9]{36}\b|github_pat_[A-Za-z0-9_]{40,}/],
+    ["privater Schlüssel", /-----BEGIN [A-Z ]*PRIVATE KEY-----/]];
+  const mailOk = /@(example\.(com|org|net|invalid)|[a-z.-]*\.test|test|users\.noreply\.github\.com|anthropic\.com)$/i;
+  const treffer = [];
+  for (const f of files) {
+    let t; try { t = fs.readFileSync(path.join(ROOT, f), "utf8"); } catch { continue; }
+    if (t.includes("\u0000")) continue; // Binärdatei (Icons)
+    t.split("\n").forEach((z, i) => {
+      for (const [art, re] of arten) if (re.test(z)) treffer.push(`${f}:${i + 1} ${art}`);
+      for (const m of z.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[a-z]{2,}\b/g)) if (!mailOk.test(m[0])) treffer.push(`${f}:${i + 1} E-Mail-Adresse`);
+    });
+  }
+  if (treffer.length) fail("Mögliche Geheimnisse oder private Daten im öffentlichen Repo (nur Ort gezeigt, E-1207-35): " + treffer.slice(0, 20).join("; "));
+  else if (files.length) ok(`Keine Schlüssel, Tokens, Supabase-Adressen oder E-Mail-Adressen in ${files.length} Dateien (E-1207-35)`);
+  else warn("Geheimnis-Scan übersprungen: keine Git-Dateiliste (E-1207-35)"); }
 
 /* Hover-Effekte nur für Maus/Touchpad (am Handy bleibt sonst die zuletzt getippte Stelle eingefärbt) */
 { const css = fs.readFileSync(path.join(ROOT, "app.css"), "utf8").replace(/@media \(hover:hover\)\{[^{}]*\{[^}]*\}\}/g, "");
