@@ -173,3 +173,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - Fehlende Punkte (ä→a, ö→o, ß→ss) bleiben „fast richtig“, falsch gesetzte Punkte sind falsch (`looseMatch` in bewertung.js).
 - Antworten in der Ausgangssprache nutzen deren Toleranzliste (Opi: Deutsch) und zählen nicht als Ausrutscher.
 - Prüfung in befunde.mjs testet jedes Paar in beide Richtungen; Commit 514f1a5.
+
+## 2026-12-08 – Import und Speicher-Notfall abgesichert (E-1207-40)
+- Import fragt immer nach (Datum, Umfang, Warnung bei leerer Datei), schreibt die Kopie zuerst und bricht ohne Kopie ab.
+- „Stand vor dem Einspielen zurückholen“ 7 Tage in den Einstellungen; `freeRoom` löscht nur eigene Schlüssel.
+- Schreibfehler der Sicherungsdatei und Fehler beim Verarbeiten der Lektionen gehen ins App-Fehler-Protokoll.
