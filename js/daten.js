@@ -201,9 +201,6 @@ function norm(s) {
     .replace(/\s+/g, " ")
     .trim();
 }
-function loose(s) {
-  return (SP.loose || []).reduce((t, [a, b]) => t.split(a).join(b), norm(s));
-}
 function toast(msg) {
   const t = $("#toast");
   t.textContent = msg;

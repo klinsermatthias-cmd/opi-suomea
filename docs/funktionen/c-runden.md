@@ -339,7 +339,7 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 
 ### Lokale Prüfung (localCheck)
 - **Was:** Vergleich nach `norm` (klein, ohne Satzzeichen/Apostroph/Gedankenstrich); vorher gleichwertige Schreibungen angleichen (Lernsprache `SP.same`, Ausgangssprache `BASE_SAME[BASE_CODE]`); dann Sonderzeichen-Toleranz, dann Groß/klein.
-- **Wo:** `bewertung.js`: `localCheck`, `baseAnswer`; `daten.js`: `norm`, `loose`; `sprache.js`: `BASE_SAME`
+- **Wo:** `bewertung.js`: `localCheck`, `looseMatch`, `baseAnswer`; `daten.js`: `norm`; `sprache.js`: `BASE_SAME`
 - **Daten:** –
 - **Schalter:** `SP.same` (nur DT: „zu Hause“ = „zuhause“), `BASE_SAME.en` (nur DT, Opi hat keine Basisregel)
 - **Hängt zusammen mit:** allen Freitext-Formaten, Vokabel-/Einstufungsprüfung nutzen dieselben Bausteine
@@ -347,13 +347,13 @@ Nur im Lernschritt und in der Lernrunde eines neuen Themas; Übung zählt 0 Punk
 - **Codes:** S-1013-9
 
 ### Sonderzeichen-Toleranz („Fast perfekt“)
-- **Was:** Außer bei strenger Prüfung gilt eine Antwort mit vergessenen Sonderzeichen als richtig mit Hinweis `SP.charNote`; jedes betroffene Wort wird als Ausrutscher „loose“ gezählt. Opi: ä→a, ö→o, ü→u, ß→ss. DT: nur ß→ss und ä/ö/ü→ae/oe/ue (a statt ä bleibt falsch).
-- **Wo:** `bewertung.js`: `localCheck`, `slipWords`, `slipAdd`; `sprache.js`: `SP.loose`, `SP.charNote`
+- **Was:** Außer bei strenger Prüfung gilt eine Antwort mit vergessenen Sonderzeichen als richtig mit Hinweis `SP.charNote`; jedes betroffene Wort wird als Ausrutscher „loose“ gezählt. Opi: ä→a, ö→o, ü→u, ß→ss. DT: nur ß→ss und ä/ö/ü→ae/oe/ue (a statt ä bleibt falsch). Nur in eine Richtung (`looseMatch`, E-1207-45): Lösung „ä“, Eingabe „a“ ist fast richtig, Lösung „a“, Eingabe „ä“ ist falsch. Antworten in der Ausgangssprache nutzen deren Liste `SPRACHEN[BASE_CODE].loose` (Opi: Deutsch; DT: Englisch hat keine Liste, also keine Toleranz) und zählen nicht als Ausrutscher.
+- **Wo:** `bewertung.js`: `localCheck`, `looseMatch`, `slipWords`, `slipAdd`; `sprache.js`: `SP.loose`, `SP.charNote`
 - **Daten:** `S.slips` (k „loose“)
 - **Schalter:** `SP.loose` je App
 - **Hängt zusammen mit:** Strenge Prüfung (schaltet ab), Ausrutscher-Bericht
-- **Test:** `befunde.mjs` (E-1008-3, E-1008-58); `sprachen.mjs` (S-1013-9)
-- **Codes:** E-1008-3, E-1008-58, S-1013-9
+- **Test:** `befunde.mjs` (E-1008-3, E-1008-58, E-1207-45: jede Regel in beide Richtungen); `sprachen.mjs` (S-1013-9)
+- **Codes:** E-1008-3, E-1008-58, S-1013-9, E-1207-45
 
 ### Strenge Prüfung
 - **Was:** Keine Sonderzeichen-Toleranz und kein „Nur vertippt?“/Selbst-Fast-Treffer bei `s:1`, Lücke mitten im Wort oder Hinweis mit „Vokalharmonie“; KI bekommt `SP.strict`.

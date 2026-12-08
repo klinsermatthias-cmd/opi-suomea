@@ -230,7 +230,7 @@ function exStrict(ex) {
 }
 /* Groß-/Kleinschreibung (nur Sprachen mit SP.caseMatters, E-1008-9): wie norm(), aber ohne Kleinschreiben; der erste
    Buchstabe ist frei, wenn die Antwort einen Satz beginnt (Übersetzung, Satz ordnen, Schreibaufgabe, Dialogzeile,
-   Lücke am Satzanfang) */
+   Lücke am Satzanfang). SP.loose auf beiden Seiten ist hier richtig: der Inhalt ist schon geprüft, es geht nur um Groß/klein */
 function caseKey(s, firstFree) {
   const k = (SP.loose || []).reduce(
     (t, [a, b]) => t.split(a).join(b),
@@ -257,6 +257,24 @@ function baseAnswer(ex) {
   const f = ex && FMT[ex.t];
   return !!(f && f.target && !f.target(ex));
 }
+/* E-1207-45: Toleranz nur in eine Richtung – ein Paar [Lösung, Eingabe] erlaubt, dass ein Zeichen der Lösung so
+   geschrieben wird („päivä“ als „paiva“, „Straße“ als „Strasse“), nie umgekehrt (falsch gesetzte Punkte bleiben falsch) */
+function looseMatch(sol, inp, pairs) {
+  const a = norm(sol),
+    b = norm(inp),
+    memo = new Map(),
+    go = (i, j) => {
+      if (i === a.length) return j === b.length;
+      const k = i * 1000 + j;
+      if (memo.has(k)) return memo.get(k);
+      const r =
+        (a[i] === b[j] && go(i + 1, j + 1)) ||
+        (pairs || []).some(([x, y]) => a.startsWith(x, i) && b.startsWith(y, j) && go(i + x.length, j + y.length));
+      memo.set(k, r);
+      return r;
+    };
+  return go(0, 0);
+}
 function localCheck(user, acc, strict, ex, base) {
   /* gleichwertige Schreibungen angleichen (S-1013-9): Lernsprache SP.same, Ausgangssprache BASE_SAME */
   const inBase = base || baseAnswer(ex),
@@ -264,23 +282,27 @@ function localCheck(user, acc, strict, ex, base) {
     eq = s => (f ? f(String(s == null ? "" : s)) : s),
     U = eq(user),
     A = acc.map(eq),
-    u = norm(U);
+    u = norm(U),
+    /* E-1207-45: Antworten in der Ausgangssprache bekommen deren Toleranz (Deutsch: ß/ss, ä/ae …), nicht die der Lernsprache */
+    L = inBase ? SPRACHEN[BASE_CODE] || {} : SP,
+    lm = a => looseMatch(a, U, L.loose);
   let i = A.findIndex(a => norm(a) === u),
     near = false;
   if (i < 0 && !strict) {
-    i = A.findIndex(a => loose(a) === loose(U));
+    i = A.findIndex(lm);
     near = i >= 0;
   }
   if (i < 0) return { correct: false };
   /* Alternativen, die sich nur in Groß/klein unterscheiden („welcher|Welcher“): die mit passender Schreibung zählt */
   const same = a => caseKey(a, caseFree(ex, a)) === caseKey(U, caseFree(ex, a));
   if (SP.caseMatters && !same(A[i])) {
-    const j = A.findIndex(a => (near ? loose(a) === loose(U) : norm(a) === u) && same(a));
+    const j = A.findIndex(a => (near ? lm(a) : norm(a) === u) && same(a));
     if (j >= 0) i = j;
   }
   const hit = acc[i];
   if (SP.caseMatters && !inBase && !same(A[i]))
     return { correct: false, caseOnly: true, note: "Achte auf die Groß-/Kleinschreibung. Richtig: " + hit };
-  if (near) slipWords(hit, user).forEach(([w, u]) => slipAdd("loose", w, u));
-  return near ? { correct: true, note: "Fast perfekt – " + SP.charNote + ". Richtig: " + acc[0] } : { correct: true };
+  /* Ausrutscher-Statistik nur für die Lernsprache (E-1207-45) */
+  if (near && !inBase) slipWords(hit, user).forEach(([w, u]) => slipAdd("loose", w, u));
+  return near ? { correct: true, note: "Fast perfekt – " + L.charNote + ". Richtig: " + acc[0] } : { correct: true };
 }

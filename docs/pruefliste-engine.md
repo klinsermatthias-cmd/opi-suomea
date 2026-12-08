@@ -168,3 +168,4 @@ Jede Optimierung und jede Meldung von Matthias ergibt eine Zeile (E-1009-15). **
 | Workflow geändert: fremde Actions nur mit Commit-Hash (`@<sha> # vN`, Hash aus dem Lauf-Protokoll „Download action repository“), npm-Pakete mit fester Version, `permissions:` so knapp wie möglich; im DT selbst eintragen | E-1207-34 | Durchsicht der `.github/workflows/*.yml` |
 | Nie Schlüssel, Tokens, Supabase-Projektadressen oder E-Mail-Adressen in Dateien des öffentlichen Repos | E-1207-35 | `tools/pruefen/statisch.mjs` (Geheimnis-Scan, nur Datei:Zeile) |
 | Workflow mit `curl`: Fehlercode abfangen und verständlich melden (nicht nackt „exit code 6“); wiederholtes Scheitern muss jemand bemerken (Issue) | E-1207-33 | Durchsicht, Lauf im DT |
+| Toleranz (ä/a, ß/ss …) nur in eine Richtung: fehlende Punkte fast richtig, falsch gesetzte falsch; Antworten in der Ausgangssprache mit deren Liste | E-1207-45 | `tools/pruefen/befunde.mjs` (jedes Paar in beide Richtungen) |

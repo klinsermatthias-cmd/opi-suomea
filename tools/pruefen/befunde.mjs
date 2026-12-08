@@ -104,6 +104,15 @@ export default async function befunde(P) {
       if (!exStrict({ t: "gap", q: "Asut___ täällä?", a: ["ko"] }) || localCheck("kö", ["ko"], exStrict({ t: "gap", q: "Asut___ täällä?" })).correct) E.push("Endungs-Lücke nicht streng");
       if (exStrict({ t: "gap", q: "Minä ___ kotona.", a: ["olen"] }) || !localCheck("paiva", ["päivä"], false).correct) E.push("normale Lücke zu streng");
       if (SPRACHEN.de.loose.some(([a, b]) => /^[äöüÄÖÜ]$/.test(a) && /^[aouAOU]$/.test(b))) E.push("Deutsch: Umlaut-Toleranz nicht abgeschaltet");
+      // E-1207-45: Toleranz nur in eine Richtung (Lösung ä → Eingabe a, nie umgekehrt); Ausgangssprache mit eigener Liste
+      for (const [inB, L] of [[false, SP], [true, SPRACHEN[BASE_CODE]]]) {
+        if (!L) continue;
+        for (const [x, y] of (L.loose || []).filter(([x]) => x === x.toLowerCase())) {
+          if (!localCheck("k" + y + "t", ["k" + x + "t"], false, null, inB).correct) E.push(`Toleranz fehlt: ${x} als ${y}${inB ? " (Ausgangssprache)" : ""}`);
+          if (localCheck("k" + x + "t", ["k" + y + "t"], false, null, inB).correct) E.push(`Toleranz in Gegenrichtung: ${y} als ${x}${inB ? " (Ausgangssprache)" : ""}`);
+        }
+      }
+      if (BASE_CODE === "de" && localCheck("Bar", ["Bär"], false, null, true).correct) E.push("Deutsche Antwort: a statt ä gilt als richtig");
       // E-1008-6: mehrere richtige Wortstellungen
       { const ox = { t: "ord", w: ["Annan", "siskolle", "lahjan"], a: ["Annan lahjan siskolle.", "Annan siskolle lahjan."], de: "x" };
         if (!FMT.ord.valid(ox) || !localCheck("annan siskolle lahjan", ordSols(ox), true).correct || ordFull(ox) !== "Annan lahjan siskolle.") E.push("Satz ordnen: zweite Wortstellung nicht erkannt"); }
