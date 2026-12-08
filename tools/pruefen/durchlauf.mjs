@@ -340,7 +340,7 @@ export default async function durchlauf(P) {
         todayKey = tk0; S.cards[id] = JSON.parse(keep); }
       const g = sm2Next({ ease: 1.5, reps: 2, interval: 10, lapses: 2 }, 4);
       if (!(g.ease > 1.5) || g.interval !== 15) E("Ease-Erholung bei „Gut“ fehlt: " + JSON.stringify(g));
-      if (sm2Next({ ease: 2.5, reps: 2, interval: 10 }, 4).ease !== 2.5) E("Ease über 2,5 durch „Gut“ verändert");
+      if (sm2Next({ ease: 2.5, reps: 2, interval: 10 }, 4).ease !== 2.52 || sm2Next({ ease: 2.7, reps: 2, interval: 10 }, 4).ease !== 2.7) E("Ease über 2,5: „Gut“ hebt nicht langsam bis 2,7 (E-1207-43)");
       if (sm2Next({ ease: 2.5, reps: 3, interval: 10 }, 4, 10).interval !== 38) E("Verspätung wird nicht angerechnet");
       if (sm2Next({ ease: 2.5, reps: 3, interval: 10 }, 3, 10).interval !== 12) E("„Schwer“ darf Verspätung nicht anrechnen");
       if (sm2Next({ ease: 3, reps: 5, interval: 300 }, 5).interval !== 365) E("Abstand nicht auf 365 Tage begrenzt");

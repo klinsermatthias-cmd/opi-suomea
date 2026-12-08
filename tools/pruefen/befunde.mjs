@@ -1309,4 +1309,40 @@ export default async function befunde(P) {
     else r.forEach(m => fail("E-1207-3: " + m));
     await q.context().close(); }
 
+  // E-1207-43 (Ease-Hölle) und Testteil von E-1207-61: SM-2-Regeln und Freischaltung an der 80-%-Grenze
+  { const q = await device({ setupDone: true });
+    const r = await q.evaluate(() => {
+      const E = [];
+      try {
+        const n = (it, qq) => sm2Next({ ease: 2.5, interval: 0, reps: 0, lapses: 0, ...it }, qq), eq = (a, b) => Math.abs(a - b) < 1e-9;
+        const t1 = n({ ease: 1.45, reps: 4, interval: 20 }, 1);
+        if (!eq(t1.ease, 1.3) || t1.reps !== 0 || t1.interval !== 0 || t1.lapses !== 1) E.push("Vergessen " + JSON.stringify(t1));
+        if (!eq(n({}, 3).ease, 2.45) || !eq(n({}, 4).ease, 2.52) || !eq(n({}, 5).ease, 2.6) || !eq(n({ ease: 2.7 }, 4).ease, 2.7)) E.push("Ease-Schritte Schwer/Gut/Einfach");
+        if (n({}, 4).interval !== 1 || n({ reps: 1, interval: 1 }, 4).interval !== 4 || n({ reps: 2, interval: 4 }, 4).interval !== 10 || n({ reps: 2, interval: 4 }, 3).interval !== 5) E.push("Abstände 1/4/×Ease/×1,2");
+        if (n({ reps: 5, interval: 300 }, 5).interval !== 365) E.push("Höchstabstand 365 Tage");
+        if (!eq(n({ ease: 1.3, reps: 2, interval: 4 }, 4).ease, 1.465) || !eq(n({ ease: 1.3, reps: 2, interval: 4 }, 3).ease, 1.375) || !eq(n({ ease: 1.3, reps: 1, interval: 1 }, 3).ease, 1.3)) E.push("Erholung ab der dritten richtigen Antwort");
+        let c = { ease: 1.3, interval: 0, reps: 0, lapses: 3 };
+        for (let i = 0; i < 8; i++) c = sm2Next(c, 4);
+        if (!(c.ease > 2.0 && c.ease <= 2.5)) E.push("Erholung nach acht „Gut“ nur bis " + c.ease);
+        c = { ease: 2.5, interval: 0, reps: 0, lapses: 0 };
+        for (let i = 0; i < 20; i++) c = sm2Next(c, 4);
+        if (!eq(c.ease, 2.7)) E.push("„Gut“ über 2,5 nicht bis 2,7 begrenzt: " + c.ease);
+        // Freischaltung: alle req je ≥ 80 % beim letzten Ergebnis
+        const t = TOPICS.find(x => x.req.length >= 2);
+        if (!t) E.push("kein Thema mit zwei Voraussetzungen");
+        else {
+          const set = (a, b) => { S.topics[t.id].status = "locked"; S.topics[t.req[0]].last = a; t.req.slice(1).forEach(id => (S.topics[id].last = b)); refreshUnlocks(); return S.topics[t.id].status; };
+          if (set(0.79, 1) !== "locked") E.push("79 % schaltet frei");
+          if (set(0.8, 0.8) !== "new") E.push("80 % schaltet nicht frei");
+          if (set(0.81, 0.95) !== "new") E.push("81 % schaltet nicht frei");
+          if (set(1, 0.79) !== "locked") E.push("eine Voraussetzung mit 79 % schaltet trotzdem frei");
+          if (set(null, 1) !== "locked") E.push("nie geübte Voraussetzung schaltet frei");
+        }
+      } catch (e) { E.push(String(e.stack || e)); }
+      return E;
+    });
+    if (!r.length) ok("SM-2: Ease-Schritte, Erholung aus 1,3, Abstände, Höchstabstand; Freischaltung bei 79/80/81 % (E-1207-43, E-1207-61)");
+    else r.forEach(m => fail("E-1207-43/61: " + m));
+    await q.context().close(); }
+
 }

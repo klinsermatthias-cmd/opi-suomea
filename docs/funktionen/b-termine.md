@@ -5,12 +5,12 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 Alle Regeln, wann ein Grammatikthema wiederkommt, stehen seit E-1202-9 in `js/termine.js` (geladen direkt nach `lernen.js`); ihr Kopfkommentar nennt die Reihenfolge der Regeln (Knotenpunkt „Thementermin“ unten). App-Unterschiede nur über `APP.features.grammarFirst` (Reihenfolge auf „Heute“); die Terminregeln selbst sind in beiden Apps gleich.
 
 ### SM-2-Kern (Abstand, Ease, Wiederholungen, Rückfälle)
-- **Was:** q < 3 → reps 0, Abstand 0, lapses + 1, Ease − 0,2 (min. 1,3). q ≥ 3: reps 0 → 1/1/3 Tage (q 3/4/5), reps 1 → 2/4/7, danach × 1,2 (Schwer) / × Ease (Gut) / × Ease × 1,3 (Einfach), mindestens + 1 Tag, höchstens 365. Ease: Schwer − 0,14, Gut ± 0 (+ 0,05 Erholung bis 2,5), Einfach + 0,1. Verspätungsbonus `late` nur bei Vokabeln – `topicBase` ruft ohne `late` auf.
+- **Was:** q < 3 → reps 0, Abstand 0, lapses + 1, Ease − 0,2 (min. 1,3). q ≥ 3: reps 0 → 1/1/3 Tage (q 3/4/5), reps 1 → 2/4/7, danach × 1,2 (Schwer) / × Ease (Gut) / × Ease × 1,3 (Einfach), mindestens + 1 Tag, höchstens 365. Ease (E-1207-43): Schwer − 0,05, Gut + 0,05 bis 2,5 und darüber + 0,02 bis 2,7, Einfach + 0,1; ab der dritten richtigen Antwort in Folge (reps ≥ 2 vor der Antwort) zusätzlich + ⅒ des Abstands zu 2,5 (Rückkehr zum Mittelwert gegen die „Ease-Hölle“); auf 3 Stellen gerundet. Wirkt auch auf Themen (`topicBase`). Verspätungsbonus `late` nur bei Vokabeln – `topicBase` ruft ohne `late` auf.
 - **Wo:** `lernen.js`: `sm2Next`, `MAX_IV`
 - **Daten:** `S.topics[id].ease/.interval/.reps/.lapses` (auch alle `S.cards`)
 - **Schalter:** `MAX_IV` (365)
 - **Hängt zusammen mit:** Themenabstand nach Plan (ruft es auf, danach Regeln a–g), Vokabeltrainer (gleiche Funktion, andere Nachbearbeitung)
-- **Test:** `tools/pruefen/durchlauf.mjs` (Ease-Erholung, Verspätung, 365 Tage)
+- **Test:** `tools/pruefen/durchlauf.mjs` (Ease-Erholung, Verspätung, 365 Tage); `tools/pruefen/befunde.mjs` (Ease-Schritte, Erholung aus 1,3, Abstände, Freischaltung 79/80/81 %; E-1207-43/-61)
 - **Codes:** –
 
 ### Selbsteinschätzung nach der Runde

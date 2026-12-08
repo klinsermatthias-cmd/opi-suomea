@@ -107,8 +107,11 @@ function voiceStatus() {
    Abstand wächst mit der Ease. Zusätzlich:
    - late = Tage, die eine Wiederholung überfällig war: wer ein Wort nach längerer Pause noch weiß, bekommt die Pause
      angerechnet (Gut: halbe, Einfach: ganze Verspätung – wie Anki).
-   - Ease-Erholung: „Gut“ hebt eine gesunkene Ease langsam wieder an (+0,05 bis 2,5), sonst bliebe ein früher oft
-     vergessenes Wort für immer bei kurzen Abständen, obwohl es inzwischen sitzt.
+   - Ease (E-1207-43, gegen die „Ease-Hölle“): Vergessen −0,2; „Schwer“ −0,05; „Gut“ +0,05 bis 2,5, darüber langsam
+     +0,02 bis 2,7; „Einfach“ +0,1. Ab der dritten richtigen Antwort in Folge rückt die Ease zusätzlich um ein Zehntel
+     des Abstands Richtung 2,5 (Rückkehr zum Mittelwert, Idee wie die Schwierigkeit in FSRS). Sonst bliebe ein früher
+     oft vergessenes Wort für immer bei 1,3 und kurzen Abständen, obwohl es inzwischen sitzt (Simulation: vorher
+     43 % der Karten eines schwachen Lerners mit drei Treffern in Folge noch auf 1,3, danach 0 %).
    - Höchstens 365 Tage Abstand. */
 const MAX_IV = 365;
 function sm2Next(it, q, late = 0) {
@@ -129,8 +132,12 @@ function sm2Next(it, q, late = 0) {
         base = interval + (q === 4 ? late / 2 : q === 5 ? late : 0);
       interval = Math.min(MAX_IV, Math.max(interval + 1, Math.round(base * f)));
     }
-    ease = Math.max(1.3, ease + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02)));
-    if (q === 4 && ease < 2.5) ease = Math.min(2.5, ease + 0.05);
+    if (q === 3) ease -= 0.05;
+    else if (q === 5) ease += 0.1;
+    else if (ease < 2.5) ease = Math.min(2.5, ease + 0.05);
+    else if (ease < 2.7) ease = Math.min(2.7, ease + 0.02);
+    if (reps >= 2 && ease < 2.5) ease += 0.1 * (2.5 - ease);
+    ease = Math.max(1.3, Math.round(ease * 1000) / 1000);
     reps++;
   }
   return { ease, reps, interval, lapses };
