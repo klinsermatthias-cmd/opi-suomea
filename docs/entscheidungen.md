@@ -163,3 +163,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - Prüfungsordner `docs/pruefungen/2026-12-gesamtpruefung/` und `docs/chronik.md` von `pruefung/2026-12` übernommen, keine App-Änderung.
 - `ergebnis.md` hat jetzt den Abschnitt „Umsetzung“: je Code Datum, Commit, was geprüft wurde (Wunsch von Matthias, 8.12.).
 - Block 1 (kritische Pakete) laut Matthias' Auftrag vom 8.12. in Arbeit.
+
+## 8.12.2026 – Workflows gehärtet, Geheimnis-Scan (E-1207-33, -34, -35)
+- DT „Supabase wach halten“ seit 19.11. rot: curl-Fehler 6 = Adresse nicht gefunden (Secret `SUPABASE_URL` falsch oder Projekt gelöscht/umgezogen); Opi-Lauf grün. Workflow meldet das jetzt verständlich und legt nach zwei roten Läufen ein Issue an.
+- Alle Workflows: Actions auf Commit-Hash (aus eigenen Lauf-Protokollen), knappe `permissions:`, Engine-Übernahme mit `concurrency` und `pull --rebase` + zweitem Versuch.
+- `pruefen.mjs` scannt alle Git-Dateien auf Schlüssel/Tokens/Supabase-Adressen/E-Mails und zeigt nur Datei:Zeile.
