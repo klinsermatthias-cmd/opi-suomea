@@ -13,13 +13,17 @@ permissions:
   contents: write
   actions: write
 
+concurrency: # nie zwei Übernahmen gleichzeitig (E-1207-34)
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   uebernehmen:
     if: github.repository != 'klinsermatthias-cmd/opi-suomea'
     runs-on: ubuntu-24.04 # Playwright 1.56.1 läuft nicht auf ubuntu-latest (26.04)
     timeout-minutes: 30 # D-1025-1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (fest auf Commit, E-1207-34)
         with:
           fetch-depth: 0
       - name: Engine holen
@@ -52,7 +56,7 @@ jobs:
           echo "STAND=$(git -C /tmp/engine rev-parse --short HEAD)" >> "$GITHUB_ENV"
           xargs git add -N -- < /tmp/liste.txt
           if git diff --quiet; then echo "NEU=0" >> "$GITHUB_ENV"; else echo "NEU=1" >> "$GITHUB_ENV"; fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4 (fest auf Commit, E-1207-34)
         if: env.NEU == '1'
         with:
           node-version: 22
@@ -75,5 +79,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           xargs git add -- < /tmp/liste.txt
           git commit -m "Engine von Opi suomea übernommen (Stand ${STAND})"
-          git push
+          # Hat inzwischen jemand anderes gepusht (z. B. der Inhalts-Chat), erst darauf aufsetzen, dann ein zweiter
+          # Versuch – statt die geprüfte Übernahme zu verlieren (E-1207-34)
+          for i in 1 2; do
+            git pull -q --rebase origin main && git push && break
+            [ $i = 2 ] && { echo "::error::Push zweimal gescheitert – Übernahme morgen erneut"; exit 1; }
+            sleep 20
+          done
           gh workflow run pruefen-und-veroeffentlichen.yml --ref main

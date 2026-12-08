@@ -156,13 +156,13 @@ App-Unterschiede (Tabelle im Index): `APP.features.placement` schaltet hier Eins
 - **Codes:** E-1009-8, E-1207-2
 
 ### Supabase wach halten und Zugriffsschutz prüfen
-- **Was:** Workflow alle 3 Tage: Anfrage an `progress`; ohne Anmeldung dürfen `progress`, `snapshots`, `berichte` weder lesbar noch beschreibbar sein (sonst rot).
+- **Was:** Workflow alle 3 Tage: Anfrage an `progress`; ohne Anmeldung dürfen `progress`, `snapshots`, `berichte` weder lesbar noch beschreibbar sein (sonst rot). Prüft die Form von `SUPABASE_URL`, meldet curl-Fehler verständlich (Adresse nicht gefunden / nicht erreichbar / pausiert) und legt bei zwei roten Läufen hintereinander ein Issue an, wenn keins offen ist (E-1207-33). Rechte: nur lesen + Issues (E-1207-34).
 - **Wo:** `.github/workflows/supabase-wach-halten.yml`
 - **Daten:** Secrets `SUPABASE_URL`, `SUPABASE_ANON_KEY` (je Repo)
 - **Schalter:** ohne Secrets übersprungen
 - **Hängt zusammen mit:** Cloud-Sync, Tagesstände, Bericht in die Cloud
 - **Test:** keiner
-- **Codes:** E-1008-12, E-1010-6
+- **Codes:** E-1008-12, E-1010-6, E-1207-33, E-1207-34
 
 ### Sicherheitskopien im Gerät
 - **Was:** `safeCopy` legt `<KEY>-vor-sync|-vor-import|-vor-wiederherstellung|-vor-reset|-vor-reset-info|-vor-loeschen` an (Fehler nie werfend, Rückgabe true/false). Den Zeitpunkt jeder `-vor-`-Kopie merkt sie in `<KEY>-kopien-zeit` (`COPY_TIMES`, `copyTimes`; die Kopie selbst bleibt unverändert einspielbar, E-1031-1). `pruneCopies` beim Start: Alter = Kopierzeitpunkt (ohne Angabe: `updated` des kopierten Stands), neueste allgemeine Kopie bleibt, ältere nach `COPY_DAYS` = 7 Tagen weg, Zeitpunkte entfernter Kopien werden vergessen; Reset-Kopie bis Rückgängig oder 7 Tage; `-defekt-` bleibt, bis sie nach Bestätigung gelöscht wird (K-DA-9); `-vor-loeschen` bleibt. `freeRoom` opfert `-defekt-` erst nach allen anderen Kopien.
@@ -357,22 +357,22 @@ Datenseite: Kopien `-vor-reset`/`-vor-reset-info`, Merkzeichen `S.resets` (siehe
 - **Codes:** D-1025-1, D-1025-27
 
 ### Engine-Übernahme in den Deutsch-Trainer
-- **Was:** Workflow (nur außerhalb opi-suomea) täglich 03:17 UTC und auf Knopf: holt den in Opi veröffentlichten Commit aus `version.json`, kopiert alle Dateien aus `tools/engine-dateien.txt` (weicht eine Workflow-Datei ab, übernimmt der Lauf nichts und endet rot, E-1203-4; früher nur Warnung, nicht kopiert), prüft mit DT-Inhalten, committet, pusht und startet „Prüfen und veröffentlichen“.
+- **Was:** Workflow (nur außerhalb opi-suomea) täglich 03:17 UTC und auf Knopf: holt den in Opi veröffentlichten Commit aus `version.json`, kopiert alle Dateien aus `tools/engine-dateien.txt` (weicht eine Workflow-Datei ab, übernimmt der Lauf nichts und endet rot, E-1203-4; früher nur Warnung, nicht kopiert), prüft mit DT-Inhalten, committet, pusht und startet „Prüfen und veröffentlichen“. Nie zwei Läufe gleichzeitig (`concurrency`); scheitert der Push, erst `pull --rebase`, dann ein zweiter Versuch (E-1207-34). Alle Workflows: fremde Actions auf Commit-Hash gepinnt, npm-Pakete mit fester Version, minimale `permissions:`.
 - **Wo:** `.github/workflows/engine-uebernehmen.yml`, `tools/engine-dateien.txt`
 - **Daten:** –
 - **Schalter:** –
 - **Hängt zusammen mit:** Prüfen und veröffentlichen, Versionsprüfung
 - **Test:** keiner (Lauf im DT-Repo)
-- **Codes:** E-1008-8, D-1025-1, D-1025-27, E-1203-4
+- **Codes:** E-1008-8, D-1025-1, D-1025-27, E-1203-4, E-1207-34
 
 ### Prüfskript tools/pruefen.mjs
-- **Was:** Ruft die Module der Reihe nach auf; Kurzmodus nur ✗/! + Schlusszeile (`--lang` alles). `statisch` (Syntax, doppelte Namen, Aktionen ↔ Knöpfe, lektionen.json, ki-pruefung.json, Prüfliste, Lernschritte, Prüfvermerke, Vorgriff, Nur-anhängen gegen BASIS, Funktionsverzeichnis), `hilfen` (Server, nachgebaute Supabase, Service Worker), `durchlauf` (App mit Test-Inhalten, Formate, Abgleich, Bericht), `sync` (zwei Geräte/Tabs, Löschen, hängende Cloud, Startfehler), `ki` (nachgebautes Gemini), `sicherungen`, `sprachen` (Deutsch als Lernsprache), `befunde` (Einzelbefunde), `inhalte` (echte Inhalte der App).
+- **Was:** Ruft die Module der Reihe nach auf; Kurzmodus nur ✗/! + Schlusszeile (`--lang` alles). `statisch` (Syntax, doppelte Namen, Aktionen ↔ Knöpfe, lektionen.json, ki-pruefung.json, Prüfliste, Lernschritte, Prüfvermerke, Vorgriff, Nur-anhängen gegen BASIS, Funktionsverzeichnis, Geheimnis-Scan aller Git-Dateien auf Schlüssel/Tokens/Supabase-Adressen/E-Mail-Adressen – meldet nur Datei:Zeile, E-1207-35), `hilfen` (Server, nachgebaute Supabase, Service Worker), `durchlauf` (App mit Test-Inhalten, Formate, Abgleich, Bericht), `sync` (zwei Geräte/Tabs, Löschen, hängende Cloud, Startfehler), `ki` (nachgebautes Gemini), `sicherungen`, `sprachen` (Deutsch als Lernsprache), `befunde` (Einzelbefunde), `inhalte` (echte Inhalte der App).
 - **Wo:** `tools/pruefen.mjs`, `tools/pruefen/*.mjs`, `tools/test-app.js`, `tools/test-app-de.js`, `tools/test-inhalte.js`, `tools/test-lektionen.json`
 - **Daten:** –
 - **Schalter:** `--lang`, Umgebung `BASIS`, `WORTCHECK`
 - **Hängt zusammen mit:** Prüfen und veröffentlichen, Engine-Übernahme
 - **Test:** –
-- **Codes:** S-1008-102, E-1008-9, D-1014-78, E-1202-8
+- **Codes:** S-1008-102, E-1008-9, D-1014-78, E-1202-8, E-1207-35
 
 ### Simulation
 - **Was:** Langzeit-Simulation (Standard 90 Tage) mit verschobener Uhr, zwei Geräten, nachgebauter Supabase/Gemini/Claude, Bedienung über Knöpfe; Abdeckungskontrolle (jede Aktion, Ansicht, Übungsart, KI-Art, Einstellung, sonst Problem; Ausnahmen `EXEMPT`); Optionen per Umgebung (`DAYS`, `APP_ROOT`, `WEAK_TOPIC`, `GAP` …, Lernmodell-Modus).
