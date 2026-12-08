@@ -32,13 +32,13 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** –
 
 ### Tageslimit neue Wörter
-- **Was:** „Neue Wörter pro Tag“ (5–50, Standard 10) gilt für Vorwärtskarten; die Gegenrichtungen haben ein eigenes, gleich hohes Limit. Auch Themenwörter (Wörter lernen) und Extra-Neue zählen mit; „Kenne ich schon“ nicht. Wörter eines noch nicht begonnenen Themas mit Themenwörtern kommen nicht als neue Karten.
+- **Was:** „Neue Wörter pro Tag“ (5–50, Standard 10) gilt für Vorwärtskarten; die Gegenrichtungen haben ein eigenes, gleich hohes Limit. Auch Themenwörter (Wörter lernen) und Extra-Neue zählen mit; „Kenne ich schon“ nicht. Wörter eines noch nicht begonnenen Themas mit Themenwörtern kommen nicht als neue Karten; die Gegenrichtung der Themenwörter kommt nach dem Wörterlernen ab dem Folgetag als normale neue Karte (E-1207-44). Ist das Limit erreicht, gibt es am selben Tag kein zweites neues Thema mit neuen Wörtern (`newTopicCapped`).
 - **Wo:** `lernen.js`: `newCardsAvail`, `newFwdIds`, `newRevIds`, `topicVocabPending`; `vokabeln.js`: `rateCard`; `verwaltung.js`: Einstellung `newper`; `start.js`: change-Listener
 - **Daten:** `S.daily.newCards`, `S.daily.newRev`, `S.settings.newCardsPerDay`; Tageswechsel in `daten.js` setzt `S.daily` zurück
 - **Schalter:** `S.settings.newCardsPerDay`; `APP.features.noTopicWords` (gemerkte Themenwörter sofort in die normale Runde)
 - **Hängt zusammen mit:** Wortpakete (Tempo = dieses Limit), Zusätzlich lernen (über das Limit hinaus), Wörterlernen eines Themas (verbraucht das Limit)
 - **Test:** `durchlauf.mjs` (Tageslimit, `newCardsAvail`); `tools/simulation.mjs`
-- **Codes:** E-1007-59, E-1008-10
+- **Codes:** E-1007-59, E-1008-10, E-1207-44
 
 ### Tageslimit Wiederholungen und Rückstand
 - **Was:** Höchstens `maxReviews` Wiederholungen pro Tag (50/100/150/200/300/0 = ohne, Standard 150); der Rückstand wird nach relativer Überfälligkeit sortiert (Verspätung / eigener Abstand) und verteilt. Ist mehr fällig als das Limit, startet „Heute“ kein neues Thema (nicht mit `grammarFirst`).
@@ -113,13 +113,13 @@ App-Unterschiede vorab (aus beiden `js/app.js`): Opi suomea `features: {placemen
 - **Codes:** S-1014-21
 
 ### Neues Thema: erst die Wörter (nur Opi)
-- **Was:** Bei neuem Thema mit Themenwörtern sind die Übungen erst frei, wenn jede Karte (erst alle Lern→Basis, dann alle Basis→Lern, gemischt) einmal mit Schwer/Gut/Einfach bewertet wurde; Pause/Weiterlernen möglich; „Wörter kenne ich schon“ überspringt (`vocabDone "skip"`). Gesperrte Themen mit ≥ 3 gescheiterten Freischaltversuchen einer Voraussetzung: „Wörter vorab lernen“.
-- **Wo:** `vokabeln.js`: `topicVocabIds`, `topicWords`, `vocabReady`, `topicVocabProgress`, `startTopicVocab`, `finishVocab`; `lernen.js`: `topicVocabPending`; `start.js`: Aktionen `tvocab`, `tvskip`, `prevocab`; `ansichten.js`: Themenseite (Schritt-Leiste)
+- **Was:** Bei neuem Thema mit Themenwörtern sind die Übungen erst frei, wenn jede Vorwärtskarte (Lern→Basis, gemischt) einmal mit Schwer/Gut/Einfach bewertet wurde; die Gegenrichtung kommt ab dem Folgetag über `newRevIds` mit Tageslimit (E-1207-44); Pause/Weiterlernen möglich; „Wörter kenne ich schon“ überspringt (`vocabDone "skip"`). Gesperrte Themen mit ≥ 3 gescheiterten Freischaltversuchen einer Voraussetzung: „Wörter vorab lernen“.
+- **Wo:** `vokabeln.js`: `topicVocabIds`, `topicVocabFwd`, `topicWords`, `vocabReady`, `topicVocabProgress`, `startTopicVocab`, `finishVocab`; `lernen.js`: `topicVocabPending`; `start.js`: Aktionen `tvocab`, `tvskip`, `prevocab`; `ansichten.js`: Themenseite (Schritt-Leiste)
 - **Daten:** `c.tv`, `S.topics[id].vocabDone` (Zeit oder `"skip"`)
 - **Schalter:** `APP.features.noTopicWords` (DT: Schritt entfällt, `vocabReady` immer wahr, keine Wortliste unter der Theorie)
 - **Hängt zusammen mit:** Tageslimit neue Wörter (verbraucht es), Freischaltung, Abgleich (`mergeStates` behält `vocabDone`), Zurück
 - **Test:** `befunde.mjs` (Themenwörter, D-1020-48); `durchlauf.mjs` (Abbrechen/Weiterlernen, Zurücksetzen); `simulation.mjs` (`vocabReady`)
-- **Codes:** E-1007-71, E-1008-1, E-1008-10, D-1020-48
+- **Codes:** E-1007-71, E-1008-1, E-1008-10, D-1020-48, E-1207-44
 
 ### Zusätzlich Vokabeln lernen / Extra-Üben
 - **Was:** Anzahl = `extraCards` (5–50, Standard 10). Reihenfolge: offene „Nochmal“-Karten (normale Bewertung) → neue Wörter über das Tageslimit (normale Bewertung) → gelernte Wörter extra üben (zuerst heute noch nicht extra geübte). Extra-Üben wirkt vorsichtig (`practiceRate`, nur erste Antwort je Karte): Nochmal = Vergessen, morgen fällig – wie in `rateCard` höchstens einmal am Tag (`c.lapseDay`, E-1031-1); Schwer = halbe Restzeit, Ease bleibt; Gut/Einfach = normale Wiederholung bei Fälligkeit ≤ 2 Tage, sonst Pause × Ease (Einfach × 1,3) nur wenn später; am selben Tag keine Verlängerung. Schild „heute schon N× geübt“.

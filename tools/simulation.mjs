@@ -1595,7 +1595,7 @@ async function dayA(page, day, tourSteps, flags = {}, SC = {}) {
       const wpTake = () => { const wk = nextWordPack(); if (WPM === "nie" || (WPM === "selten" && (__AUR.left() < 600 || day - (SIM.wpLast ?? -999) < 60))) return; if (wk && !S.active && (!window.__AUR || __AUR.left() > 0)) { SIM.wpLast = day; A.topic(wk.id); if (clk("wordpack", wk.id)) out.did.push("Wortpaket " + wk.id); if (S.topics[wk.id].status !== "learning") E("Wortschatz-Paket " + wk.id + " nicht übernommen"); } };
       if (!GF) wpTake();
       if (window.__AUR && nt && __AUR.left() <= 0) __AUR.skip("Neu " + nt.id);
-      if (nt && (!window.__AUR || __AUR.left() > 0) && S.daily.newTopics < S.settings.newTopicsPerDay && !(dueCards().length > (S.settings.maxReviews || 150))) {
+      if (nt && (!window.__AUR || __AUR.left() > 0) && !newTopicCapped(nt) && !(dueCards().length > (S.settings.maxReviews || 150))) {
         let g = 0; A.tab("topics"); clk("topic", nt.id);
         if (day >= 20 && !SIM.tvskip && !vocabReady(nt.id) && simHas("tvskip", nt.id)) { clk("tvskip", nt.id); SIM.tvskip = 1; out.did.push("Wörter übersprungen " + nt.id); }
         while (!vocabReady(nt.id) && g++ < 6) { A.topic(nt.id); clk("tvocab", nt.id); await simVocab(day, 300); }
@@ -1798,7 +1798,7 @@ for (let day = 0; day < DAYS; day++) {
   // E-1202-11: Zeitmodell – Pflicht des Tages am Morgen, geschätzt nach TIME_MODEL (öffentlich, grobe Mittelwerte)
   { const pl = await A.evaluate(TM => { try {
       const all = dueTopics(), today = dueTopicsToday().length, round = all.length >= 2 ? ROUND_MANY : ROUND_N,
-        newT = !!nextNewTopic() && S.daily.newTopics < S.settings.newTopicsPerDay && !topicBacklog(all),
+        newT = !!nextNewTopic() && !newTopicCapped(nextNewTopic()) && !topicBacklog(all),
         cards = dueToday().length + newCardsAvail().length, wp = dueWordPacks().length;
       const sec = today * round * TM.ex + (newT ? TM.theory + LEARN_MAX * TM.ex : 0) + cards * TM.card + wp * ROUND_N * TM.ex;
       return { all: all.length, today, newT, cards, min: Math.round(sec / 60) };

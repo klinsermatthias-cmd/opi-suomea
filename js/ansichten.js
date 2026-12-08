@@ -208,7 +208,7 @@ function renderToday() {
         dueCards().length > (S.settings.maxReviews ?? 150)) ||
       /* E-1202-11 (K-TE-17): auch ein Themen-Rückstand pausiert neue Themen (in beiden Apps) */
       topicBacklog(dueAll),
-    capped = S.daily.newTopics >= S.settings.newTopicsPerDay || backlog;
+    capped = newTopicCapped(newT) || backlog;
   const dc = dueToday().length,
     nc = newCardsAvail().length,
     rep = S.reports[0],
@@ -625,14 +625,10 @@ function resetTopic(id, voc) {
   }
   if (S.exToday) S.exToday.k = S.exToday.k.filter(k => !k.startsWith(id + ":"));
   if (S.exLog) for (const k in S.exLog) if (k.startsWith(id + ":")) delete S.exLog[k];
-  if (voc)
-    t.v.forEach((w, i) => {
-      delete S.cards[id + "-" + i];
-      delete S.cards[id + "-" + i + "-r"];
-    });
+  if (voc) topicVocabIds(id).forEach(x => delete S.cards[x]);
   /* Vokabeln behalten → Schritt „Wörter lernen“ bleibt erledigt; Vokabeln neu → Wörter kommen wieder zuerst */ else if (
     oldVocab ||
-    topicVocabIds(id).every(x => S.cards[x] && !S.cards[x].isNew)
+    topicVocabFwd(id).every(x => S.cards[x] && !S.cards[x].isNew)
   )
     S.topics[id].vocabDone = oldVocab || "reset";
   save();
@@ -737,7 +733,7 @@ function renderTopic(id) {
     act = `<div class="label">Wortschatz-Paket</div><p>Lies die Erklärungen unten. Mit „Wörter übernehmen“ kommen die ${t.v.length} Wörter in deine ${esc(APP.vocabName || "Vokabeln")} (in beide Richtungen, so viele pro Tag wie eingestellt). Die Übungen des Pakets kommen danach als Wiederholung.</p><button class="btn" data-act="wordpack" data-id="${id}">Wörter übernehmen</button>`;
   else if (s.status === "new" && !vocabReady(id)) {
     const pr = topicVocabProgress(id);
-    act = `<div class="label">Nächster Schritt: Wörter lernen</div><p>Lies die Theorie unten, dann lerne die ${t.v.length} Wörter dieses Themas – in beide Richtungen. Sobald du jedes Wort einmal gewusst hast, werden die Übungen frei.</p>${pr.ok ? `<div class="bar" style="margin:0 0 10px"><i style="width:${Math.round((pr.ok / pr.all) * 100)}%"></i></div><p class="muted" style="margin-top:-4px">${pr.ok} von ${pr.all} Karten geschafft</p>` : ""}<button class="btn" data-act="tvocab" data-id="${id}">${pr.ok ? "Weiterlernen" : "Wörter dieses Themas lernen"}</button><p class="aiflagp"><a href="#" class="aiflag" data-act="tvskip" data-id="${id}">Wörter kenne ich schon – direkt zu den Übungen</a></p>`;
+    act = `<div class="label">Nächster Schritt: Wörter lernen</div><p>Lies die Theorie unten, dann lerne die ${t.v.length} Wörter dieses Themas. Sobald du jedes Wort einmal gewusst hast, werden die Übungen frei; die Gegenrichtung kommt ab morgen in deiner Vokabelrunde (so viele pro Tag wie eingestellt).</p>${pr.ok ? `<div class="bar" style="margin:0 0 10px"><i style="width:${Math.round((pr.ok / pr.all) * 100)}%"></i></div><p class="muted" style="margin-top:-4px">${pr.ok} von ${pr.all} Wörtern geschafft</p>` : ""}<button class="btn" data-act="tvocab" data-id="${id}">${pr.ok ? "Weiterlernen" : "Wörter dieses Themas lernen"}</button><p class="aiflagp"><a href="#" class="aiflag" data-act="tvskip" data-id="${id}">Wörter kenne ich schon – direkt zu den Übungen</a></p>`;
   } else if (s.status === "new" && stepNow(id) >= 0) {
     /* Lernschritte (S-1014-1) */
     const st = topicSteps(t),

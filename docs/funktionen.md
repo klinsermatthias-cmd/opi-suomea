@@ -48,7 +48,7 @@
 | Wortschatz-Pakete | a | `isWordPack`, `wordPackOpen`, `nextWordPack` |
 | Grammatik zuerst (grammarFirst) | a | `renderToday`, `order`, `backlog` |
 | Heute: „Als Nächstes“ | a | `renderToday`, `cand`, `order` |
-| Tageslimit neue Themen und Rückstand-Sperre | a | `renderToday`, `capped`, `backlog` |
+| Tageslimit neue Themen und Rückstand-Sperre | a | `renderToday`, `capped`, `backlog`, `newTopicCapped` |
 | Heute: Tagesplan | a | `renderToday`, `plan`, `must` |
 | Heute: Mehr üben | a | `renderToday`, `dueTopicsToday`, `learningTopics` |
 | Heute: Kopf, Hinweise, Lehrer-Notiz und Nebenwirkungen | a | `renderToday`, `greeting` |

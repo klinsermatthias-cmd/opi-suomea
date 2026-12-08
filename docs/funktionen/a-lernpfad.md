@@ -129,13 +129,13 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Codes:** E-1007-71
 
 ### Wörter zuerst („Wörter lernen“)
-- **Was:** Bei neuen Themen mit Themenwörtern werden die Übungen erst frei, wenn jede Karte (erst alle Lernsprache → Basis, dann umgekehrt) einmal mit Schwer/Gut/Einfach bewertet wurde (`c.tv`) → `vocabDone`. „Wörter kenne ich schon“ setzt `vocabDone: "skip"`. Diese Karten zählen zum Tageslimit neuer Wörter (E-1007-59) und kommen nicht zusätzlich in die normale Runde.
-- **Wo:** `vokabeln.js`: `vocabReady`, `topicVocabIds`, `topicVocabProgress`, `startTopicVocab`, `finishVocab`, `undoCard`; `lernen.js`: `topicVocabPending`; `start.js`: `tvocab`, `tvskip`
+- **Was:** Bei neuen Themen mit Themenwörtern werden die Übungen erst frei, wenn jede Vorwärtskarte (Lernsprache → Basis) einmal mit Schwer/Gut/Einfach bewertet wurde (`c.tv`) → `vocabDone`; die Gegenrichtung wird wie jede andere frühestens am Tag danach neu (`newRevIds`, eigenes Tageslimit, E-1207-44). „Wörter kenne ich schon“ setzt `vocabDone: "skip"`. Diese Karten zählen zum Tageslimit neuer Wörter (E-1007-59) und kommen nicht zusätzlich in die normale Runde.
+- **Wo:** `vokabeln.js`: `vocabReady`, `topicVocabIds` (alle Karten, für Zurücksetzen), `topicVocabFwd` (Vorwärtskarten), `topicVocabProgress`, `startTopicVocab`, `finishVocab`, `undoCard`; `lernen.js`: `topicVocabPending`; `start.js`: `tvocab`, `tvskip`
 - **Daten:** `S.topics[id].vocabDone`, `S.cards[*].tv`, `S.daily.newCards/newRev`
 - **Schalter:** `APP.features.noTopicWords` (Opi suomea: an = Schritt aktiv; Deutsch-Trainer: kein Schritt)
 - **Hängt zusammen mit:** Lernschritte (danach; `finishVocab` führt zum nächsten Schritt, E-1202-10), Vokabel-Tageslimit (verbraucht es), Thema zurücksetzen (`vocabDone` = alter Wert/„reset“ oder gelöscht).
-- **Test:** `tools/pruefen/durchlauf.mjs` („Wörter lernen“, E-1007-59)
-- **Codes:** E-1008-10, E-1007-59
+- **Test:** `tools/pruefen/durchlauf.mjs` („Wörter lernen“, E-1007-59; Gegenrichtung erst am Folgetag, E-1207-44)
+- **Codes:** E-1008-10, E-1007-59, E-1207-44
 
 ### Ohne Themenwörter (noTopicWords)
 - **Was:** Grammatikthemen bekommen keine Wortkarten, keinen Schritt „Wörter lernen“, keine Wortliste auf der Themenseite und kein „Wörter vorab lernen“; Wörter lernt man über Antippen/„Merken“. Wortpakete bleiben unverändert.
@@ -219,13 +219,13 @@ Teil des Funktionsverzeichnisses – Index und Regeln: `docs/funktionen.md`.
 - **Codes:** E-1007-59, S-1014-8, D-1014-43, E-1202-2
 
 ### Tageslimit neue Themen und Rückstand-Sperre
-- **Was:** Neues Thema auf „Heute“ nur, solange `S.daily.newTopics < newTopicsPerDay` (1–3, Standard 2) und kein Rückstand: ohne grammarFirst mehr fällige Karten als `maxReviews` (wenn > 0), in beiden Apps mehr als 2 Tagesbudgets fällige Themen (`topicBacklog`, E-1202-11). Gezählt wird erst die bewertete Abschlussrunde (`rateTopic`), nicht Öffnen oder Lernschritte; Themenliste/Themenseite sind nicht gedeckelt.
-- **Wo:** `ansichten.js`: `renderToday` (`capped`, `backlog`), `renderView` (Tageswechsel); `termine.js`: `topicBacklog`; `daten.js`: `migrate`; `abgleich.js`: `mergeStates` (Max je Tag); `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings` (`newtop`); `start.js` (Änderung)
+- **Was:** Neues Thema auf „Heute“ nur, solange `S.daily.newTopics < newTopicsPerDay` (1–3, Standard 2), ein weiteres Thema mit neuen Themenwörtern nur, solange „Neue Wörter pro Tag“ nicht erreicht ist (`newTopicCapped`, das erste Thema des Tages geht immer, E-1207-44), und kein Rückstand: ohne grammarFirst mehr fällige Karten als `maxReviews` (wenn > 0), in beiden Apps mehr als 2 Tagesbudgets fällige Themen (`topicBacklog`, E-1202-11). Gezählt wird erst die bewertete Abschlussrunde (`rateTopic`), nicht Öffnen oder Lernschritte; Themenliste/Themenseite sind nicht gedeckelt.
+- **Wo:** `lernen.js`: `newTopicCapped`; `ansichten.js`: `renderToday` (`capped`, `backlog`), `renderView` (Tageswechsel); `termine.js`: `topicBacklog`; `daten.js`: `migrate`; `abgleich.js`: `mergeStates` (Max je Tag); `uebungen.js`: `rateTopic`; `verwaltung.js`: `renderSettings` (`newtop`); `start.js` (Änderung)
 - **Daten:** `S.daily.newTopics`, `S.daily.date`, `S.settings.newTopicsPerDay`, `S.settings.maxReviews`
 - **Schalter:** `S.settings.newTopicsPerDay`, `S.settings.maxReviews`, `APP.features.grammarFirst`
 - **Hängt zusammen mit:** Als Nächstes, Mehr üben (zeigt neues Thema nur ungedeckelt), Freischalt-Runde auf Heute (gedeckeltes neues Thema verhindert sie).
-- **Test:** `tools/pruefen/durchlauf.mjs` (Rückstand verteilen); Themen-Tageslimit: keiner gezielt
-- **Codes:** E-1007-59, D-1014-44
+- **Test:** `tools/pruefen/durchlauf.mjs` (Rückstand verteilen; `newTopicCapped` erstes/zweites Thema, E-1207-44); `tools/simulation.mjs`
+- **Codes:** E-1007-59, D-1014-44, E-1207-44
 
 ### Heute: Tagesplan
 - **Was:** Karte „Tagesplan“ (sobald ein Thema gelernt ist oder Karten existieren): Themen wiederholen (Anzahl innerhalb des Tagesbudgets), Vokabeln (fällig + neu), Langzeit-Check (nur wenn fällig), Fehler-Training, je mit „Los“ und „x von y erledigt“.

@@ -2,9 +2,11 @@
    Alle Dateien teilen sich den globalen Bereich und werden in der Reihenfolge aus index.html geladen. */
 /* ---------- Vokabeln ---------- */
 /* ---------- Neues Thema: zuerst die Wörter (Wunsch von Matthias) ----------
-   Beide Richtungen, falsche Karten kommen in der Runde wieder. Jede Karte, die einmal mit Schwer/Gut/Einfach
-   bewertet wurde, bekommt c.tv = 1. Sind alle Karten des Themas so markiert, gilt S.topics[id].vocabDone und die
-   Übungen werden frei. Diese Wörter zählen gegen „Neue Wörter pro Tag“ (rateCard, E-1007-59). */
+   Nur Lernsprache → Basissprache (E-1207-44); die Gegenrichtung wird wie jede andere frühestens am Tag danach neu
+   (newRevIds, eigenes Tageslimit), sonst kämen bis zu doppelt so viele neue Karten an einem Tag. Falsche Karten kommen
+   in der Runde wieder. Jede Karte, die einmal mit Schwer/Gut/Einfach bewertet wurde, bekommt c.tv = 1. Sind alle
+   Vorwärtskarten des Themas so markiert, gilt S.topics[id].vocabDone und die Übungen werden frei. Diese Wörter zählen
+   gegen „Neue Wörter pro Tag“ (rateCard, E-1007-59). */
 function topicVocabIds(id) {
   const t = T(id);
   return t ? t.v.flatMap((w, i) => [id + "-" + i, id + "-" + i + "-r"]) : [];
@@ -25,18 +27,22 @@ function vocabReady(id) {
     !!(S.active && S.active.id === id)
   );
 }
+/* Karten des Schritts „Wörter lernen“: nur die Vorwärtsrichtung (E-1207-44); topicVocabIds = alle Karten des Themas */
+function topicVocabFwd(id) {
+  const t = T(id);
+  return t ? t.v.map((w, i) => id + "-" + i) : [];
+}
 function topicVocabProgress(id) {
-  const ids = topicVocabIds(id);
+  const ids = topicVocabFwd(id);
   return { ok: ids.filter(x => S.cards[x] && S.cards[x].tv).length, all: ids.length };
 }
 function startTopicVocab(id) {
   const t = T(id);
   if (!t) return;
   addCards(t);
-  const open = x => !(S.cards[x] && S.cards[x].tv),
-    fwd = t.v.map((w, i) => id + "-" + i);
-  /* erst alle Finnisch → Deutsch, dann alle Deutsch → Finnisch – so stehen die beiden Richtungen eines Wortes nie direkt hintereinander */
-  const q = [...shuffle(fwd.filter(open)), ...shuffle(fwd.map(x => x + "-r").filter(open))];
+  const open = x => !(S.cards[x] && S.cards[x].tv);
+  /* nur Lernsprache → Basissprache; die Gegenrichtung kommt ab morgen in der Vokabelrunde (E-1207-44) */
+  const q = shuffle(topicVocabFwd(id).filter(open));
   if (!q.length) {
     S.topics[id].vocabDone = Date.now();
     save();
@@ -771,8 +777,8 @@ function finishVocab() {
     const locked = S.topics[id].status === "locked";
     return doneScreen(
       pr.ok === pr.all
-        ? `Alle ${pr.all / 2} Wörter in beiden Richtungen gewusst – ${locked ? "die Übungen kommen, sobald das Thema frei ist (alle Voraussetzungen mindestens 80 %)." : "die Übungen sind jetzt frei."}`
-        : `${pr.ok} von ${pr.all} Karten geschafft.`,
+        ? `Alle ${pr.all} Wörter gewusst (die Gegenrichtung kommt ab morgen in deiner Vokabelrunde) – ${locked ? "die Übungen kommen, sobald das Thema frei ist (alle Voraussetzungen mindestens 80 %)." : "die Übungen sind jetzt frei."}`
+        : `${pr.ok} von ${pr.all} Wörtern geschafft.`,
       `<div class="btnrow">${pr.ok < pr.all ? `<button class="btn" data-act="tvocab" data-id="${id}">Weiterlernen</button>` : locked ? "" : `<button class="btn" data-act="${stepNow(id) >= 0 && stepNow(id) < (topicSteps(T(id)) || []).length ? "steplearn" : "learn"}" data-id="${id}">Weiter zu den Übungen</button>`}</div><div class="btnrow">${se.hist && se.hist.length ? `<button class="btn ghost" data-act="cundo">↶ Letzte Bewertung ändern</button>` : ""}<button class="btn ghost" data-act="topic" data-id="${id}">Zum Thema</button></div>`
     );
   }

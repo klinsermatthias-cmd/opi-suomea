@@ -326,6 +326,15 @@ function newCardsAvail() {
     ...newRevIds().slice(0, Math.max(0, n - (S.daily.newRev || 0)))
   ];
 }
+/* Tagesgrenze für neue Themen: „Neue Themen pro Tag“; ein weiteres Thema mit neuen Wörtern erst, wenn „Neue Wörter pro
+   Tag“ noch nicht erreicht ist – das erste Thema des Tages geht immer (E-1207-44) */
+function newTopicCapped(t) {
+  const d = S.daily,
+    st = S.settings;
+  if (d.newTopics >= st.newTopicsPerDay) return true;
+  if (!t || !d.newTopics || d.newCards < st.newCardsPerDay || !t.v || !t.v.length || !topicWords(t)) return false;
+  return topicVocabFwd(t.id).some(x => !S.cards[x] || S.cards[x].isNew);
+}
 function cardState(c) {
   if (c.isNew) return "neu";
   if (c.interval >= 21) return "sicher";

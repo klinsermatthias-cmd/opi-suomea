@@ -61,25 +61,41 @@ export default async function durchlauf(P) {
       } finally { rateCard = keep; SESSION = null; if (!had) delete S.cards[id]; } }
     // Ansichten
     for (const tab of ["today", "topics", "vocab", "progress", "settings"]) { A.tab(tab); await wait(30); if (!document.querySelector("#app").innerHTML.trim()) E("Leere Ansicht: " + tab); wide(tab); }
-    // Neues Thema: zuerst die Wörter (beide Richtungen), dann die Übungen
+    // Neues Thema: zuerst die Wörter (nur fi→de, Gegenrichtung ab morgen – E-1207-44), dann die Übungen
     { const t = T("t01"), N = t.v.length, d0 = JSON.stringify(S.daily);
       if (S.topics.t01.status !== "new") E("Testannahme: t01 ist neu");
       A.topic("t01");
       if (!document.querySelector('[data-act="tvocab"]') || document.querySelector('[data-act="learn"]')) E("Neues Thema: Schritt „Wörter lernen“ fehlt oder Übungen schon frei");
       A.tvocab("t01");
-      if (!SESSION || SESSION.queue.length !== 2 * N) E(`Wörter lernen: ${SESSION && SESSION.queue.length} statt ${2 * N} Karten`);
-      const firstRev = SESSION.queue.findIndex(id => id.endsWith("-r"));
-      if (firstRev !== N || SESSION.queue.slice(N).some(id => !id.endsWith("-r"))) E("Wörter lernen: Richtungen nicht getrennt (erst fi→de, dann de→fi)");
+      if (!SESSION || SESSION.queue.length !== N) E(`Wörter lernen: ${SESSION && SESSION.queue.length} statt ${N} Karten`);
+      if (SESSION && SESSION.queue.some(id => id.endsWith("-r"))) E("Wörter lernen: Gegenrichtung schon am ersten Tag (E-1207-44)");
       // zwei Karten bewerten, dann abbrechen → beim Weiterlernen nur der Rest
       flipCard(); rateCard("good"); flipCard(); rateCard("good"); SESSION = null;
       A.tvocab("t01");
-      if (SESSION.queue.length !== 2 * N - 2) E("Wörter lernen: Weiterlernen beginnt nicht beim Rest");
+      if (SESSION.queue.length !== N - 2) E("Wörter lernen: Weiterlernen beginnt nicht beim Rest");
       let n = 0, again = false;
       while (SESSION && SESSION.topicVocab && n++ < 200) { flipCard(); if (!again) { again = true; rateCard("again"); } else rateCard("good"); }
       if (!S.topics.t01.vocabDone) E("Wörter lernen: Thema nicht als „Wörter sitzen“ markiert");
       if (!document.querySelector('[data-act="learn"][data-id="t01"]')) E("Wörter lernen: „Weiter zu den Übungen“ fehlt");
       if (!(S.daily.newCards > JSON.parse(d0).newCards)) E("Wörter des Themas zählen nicht zum Tageslimit (E-1007-59)");
-      if (!topicVocabIds("t01").every(id => S.cards[id] && S.cards[id].tv && !S.cards[id].isNew)) E("Wörter lernen: nicht alle Karten gelernt");
+      if (!topicVocabFwd("t01").every(id => S.cards[id] && S.cards[id].tv && !S.cards[id].isNew)) E("Wörter lernen: nicht alle Karten gelernt");
+      // E-1207-44: Gegenrichtung heute nicht neu, ab morgen über newRevIds (mit Tageslimit)
+      { const rv = topicVocabFwd("t01").map(x => x + "-r");
+        if (!rv.every(x => S.cards[x] && S.cards[x].isNew)) E("Wörter lernen: Gegenrichtung schon gelernt (E-1207-44)");
+        if (newCardsAvail().some(x => rv.includes(x))) E("Wörter lernen: Gegenrichtung noch am selben Tag als neue Karte (E-1207-44)");
+        const keepL = topicVocabFwd("t01").map(x => S.cards[x].last);
+        topicVocabFwd("t01").forEach(x => (S.cards[x].last = startOfDay() - 3600e3));
+        if (!rv.every(x => newRevIds().includes(x))) E("Wörter lernen: Gegenrichtung kommt am Folgetag nicht (E-1207-44)");
+        topicVocabFwd("t01").forEach((x, i) => (S.cards[x].last = keepL[i]));
+        // zweites neues Thema am selben Tag nur, solange das Wortlimit nicht erreicht ist
+        const kd = { ...S.daily }, nt = TOPICS.find(x => x.v && x.v.length && x.id !== "t01" && topicWords(x));
+        S.daily.newTopics = 0; S.daily.newCards = 99;
+        if (nt && newTopicCapped(nt)) E("Erstes Thema des Tages trotz Wortlimit gesperrt (E-1207-44)");
+        S.daily.newTopics = 1;
+        if (nt && !newTopicCapped(nt)) E("Zweites Thema trotz erreichtem Wortlimit frei (E-1207-44)");
+        S.daily.newCards = 0;
+        if (nt && newTopicCapped(nt) !== S.daily.newTopics >= S.settings.newTopicsPerDay) E("Zweites Thema unter dem Wortlimit falsch gesperrt (E-1207-44)");
+        S.daily = kd; }
       A.topic("t01"); if (!document.querySelector('[data-act="learn"]')) E("Nach den Wörtern: Übungen nicht frei");
       // Zurücksetzen ist auch bei einem neuen Thema möglich; mit Vokabeln → Wörter kommen wieder zuerst
       A.topic("t01");
