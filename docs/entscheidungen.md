@@ -183,3 +183,8 @@ Die Kartenrückseite zeigt einen Beispielsatz aus den Übungen des Themas (sonst
 - Marken aus der Zukunft (> 5 min) werden beim Abgleich gekappt, die Kappung (`clockFix`) wird mitsynchronisiert; Marken bleiben in Gerätezeit.
 - Ein Tab mit verpasstem `storage`-Ereignis führt vor dem Schreiben zusammen; Nachholen bei Rückkehr. Uhr-Hinweis über die `Date`-Kopfzeile (ohne Quelle, vorsichtig).
 - A-6 bis A-9 folgen im nächsten Block.
+
+## 2026-12-08 – Ease-Hölle abgefedert (E-1207-43)
+- `sm2Next`: Schwer −0,05 statt −0,14, Gut hebt über 2,5 langsam bis 2,7, ab dem dritten Treffer in Folge Rückkehr der Ease um ⅒ Richtung 2,5.
+- Simulation: beim schwachen Lerner hängen keine sicheren Karten mehr auf 1,3 (vorher 43 %); Trefferquote fleißig/unregelmäßig ≈ −1 Punkt.
+- Ohne Formatänderung; dazu Unit-Tests für SM-2 und die Freischaltung bei 79/80/81 % (Testteil E-1207-61).
